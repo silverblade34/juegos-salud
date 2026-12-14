@@ -1,12 +1,13 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, Hand, Search, CheckCircle2, ChevronRight, Clock, FlaskConical, HeartPulse, RotateCcw, Star, Stethoscope, Syringe, Trophy, Users, Volume2, VolumeX, Wifi, XCircle } from "lucide-react";
+import { Activity, ArrowLeft, Bell, BellOff, Hand, Loader2, Search, CheckCircle2, ChevronRight, Clock, FlaskConical, HeartPulse, RotateCcw, ScanLine, Star, Stethoscope, Syringe, Trophy, Users, Volume2, VolumeX, Wifi, XCircle } from "lucide-react";
 import type { GameProps } from "@/core/games/types";
 import type { CareerId } from "@/core/content/schema";
 import { useProfile } from "@/core/identity/profile";
 import { randomSeed } from "@/core/rng";
 import { isMuted, setMuted, sfx } from "@/core/audio/sfx";
 import { Button } from "@/ui/Button";
-import { EXAMS, EXPLORE_MINUTES, REGIONS, TREATMENTS, getCase, getTreatment, type GuardiaCase, type Region, type Vitals } from "./cases";
+import { EXAMS, EXPLORE_MINUTES, REGIONS, TREATMENTS, getCase, getExam, getTreatment, type GuardiaCase, type Region, type Vitals } from "./cases";
+import { MonitorSound, monitorSoundEnabled, setMonitorSoundEnabled, type AlarmLevel } from "./monitorSound";
 import type { ScenePulse } from "./ErScene";
 import { signsOf } from "./signs";
 
@@ -18,6 +19,76 @@ import "./guardia.css";
 const TICK_SECONDS = 6;
 
 type Tab = "physical" | "exams" | "treat" | "dx";
+
+/* ------------------------------------------------- procedimiento en curso */
+
+type ProcKind = "exam" | "treat" | "explore" | "dx";
+interface Pending {
+  key: string;
+  kind: ProcKind;
+  label: string;
+  minutes: number;
+  ms: number;
+  start: number;
+  stages: [string, string, string];
+  intent: GIntent;
+}
+type RunAction = (intent: GIntent) => void;
+/** Qué resultado mostrar: el primero tras un evento, o el de una acción ya hecha */
+type ResultRef = { after: number } | { ref: string };
+
+/** Segundos reales que dura la animación de cada procedimiento según sus minutos de juego */
+const procMs = (minutes: number) => Math.min(4500, Math.max(1200, minutes * 300));
+const IMAGING = new Set(["rx_torax", "eco_fast", "eco_obstetrica", "tac_cerebral"]);
+
+function describe(intent: GIntent): Omit<Pending, "start" | "intent"> | null {
+  switch (intent.type) {
+    case "exam": {
+      const ex = getExam(intent.id);
+      if (!ex) return null;
+      const stages: Pending["stages"] = IMAGING.has(ex.id)
+        ? ["Preparando el equipo", "Adquiriendo imágenes", "Informe listo"]
+        : ex.id === "ecg"
+          ? ["Colocando electrodos", "Registrando el trazado", "Trazado listo"]
+          : ex.id === "glucosa"
+            ? ["Punción capilar", "Leyendo el glucómetro", "Resultado listo"]
+            : ex.id === "hemocultivos"
+              ? ["Tomando las muestras", "Rotulando y enviando", "Enviado al laboratorio"]
+              : ["Tomando la muestra", "Procesando en laboratorio", "Resultado listo"];
+      return { key: `exam:${ex.id}`, kind: "exam", label: ex.label, minutes: ex.minutes, ms: procMs(ex.minutes), stages };
+    }
+    case "treat": {
+      const tr = getTreatment(intent.id);
+      if (!tr) return null;
+      return { key: `treat:${tr.id}`, kind: "treat", label: tr.label, minutes: tr.minutes, ms: procMs(tr.minutes), stages: ["Preparando", "Administrando", "Indicación cumplida"] };
+    }
+    case "explore": {
+      const r = REGIONS.find((x) => x.id === intent.region);
+      if (!r) return null;
+      return { key: `explore:${r.id}`, kind: "explore", label: `Examen físico · ${r.label}`, minutes: EXPLORE_MINUTES, ms: procMs(EXPLORE_MINUTES), stages: ["Examinando", "Examinando", "Hallazgos registrados"] };
+    }
+    case "diagnose":
+      return { key: "dx", kind: "dx", label: "Diagnóstico", minutes: DX_MINUTES, ms: procMs(DX_MINUTES), stages: ["Analizando el caso", "Analizando el caso", "Diagnóstico registrado"] };
+    default:
+      return null;
+  }
+}
+
+/** Fracción 0..1 del procedimiento en curso, actualizada en cada cuadro */
+function useProgress(pending: Pending | null) {
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (!pending) return setK(0);
+    let raf = 0;
+    const loop = () => {
+      setK(Math.min(1, (performance.now() - pending.start) / pending.ms));
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => cancelAnimationFrame(raf);
+  }, [pending]);
+  return k;
+}
 
 export default function GuardiaGame({ room, localPlayers, options, onExit }: GameProps) {
   const hostCareer = useProfile((s) => s.career);
@@ -84,8 +155,46 @@ export default function GuardiaGame({ room, localPlayers, options, onExit }: Gam
     [room]
   );
 
+  // --- procedimiento en curso: se muestra el avance y al terminar se aplica la acción ---
+  const [pending, setPending] = useState<Pending | null>(null);
+  const pendingRef = useRef<Pending | null>(null);
+  /** Último evento antes del procedimiento: el siguiente es su resultado */
+  const [result, setResult] = useState<ResultRef | null>(null);
+  const run: RunAction = useCallback((intent) => {
+    if (pendingRef.current) return;
+    const d = describe(intent);
+    if (!d) return dispatch(intent);
+    const p: Pending = { ...d, intent, start: performance.now() };
+    pendingRef.current = p;
+    setPending(p);
+    setResult(null);
+    sfx.click();
+  }, [dispatch]);
+  useEffect(() => {
+    if (!pending) return;
+    const t = setTimeout(() => {
+      const before = stateRef.current?.patient.events[0]?.id ?? 0;
+      dispatch(pending.intent);
+      pendingRef.current = null;
+      setPending(null);
+      setResult({ after: before });
+    }, pending.ms);
+    return () => clearTimeout(t);
+  }, [pending, dispatch]);
+  useEffect(() => {
+    if (!result) return;
+    const t = setTimeout(() => setResult(null), 6000);
+    return () => clearTimeout(t);
+  }, [result]);
+  // al cambiar de paciente o de fase se descarta lo pendiente
+  useEffect(() => {
+    pendingRef.current = null;
+    setPending(null);
+    setResult(null);
+  }, [state?.index, state?.phase]);
+
   // --- reloj en tiempo real (lo corre este dispositivo o el anfitrión) ----------
-  const ticking = !!state && state.realtime && state.phase === "active" && (!room || room.isHost);
+  const ticking = !!state && state.realtime && state.phase === "active" && (!room || room.isHost) && !pending;
   useEffect(() => {
     if (!ticking) return;
     const id = setInterval(() => dispatch({ type: "tick" }), TICK_SECONDS * 1000);
@@ -164,18 +273,19 @@ export default function GuardiaGame({ room, localPlayers, options, onExit }: Gam
             <Scene
               c={c}
               p={state.patient}
-              canExplore={canAct}
+              canExplore={canAct && !pending}
               onRegion={(region) => {
-                dispatch({ type: "explore", region });
+                run({ type: "explore", region });
                 setTab("physical");
               }}
               focus={focus}
               onFocus={setFocus}
             />
-            <Monitor c={c} p={state.patient} realtime={state.realtime} />
-            <PatientCard c={c} />
+            <Monitor c={c} p={state.patient} realtime={state.realtime} pending={pending} muted={muted} />
           </section>
           <section className="gd__right">
+            <PatientCard c={c} compact />
+            {(pending || result) && <Procedure pending={pending} result={result} p={state.patient} />}
             {coop && (
               <div className={`gd-turn ${canAct ? "is-mine" : ""}`}>
                 <Users size={16} />
@@ -183,7 +293,7 @@ export default function GuardiaGame({ room, localPlayers, options, onExit }: Gam
                 <span className="gd-turn__team">{state.players.map((pl) => pl.name).join(" · ")}</span>
               </div>
             )}
-            <Actions c={c} p={state.patient} tab={tab} setTab={setTab} canAct={canAct} dispatch={dispatch} onFocus={setFocus} />
+            <Actions c={c} p={state.patient} tab={tab} setTab={setTab} canAct={canAct && !pending} pending={pending} run={run} onFocus={setFocus} onShow={(ref) => !pending && setResult({ ref })} />
             <Timeline p={state.patient} />
           </section>
         </main>
@@ -261,10 +371,10 @@ function Scene({
   );
 }
 
-function PatientCard({ c }: { c: GuardiaCase }) {
+function PatientCard({ c, compact }: { c: GuardiaCase; compact?: boolean }) {
   const { patient } = c;
   return (
-    <div className="gd-patient">
+    <div className={`gd-patient ${compact ? "gd-patient--compact" : ""}`}>
       <div className="gd-patient__head">
         <span className="gd-patient__avatar">{patient.name.charAt(0)}</span>
         <div>
@@ -291,19 +401,61 @@ const ALARM: Record<keyof Vitals, (v: number) => boolean> = {
   temp: (v) => v >= 38.5 || v < 35
 };
 
-function Monitor({ c, p, realtime }: { c: GuardiaCase; p: PatientState; realtime: boolean }) {
+function alarmLevel(v: Vitals, stability: number): AlarmLevel {
+  if (stability < 25) return "high";
+  return (Object.keys(ALARM) as (keyof Vitals)[]).some((k) => ALARM[k](v[k])) ? "medium" : "none";
+}
+
+/** Bips del monitor sincronizados con la FC; se apagan con el silencio general o con su propio botón */
+function useMonitorSound(v: Vitals, stability: number, on: boolean) {
+  const snd = useRef<MonitorSound | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    const m = (snd.current = new MonitorSound());
+    m.start();
+    return () => {
+      m.stop();
+      snd.current = null;
+    };
+  }, [on]);
+  const level = alarmLevel(v, stability);
+  useEffect(() => {
+    snd.current?.update({ hr: v.hr, spo2: v.spo2, alarm: level });
+  }, [v.hr, v.spo2, level, on]);
+}
+
+function Monitor({ c, p, realtime, pending, muted }: { c: GuardiaCase; p: PatientState; realtime: boolean; pending: Pending | null; muted: boolean }) {
   const v = vitalsAt(c, p.stability, p.minutes);
   const critical = p.stability < 25;
-  const left = MAX_MINUTES - p.minutes;
+  const k = useProgress(pending);
+  // durante un procedimiento el reloj avanza al ritmo de la animación
+  const shown = Math.min(MAX_MINUTES, p.minutes + (pending ? Math.floor(k * pending.minutes) : 0));
+  const left = MAX_MINUTES - shown;
+  const [soundOn, setSoundOn] = useState(monitorSoundEnabled);
+  useMonitorSound(v, p.stability, soundOn && !muted);
+  const toggle = () => {
+    setMonitorSoundEnabled(!soundOn);
+    setSoundOn(!soundOn);
+  };
   return (
     <div className={`gd-monitor ${critical ? "is-critical" : ""}`}>
       <div className="gd-monitor__top">
-        <span className="gd-monitor__clock">
-          <Clock size={14} /> {p.minutes} / {MAX_MINUTES} min
+        <span className={`gd-monitor__clock ${pending ? "is-running" : ""}`}>
+          <Clock size={14} /> {shown} / {MAX_MINUTES} min
         </span>
         {realtime && <span className="gd-monitor__live">EN VIVO</span>}
         <span className="spacer" />
         <span className={`gd-monitor__left ${left <= 10 ? "is-urgent" : ""}`}>quedan {left} min</span>
+        <button
+          className={`gd-monitor__snd ${soundOn && !muted ? "is-on" : ""}`}
+          onClick={toggle}
+          disabled={muted}
+          aria-pressed={soundOn}
+          title={muted ? "El sonido general está apagado" : soundOn ? "Silenciar el monitor" : "Activar el sonido del monitor"}
+          aria-label="Sonido del monitor"
+        >
+          {soundOn && !muted ? <Bell size={14} /> : <BellOff size={14} />}
+        </button>
       </div>
       <Ecg hr={v.hr} critical={critical} />
       <div className="gd-vitals">
@@ -319,6 +471,59 @@ function Monitor({ c, p, realtime }: { c: GuardiaCase; p: PatientState; realtime
           <i style={{ width: `${p.stability}%` }} className={p.stability < 25 ? "is-bad" : p.stability < 55 ? "is-mid" : "is-ok"} />
         </div>
         <strong>{Math.round(p.stability)}</strong>
+      </div>
+    </div>
+  );
+}
+
+/** Panel del procedimiento en curso: etapas, minutos que faltan y luego el resultado */
+function Procedure({ pending, result, p }: { pending: Pending | null; result: ResultRef | null; p: PatientState }) {
+  const k = useProgress(pending);
+  if (pending) {
+    const remaining = Math.max(0, Math.ceil(pending.minutes * (1 - k)));
+    const stage = k < 0.45 ? 0 : k < 0.97 ? 1 : 2;
+    const Icon = pending.kind === "treat" ? Syringe : pending.kind === "explore" ? Hand : pending.kind === "dx" ? Activity : IMAGING.has(pending.key.slice(5)) ? ScanLine : FlaskConical;
+    return (
+      <div className={`gd-proc gd-proc--${pending.kind}`} role="status" aria-live="polite">
+        <span className="gd-proc__icon">
+          <Icon size={20} />
+        </span>
+        <div className="gd-proc__body">
+          <div className="gd-proc__head">
+            <strong>{pending.label}</strong>
+            <span className="gd-proc__eta">
+              <Loader2 size={14} className="gd-spin" /> {remaining > 0 ? `${remaining} min` : "listo"}
+            </span>
+          </div>
+          <ol className="gd-proc__steps">
+            {pending.stages.map((st, i) =>
+              i > 0 && st === pending.stages[i - 1] ? null : (
+                <li key={i} className={i < stage ? "is-done" : i === stage ? "is-now" : ""}>
+                  {st}
+                </li>
+              )
+            )}
+          </ol>
+          <div className="gd-proc__bar">
+            <i style={{ width: `${k * 100}%` }} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const ev = !result ? undefined : "ref" in result ? p.events.find((e) => e.ref === result.ref) : [...p.events].reverse().find((e) => e.id > result.after);
+  if (!ev) return null;
+  return (
+    <div className={`gd-proc gd-proc--done gd-ev--${ev.tone}`} role="status" aria-live="polite">
+      <span className="gd-proc__icon">
+        <CheckCircle2 size={20} />
+      </span>
+      <div className="gd-proc__body">
+        <div className="gd-proc__head">
+          <strong>{ev.title}</strong>
+          <span className="gd-proc__eta">min {ev.minute}</span>
+        </div>
+        <p>{ev.text}</p>
       </div>
     </div>
   );
@@ -351,7 +556,8 @@ function Ecg({ hr, critical }: { hr: number; critical: boolean }) {
 
 /* ---------------------------------------------------------------- acciones */
 
-function Actions({ c, p, tab, setTab, canAct, dispatch, onFocus }: { c: GuardiaCase; p: PatientState; tab: Tab; setTab: (t: Tab) => void; canAct: boolean; dispatch: (a: GIntent) => void; onFocus: (id: string) => void }) {
+function Actions({ c, p, tab, setTab, canAct, pending, run, onFocus, onShow }: { c: GuardiaCase; p: PatientState; tab: Tab; setTab: (t: Tab) => void; canAct: boolean; pending: Pending | null; run: RunAction; onFocus: (id: string) => void; onShow: (ref: string) => void }) {
+  const busy = (key: string) => pending?.key === key;
   const signs = signsOf(c.id);
   return (
     <div className="panel gd-actions">
@@ -375,10 +581,10 @@ function Actions({ c, p, tab, setTab, canAct, dispatch, onFocus }: { c: GuardiaC
             const done = p.explored.includes(r.id);
             if (!done)
               return (
-                <button key={r.id} className="gd-region" disabled={!canAct} onClick={() => dispatch({ type: "explore", region: r.id })}>
+                <button key={r.id} className={`gd-region ${busy(`explore:${r.id}`) ? "is-busy" : ""}`} disabled={!canAct} onClick={() => run({ type: "explore", region: r.id })}>
                   <span className="gd-region__head">
                     <strong>{r.label}</strong>
-                    <small>{EXPLORE_MINUTES} min</small>
+                    <small>{busy(`explore:${r.id}`) ? "Examinando…" : `${EXPLORE_MINUTES} min`}</small>
                   </span>
                   <span className="gd-region__body">{r.what}</span>
                 </button>
@@ -410,26 +616,29 @@ function Actions({ c, p, tab, setTab, canAct, dispatch, onFocus }: { c: GuardiaC
           {EXAMS.map((e) => {
             const done = p.exams.includes(e.id);
             return (
-              <button key={e.id} className={`gd-act ${done ? "is-done" : ""}`} disabled={!canAct || done} onClick={() => dispatch({ type: "exam", id: e.id })}>
+              <button key={e.id} className={`gd-act ${done ? "is-done" : ""} ${busy(`exam:${e.id}`) ? "is-busy" : ""}`} disabled={done ? !!pending : !canAct} onClick={() => (done ? onShow(`exam:${e.id}`) : run({ type: "exam", id: e.id }))} title={done ? "Ver el resultado" : undefined}>
                 <span>{e.label}</span>
-                <small>{done ? "Pedido" : `${e.minutes} min`}</small>
+                <small>{busy(`exam:${e.id}`) ? <Loader2 size={13} className="gd-spin" /> : done ? "Ver resultado" : `${e.minutes} min`}</small>
               </button>
             );
           })}
         </div>
       )}
       {tab === "treat" && (
+        <>
+        <p className="gd-hint subtle">Los minutos son lo que toma preparar y administrar cada indicación: el reloj avanza y el paciente sigue evolucionando mientras tanto.</p>
         <div className="gd-grid">
           {TREATMENTS.map((t) => {
             const done = p.treatments.includes(t.id);
             return (
-              <button key={t.id} className={`gd-act ${done ? "is-done" : ""}`} disabled={!canAct || done} onClick={() => dispatch({ type: "treat", id: t.id })}>
+              <button key={t.id} className={`gd-act ${done ? "is-done" : ""} ${busy(`treat:${t.id}`) ? "is-busy" : ""}`} disabled={!canAct || done} onClick={() => run({ type: "treat", id: t.id })}>
                 <span>{t.label}</span>
-                <small>{done ? "Indicado" : `${t.minutes} min`}</small>
+                <small>{busy(`treat:${t.id}`) ? <Loader2 size={13} className="gd-spin" /> : done ? "Indicado" : `${t.minutes} min`}</small>
               </button>
             );
           })}
         </div>
+        </>
       )}
       {tab === "dx" && (
         <div className="stack" style={{ ["--gap" as string]: "8px" }}>
@@ -444,7 +653,7 @@ function Actions({ c, p, tab, setTab, canAct, dispatch, onFocus }: { c: GuardiaC
             const tried = p.dxTried.includes(i);
             const ok = tried && o === c.diagnosis.correct;
             return (
-              <button key={o} className={`option ${ok ? "is-correct" : tried ? "is-wrong" : ""}`} disabled={!canAct || tried || p.dxOk} onClick={() => dispatch({ type: "diagnose", index: i })}>
+              <button key={o} className={`option ${ok ? "is-correct" : tried ? "is-wrong" : ""}`} disabled={!canAct || tried || p.dxOk} onClick={() => run({ type: "diagnose", index: i })}>
                 <span className="option__key">{String.fromCharCode(65 + i)}</span>
                 <span>{o}</span>
               </button>

@@ -18,6 +18,18 @@ export function setMuted(m: boolean) {
   }
 }
 
+/** Contexto de audio compartido (null si está silenciado o no hay audio) */
+export function audioContext(): AudioContext | null {
+  if (muted) return null;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === "suspended") void ctx.resume();
+    return ctx;
+  } catch {
+    return null;
+  }
+}
+
 function tone(f: number, d: number, { type = "sine" as OscillatorType, v = 0.12, t = 0, to }: { type?: OscillatorType; v?: number; t?: number; to?: number } = {}) {
   if (muted) return;
   try {

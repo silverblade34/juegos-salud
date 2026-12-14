@@ -3,7 +3,8 @@
 .gd__title { display: flex; flex-direction: column; line-height: 1.2; font-family: var(--font-display); }
 .gd__title .subtle { font-size: 12px; font-family: var(--font-body); }
 .gd-wait { padding: 80px 0; text-align: center; }
-.gd__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+.gd__layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.gd__layout > .gd__left { position: sticky; top: 12px; }
 .gd__left, .gd__right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .gd-brief { max-width: 760px; padding-top: 8px; }
 
@@ -130,7 +131,7 @@
 /* escena 3D */
 .gd__layout--brief { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; }
 .gd__layout--brief .gd-brief { max-width: none; padding-top: 0; }
-.gd-scene { position: relative; height: clamp(320px, 46dvh, 470px); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b1424; touch-action: none; }
+.gd-scene { position: relative; height: clamp(340px, 56dvh, 600px); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b1424; touch-action: none; }
 .gd__layout--brief .gd-scene { height: auto; min-height: 420px; }
 .gd-scene.is-critical { border-color: rgb(248 113 113 / 0.8); animation: gd-alarm 1s ease-in-out infinite; }
 .gd-scene__loading { display: grid; place-items: center; height: 100%; color: var(--text-3); font-size: 14px; }
@@ -194,3 +195,65 @@
 @media (max-width: 560px) { .gd-focus { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px; } .gd-focus__how { display: none; } }
 .gd-stage.is-wide .gd-focus { left: auto; right: 12px; top: 12px; bottom: 12px; width: min(270px, 44%); align-content: start; overflow-y: auto; }
 .gd-stage.is-wide.is-focused::after { background: radial-gradient(ellipse at 30% 45%, transparent 40%, rgb(2 6 15 / 0.55) 100%); }
+
+/* ficha del paciente compacta (columna derecha) */
+.gd-patient--compact { gap: 6px; padding: 12px 14px; }
+.gd-patient--compact .gd-patient__complaint { font-size: 15px; }
+.gd-patient--compact > p.muted { font-size: 13px; line-height: 1.45; }
+
+/* monitor más compacto bajo la escena */
+.gd__left .gd-monitor { gap: 8px; padding: 12px; }
+.gd__left .gd-ecg { height: 52px; }
+.gd__left .gd-vital { padding: 6px 9px; }
+.gd__left .gd-vital strong { font-size: clamp(17px, 2vw, 24px); }
+.gd-monitor__clock.is-running { color: #facc15; }
+.gd-monitor__snd { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; border: 1px solid #1e293b; background: #0b1220; color: #64748b; cursor: pointer; }
+.gd-monitor__snd.is-on { color: #4ade80; border-color: rgb(74 222 128 / 0.4); }
+.gd-monitor__snd:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* procedimiento en curso */
+.gd-proc { display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(90deg, rgb(56 189 248 / 0.12), rgb(56 189 248 / 0.04)); border: 1px solid rgb(56 189 248 / 0.45); animation: gd-focus-in 0.25s ease-out; }
+.gd-proc--treat { background: linear-gradient(90deg, rgb(167 139 250 / 0.14), rgb(167 139 250 / 0.04)); border-color: rgb(167 139 250 / 0.5); }
+.gd-proc--explore { background: linear-gradient(90deg, rgb(45 212 191 / 0.13), rgb(45 212 191 / 0.04)); border-color: rgb(45 212 191 / 0.45); }
+.gd-proc--done { background: var(--surface); border-color: var(--border-strong); border-left-width: 3px; }
+.gd-proc--done.gd-ev--good { border-left-color: var(--success); }
+.gd-proc--done.gd-ev--bad { border-left-color: var(--danger); }
+.gd-proc--done.gd-ev--result { border-left-color: #38bdf8; }
+.gd-proc__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgb(255 255 255 / 0.06); color: #7dd3fc; }
+.gd-proc--treat .gd-proc__icon { color: #c4b5fd; }
+.gd-proc--explore .gd-proc__icon { color: #5eead4; }
+.gd-proc--done .gd-proc__icon { color: var(--success); }
+.gd-proc--done.gd-ev--bad .gd-proc__icon { color: var(--danger); }
+.gd-proc__body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.gd-proc__body p { margin: 0; font-size: 13.5px; color: var(--text); line-height: 1.45; }
+.gd-proc__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gd-proc__head strong { font-size: 15px; }
+.gd-proc__eta { flex: none; display: inline-flex; align-items: center; gap: 5px; font: 700 14px/1 ui-monospace, monospace; color: #facc15; font-variant-numeric: tabular-nums; }
+.gd-proc--done .gd-proc__eta { color: var(--text-3); font-size: 12px; }
+.gd-proc__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-3); }
+.gd-proc__steps li { display: inline-flex; align-items: center; gap: 6px; }
+.gd-proc__steps li::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--surface-3); }
+.gd-proc__steps li.is-done { color: var(--text-2); }
+.gd-proc__steps li.is-done::before { background: var(--success); }
+.gd-proc__steps li.is-now { color: var(--text); font-weight: 600; }
+.gd-proc__steps li.is-now::before { background: #facc15; box-shadow: 0 0 0 3px rgb(250 204 21 / 0.25); animation: gd-blink 0.9s steps(2) infinite; }
+.gd-proc__bar { height: 6px; border-radius: 99px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+.gd-proc__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #2dd4bf); }
+.gd-proc--treat .gd-proc__bar i { background: linear-gradient(90deg, #a78bfa, #f0abfc); }
+.gd-spin { animation: gd-spin 0.9s linear infinite; }
+@keyframes gd-spin { to { transform: rotate(360deg); } }
+.gd-act.is-busy, .gd-region.is-busy { border-color: #facc15 !important; background: rgb(250 204 21 / 0.08) !important; opacity: 1 !important; }
+.gd-act.is-busy small, .gd-region.is-busy small { color: #facc15; }
+.gd-hint { margin: 0 2px; font-size: 12.5px; line-height: 1.45; }
+
+@media (max-width: 900px) {
+  .gd__layout > .gd__left { position: static; }
+  .gd__layout .gd-scene { height: min(50dvh, 420px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd-spin, .gd-proc__steps li.is-now::before { animation: none; }
+}
+
+.gd-act.is-done:not(:disabled) { opacity: 0.75; cursor: pointer; }
+.gd-act.is-done:not(:disabled):hover { opacity: 1; border-color: #38bdf8; }
+.gd-act.is-done small { color: #7dd3fc; }
