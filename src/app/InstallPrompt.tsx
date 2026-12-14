@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Download, EllipsisVertical, ExternalLink, Share, Smartphone, SquarePlus, X } from "lucide-react";
+import { Download, EllipsisVertical, ExternalLink, ListOrdered, Share, Smartphone, SquarePlus, X } from "lucide-react";
 import { Button } from "@/ui/Button";
+import { InstallGuide, type GuidePlatform } from "./install/InstallGuide";
 
 interface BIPEvent extends Event {
   prompt: () => Promise<void>;
@@ -88,7 +89,7 @@ function manualSteps(p: Platform): ReactNode {
     case "mac-safari":
       return (
         <>
-          En la barra de menú elige <b>Archivo → Agregar al Dock</b>.
+          Haz clic en <Ico><Share size={14} /></Ico> <b>Compartir</b> y elige <b>Añadir al Dock</b>.
         </>
       );
     case "in-app":
@@ -109,13 +110,26 @@ function manualSteps(p: Platform): ReactNode {
 /** Banner que, al entrar, recomienda instalar la PWA para una mejor experiencia.
  *  Usa el diálogo nativo cuando existe (Chrome/Edge/Android) y, si no,
  *  muestra los pasos manuales según el navegador. Al cerrarlo vuelve en 7 días. */
+/** Solo en desarrollo: /?guia-instalar=ios|android|mac-safari|desktop|in-app abre la guía directamente */
+function DevGuide() {
+  const p = new URLSearchParams(location.search).get("guia-instalar") as GuidePlatform | null;
+  const [open, setOpen] = useState(Boolean(p));
+  return p && open ? <InstallGuide initial={p} onClose={() => setOpen(false)} /> : null;
+}
+
 export function InstallPrompt() {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has("guia-instalar")) return <DevGuide />;
+  return <InstallBanner />;
+}
+
+function InstallBanner() {
   const evt = useDeferred();
   const justInstalled = useInstalled();
   const [platform] = useState<Platform>(() => (typeof navigator === "undefined" ? "unsupported" : detect()));
   const [eligible] = useState(() => typeof window !== "undefined" && !isStandalone() && !isSnoozed() && platform !== "unsupported");
   const [waited, setWaited] = useState(false);
   const [closed, setClosed] = useState(false);
+  const [guide, setGuide] = useState(false);
 
   useEffect(() => {
     if (!eligible) return;
@@ -139,9 +153,11 @@ export function InstallPrompt() {
     await evt.prompt();
     const { outcome } = await evt.userChoice;
     deferred = null;
+    setGuide(false);
     if (outcome === "accepted") setClosed(true);
     else close();
   };
+  const guidePlatform: GuidePlatform = platform === "ios-other" ? "ios" : platform === "unsupported" ? "desktop" : platform;
 
   return (
     <aside className="install-banner" role="region" aria-label="Recomendación: instalar la aplicación">
@@ -156,14 +172,19 @@ export function InstallPrompt() {
           </span>
         </div>
         <div className="install-banner__actions">
-          {evt && (
+          {evt ? (
             <Button size="sm" variant="primary" icon={<Download size={16} />} onClick={install}>
               Instalar
+            </Button>
+          ) : (
+            <Button size="sm" variant="primary" icon={<ListOrdered size={16} />} onClick={() => setGuide(true)}>
+              Ver pasos
             </Button>
           )}
           <Button size="sm" variant="ghost" iconOnly icon={<X size={16} />} onClick={close} aria-label="Ahora no" title="Ahora no" />
         </div>
       </div>
+      {guide && <InstallGuide initial={guidePlatform} onClose={() => setGuide(false)} onInstall={evt ? install : undefined} />}
     </aside>
   );
 }
