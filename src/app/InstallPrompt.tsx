@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Download, Share, X } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Download, EllipsisVertical, ExternalLink, Share, Smartphone, SquarePlus, X } from "lucide-react";
 import { Button } from "@/ui/Button";
 
 interface BIPEvent extends Event {
@@ -7,57 +7,163 @@ interface BIPEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-const DISMISS_KEY = "saludplay.install.dismissed";
-const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const SNOOZE_KEY = "saludplay.install.snoozedUntil";
+const SNOOZE_DAYS = 7;
+/** Tiempo que esperamos al evento nativo antes de mostrar instrucciones manuales */
+const NATIVE_WAIT_MS = 2500;
 
-/** Invitación a instalar la PWA. Android/Chrome usan el evento nativo;
- *  en iPhone se muestran instrucciones porque Safari no lo soporta. */
+/* ── Evento nativo capturado a nivel de módulo: llega una sola vez por carga
+      y no debe perderse si el usuario entra a un juego (fuera del AppShell). ── */
+let deferred: BIPEvent | null = null;
+let installed = false;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e as BIPEvent;
+    emit();
+  });
+  window.addEventListener("appinstalled", () => {
+    installed = true;
+    deferred = null;
+    emit();
+  });
+}
+const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l));
+const useDeferred = () => useSyncExternalStore(subscribe, () => deferred);
+const useInstalled = () => useSyncExternalStore(subscribe, () => installed);
+
+/* ── Detección de plataforma ── */
+type Platform = "ios" | "ios-other" | "android" | "in-app" | "mac-safari" | "desktop" | "unsupported";
+
+function detect(): Platform {
+  const ua = navigator.userAgent;
+  const iOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Bytedance|Snapchat|Twitter|LinkedInApp|; wv\)/i.test(ua)) return "in-app";
+  if (iOS) return /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua) ? "ios-other" : "ios";
+  if (/android/i.test(ua)) return "android";
+  if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua)) return "mac-safari";
+  if (/Chrome|Chromium|Edg/.test(ua)) return "desktop";
+  return "unsupported"; // p. ej. Firefox de escritorio: no permite instalar PWAs
+}
+
+const isStandalone = () =>
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.matchMedia("(display-mode: fullscreen)").matches ||
+  (navigator as { standalone?: boolean }).standalone === true;
+
+function isSnoozed() {
+  try {
+    return Number(localStorage.getItem(SNOOZE_KEY) ?? 0) > Date.now();
+  } catch {
+    return false;
+  }
+}
+function snooze() {
+  try {
+    localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_DAYS * 864e5));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+const Ico = ({ children }: { children: ReactNode }) => <span className="install-banner__ico">{children}</span>;
+
+function manualSteps(p: Platform): ReactNode {
+  switch (p) {
+    case "ios":
+    case "ios-other":
+      return (
+        <>
+          Toca <Ico><Share size={14} /></Ico> <b>Compartir</b> y luego <Ico><SquarePlus size={14} /></Ico> <b>Agregar a inicio</b>.
+        </>
+      );
+    case "android":
+      return (
+        <>
+          Abre el menú <Ico><EllipsisVertical size={14} /></Ico> del navegador y elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.
+        </>
+      );
+    case "mac-safari":
+      return (
+        <>
+          En la barra de menú elige <b>Archivo → Agregar al Dock</b>.
+        </>
+      );
+    case "in-app":
+      return (
+        <>
+          Estás en el navegador de otra app. Abre <Ico><ExternalLink size={14} /></Ico> este enlace en <b>Chrome</b> o <b>Safari</b> para poder instalarla.
+        </>
+      );
+    default:
+      return (
+        <>
+          Busca el ícono <Ico><Download size={14} /></Ico> <b>Instalar</b> en la barra de direcciones.
+        </>
+      );
+  }
+}
+
+/** Banner que, al entrar, recomienda instalar la PWA para una mejor experiencia.
+ *  Usa el diálogo nativo cuando existe (Chrome/Edge/Android) y, si no,
+ *  muestra los pasos manuales según el navegador. Al cerrarlo vuelve en 7 días. */
 export function InstallPrompt() {
-  const [evt, setEvt] = useState<BIPEvent | null>(null);
-  const [show, setShow] = useState(false);
+  const evt = useDeferred();
+  const justInstalled = useInstalled();
+  const [platform] = useState<Platform>(() => (typeof navigator === "undefined" ? "unsupported" : detect()));
+  const [eligible] = useState(() => typeof window !== "undefined" && !isStandalone() && !isSnoozed() && platform !== "unsupported");
+  const [waited, setWaited] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
-    let dismissed = false;
-    try {
-      dismissed = localStorage.getItem(DISMISS_KEY) === "1";
-    } catch {
-      /* sin almacenamiento */
-    }
-    if (dismissed || isStandalone()) return;
-    const h = (e: Event) => {
-      e.preventDefault();
-      setEvt(e as BIPEvent);
-      setShow(true);
-    };
-    window.addEventListener("beforeinstallprompt", h);
-    if (isIos()) setShow(true);
-    return () => window.removeEventListener("beforeinstallprompt", h);
-  }, []);
+    if (!eligible) return;
+    const t = setTimeout(() => setWaited(true), NATIVE_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [eligible]);
 
-  if (!show) return null;
+  if (!eligible || closed || justInstalled) return null;
+  // Chrome/Edge: esperamos un momento al evento nativo antes de dar instrucciones manuales.
+  const nativeCapable = platform === "android" || platform === "desktop";
+  if (!evt && nativeCapable && !waited) return null;
+  // Escritorio sin evento: o ya está instalada o el navegador no lo permite; no insistimos.
+  if (!evt && platform === "desktop") return null;
+
   const close = () => {
-    setShow(false);
-    try {
-      localStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      /* sin almacenamiento */
-    }
+    snooze();
+    setClosed(true);
   };
+  const install = async () => {
+    if (!evt) return;
+    await evt.prompt();
+    const { outcome } = await evt.userChoice;
+    deferred = null;
+    if (outcome === "accepted") setClosed(true);
+    else close();
+  };
+
   return (
-    <div className="toast panel" role="dialog" aria-label="Instalar aplicación">
-      <div className="stack" style={{ ["--gap" as string]: "4px" }}>
-        <strong>Instala SaludPlay</strong>
-        <span className="muted" style={{ fontSize: 13 }}>
-          {evt ? "Ábrela como app y juega sin conexión." : <>En Safari toca <Share size={13} style={{ verticalAlign: -2 }} /> Compartir y luego "Agregar a inicio".</>}
+    <aside className="install-banner" role="region" aria-label="Recomendación: instalar la aplicación">
+      <div className="container install-banner__in">
+        <span className="install-banner__badge" aria-hidden>
+          <Smartphone size={20} />
         </span>
+        <div className="install-banner__text">
+          <strong>Para una mejor experiencia, te recomendamos instalar SaludPlay</strong>
+          <span>
+            {evt ? "Se abre en pantalla completa, carga más rápido y puedes jugar sin conexión." : manualSteps(platform)}
+          </span>
+        </div>
+        <div className="install-banner__actions">
+          {evt && (
+            <Button size="sm" variant="primary" icon={<Download size={16} />} onClick={install}>
+              Instalar
+            </Button>
+          )}
+          <Button size="sm" variant="ghost" iconOnly icon={<X size={16} />} onClick={close} aria-label="Ahora no" title="Ahora no" />
+        </div>
       </div>
-      {evt && (
-        <Button size="sm" variant="primary" icon={<Download size={16} />} onClick={async () => { await evt.prompt(); close(); }}>
-          Instalar
-        </Button>
-      )}
-      <Button size="sm" variant="ghost" iconOnly icon={<X size={16} />} onClick={close} aria-label="Cerrar" />
-    </div>
+    </aside>
   );
 }

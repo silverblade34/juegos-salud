@@ -49,13 +49,13 @@ export function AppShell() {
           </Link>
         </div>
       </header>
+      <InstallPrompt />
       <main>
         <Outlet />
       </main>
       <footer className="footer container">
         <span className="subtle">SaludPlay · Material de estudio. No reemplaza la formación clínica supervisada.</span>
       </footer>
-      <InstallPrompt />
       <UpdatePrompt />
     </div>
   );

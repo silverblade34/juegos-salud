@@ -24,3 +24,20 @@
   .credits-pill span { display: none; }
   .topbar__in { gap: 10px; }
 }
+
+/* Banner de recomendación de instalación (PWA) */
+.install-banner { background: linear-gradient(90deg, rgb(45 212 191 / 0.14), rgb(14 165 233 / 0.1)); border-bottom: 1px solid rgb(45 212 191 / 0.28); animation: install-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.install-banner__in { display: flex; align-items: center; gap: 12px; padding-block: 10px; }
+.install-banner__badge { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: var(--accent); background: rgb(45 212 191 / 0.14); border: 1px solid rgb(45 212 191 / 0.3); }
+.install-banner__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+.install-banner__text strong { font-size: 14px; color: var(--text); }
+.install-banner__text > span { font-size: 13px; color: var(--text-2); }
+.install-banner__text b { color: var(--text); font-weight: 600; }
+.install-banner__ico { display: inline-grid; place-items: center; width: 20px; height: 20px; vertical-align: -5px; border-radius: 6px; background: var(--surface-3); color: var(--text); }
+.install-banner__actions { flex: none; display: flex; align-items: center; gap: 4px; }
+@keyframes install-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 640px) {
+  .install-banner__in { align-items: flex-start; }
+  .install-banner__badge { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .install-banner { animation: none; } }
