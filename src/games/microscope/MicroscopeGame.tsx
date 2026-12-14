@@ -88,7 +88,16 @@ interface Result {
   points: number;
 }
 
-const slideFor = (sp: Specimen, label: string, rng: Rng): Slide => ({ specimenId: sp.id, label, seed: rng.int(1e9), focus: 0.35 + rng.next() * 0.4 });
+/** Plano de enfoque de las láminas: todas tienen un grosor parecido, así al cambiar de lámina
+ *  solo hace falta un retoque con el micrométrico (como en un microscopio real). */
+const SLIDE_FOCUS = 0.55;
+const SLIDE_FOCUS_JITTER = 0.008;
+const slideFor = (sp: Specimen, label: string, rng: Rng): Slide => ({
+  specimenId: sp.id,
+  label,
+  seed: rng.int(1e9),
+  focus: SLIDE_FOCUS + (rng.next() * 2 - 1) * SLIDE_FOCUS_JITTER
+});
 
 function buildSpecimenRounds(seed: number, pool: Specimen[]): Round[] {
   if (!pool.length) return [];
@@ -178,7 +187,7 @@ export default function MicroscopeGame({ onExit }: GameProps) {
 
   const round: Round | undefined = rounds[idx];
   const playing = mode === "play" || mode === "atlas";
-  const current = mode === "atlas" ? { specimenId: atlasId, seed: atlasSeed, focus: 0.55, label: "" } : round?.slides[slide];
+  const current = mode === "atlas" ? { specimenId: atlasId, seed: atlasSeed, focus: SLIDE_FOCUS, label: "" } : round?.slides[slide];
   const specimenId = playing && current ? current.specimenId : null;
   const fieldSeed = current?.seed ?? 0;
   const rawBlur = specimenId && current ? blurFor(stage, current.focus, mag) : 0;
@@ -193,14 +202,19 @@ export default function MicroscopeGame({ onExit }: GameProps) {
   let streak = 0;
   for (let i = results.length - 1; i >= 0 && results[i].correct; i--) streak++;
 
-  const resetOptics = () => {
-    setMag(10);
-    setStage(0.2);
+  /** Prepara la vista para una ronda nueva sin tocar aumento, enfoque ni luz */
+  const resetView = () => {
     setPart(null);
     setLensOpen(false);
     setAnswerOpen(false);
     setSlide(0);
     setRoundStart(Date.now());
+  };
+  /** Al empezar una partida o el atlas el microscopio arranca desenfocado en 10x */
+  const resetOptics = () => {
+    setMag(10);
+    setStage(0.2);
+    resetView();
   };
 
   const start = (k: PlayKind) => {
@@ -258,8 +272,6 @@ export default function MicroscopeGame({ onExit }: GameProps) {
   const changeSlide = (i: number) => {
     if (i === slide) return;
     setSlide(i);
-    setMag(10);
-    setStage(0.2);
     sfx.click();
   };
 
@@ -286,7 +298,7 @@ export default function MicroscopeGame({ onExit }: GameProps) {
     }
     setIdx(idx + 1);
     setChosen(null);
-    resetOptics();
+    resetView(); // se conservan aumento, enfoque y luz de la ronda anterior
     if (kind === "cases") setStoryOpen(true);
   };
 
