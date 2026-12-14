@@ -1,0 +1,335 @@
+{
+  "id": "odontologia-basica",
+  "title": "Odontología básica",
+  "subject": "Odontología",
+  "description": "Anatomía dental, erupción, caries, periodoncia y clínica dental.",
+  "careers": [
+    "odontologia"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "odon-001",
+      "type": "mcq",
+      "topic": "Anatomía dental",
+      "difficulty": 1,
+      "prompt": "¿Cuántos dientes permanentes hay?",
+      "options": [
+        "20",
+        "32",
+        "28",
+        "36"
+      ],
+      "answer": 1,
+      "explanation": "Incluye los 4 terceros molares.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-002",
+      "type": "mcq",
+      "topic": "Anatomía dental",
+      "difficulty": 1,
+      "prompt": "¿Cuántos dientes temporales hay?",
+      "options": [
+        "20",
+        "24",
+        "32",
+        "16"
+      ],
+      "answer": 0,
+      "explanation": "Por arcada: 4 incisivos, 2 caninos y 4 molares.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-003",
+      "type": "mcq",
+      "topic": "Anatomía dental",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el tejido más duro del cuerpo?",
+      "options": [
+        "Dentina",
+        "Cemento",
+        "Hueso cortical",
+        "Esmalte"
+      ],
+      "answer": 3,
+      "explanation": "Es casi un 96 % mineral (hidroxiapatita).",
+      "review": "verified"
+    },
+    {
+      "id": "odon-004",
+      "type": "mcq",
+      "topic": "Anatomía dental",
+      "difficulty": 2,
+      "prompt": "En la nomenclatura FDI, ¿qué número tiene el primer molar superior derecho?",
+      "options": [
+        "26",
+        "36",
+        "16",
+        "46"
+      ],
+      "answer": 2,
+      "explanation": "Cuadrante 1 (superior derecho) y diente 6.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-005",
+      "type": "mcq",
+      "topic": "Erupción",
+      "difficulty": 2,
+      "prompt": "¿Cuál es normalmente el primer diente permanente en erupcionar?",
+      "options": [
+        "Incisivo central superior",
+        "Primer molar inferior",
+        "Canino superior",
+        "Segundo premolar"
+      ],
+      "answer": 1,
+      "explanation": "Erupciona hacia los 6 años, detrás de los temporales.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-006",
+      "type": "mcq",
+      "topic": "Erupción",
+      "difficulty": 1,
+      "prompt": "¿Alrededor de qué edad empiezan a erupcionar los dientes temporales?",
+      "options": [
+        "6 meses",
+        "1 mes",
+        "18 meses",
+        "3 años"
+      ],
+      "answer": 0,
+      "explanation": "Suelen salir primero los incisivos centrales inferiores.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-007",
+      "type": "mcq",
+      "topic": "Erupción",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el último diente temporal en erupcionar?",
+      "options": [
+        "Canino temporal",
+        "Primer molar temporal",
+        "Incisivo lateral",
+        "Segundo molar temporal"
+      ],
+      "answer": 3,
+      "explanation": "Erupciona entre los 2 y 3 años.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-008",
+      "type": "mcq",
+      "topic": "Erupción",
+      "difficulty": 1,
+      "prompt": "¿Qué dientes quedan retenidos con mayor frecuencia?",
+      "options": [
+        "Incisivos inferiores",
+        "Primeros molares",
+        "Terceros molares",
+        "Premolares inferiores"
+      ],
+      "answer": 2,
+      "explanation": "Le siguen los caninos superiores.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-009",
+      "type": "mcq",
+      "topic": "Cariología",
+      "difficulty": 1,
+      "prompt": "¿Qué bacteria es clave en el inicio de la caries?",
+      "options": [
+        "Porphyromonas gingivalis",
+        "Streptococcus mutans",
+        "Treponema denticola",
+        "Candida albicans"
+      ],
+      "answer": 1,
+      "explanation": "Fermenta azúcares y produce ácido; Lactobacillus participa en la progresión.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-010",
+      "type": "mcq",
+      "topic": "Cariología",
+      "difficulty": 2,
+      "prompt": "¿A qué pH aproximado se desmineraliza el esmalte?",
+      "options": [
+        "5,5",
+        "7,4",
+        "8,0",
+        "6,8"
+      ],
+      "answer": 0,
+      "explanation": "Por debajo de este pH crítico la hidroxiapatita se disuelve.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-011",
+      "type": "mcq",
+      "topic": "Cariología",
+      "difficulty": 1,
+      "prompt": "¿Cómo previene la caries el flúor?",
+      "options": [
+        "Elimina todas las bacterias",
+        "Blanquea el esmalte",
+        "Sube el pH salival a 9",
+        "Favorece la remineralización y forma fluorapatita"
+      ],
+      "answer": 3,
+      "explanation": "La fluorapatita resiste mejor los ácidos.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-012",
+      "type": "mcq",
+      "topic": "Cariología",
+      "difficulty": 2,
+      "prompt": "En la clasificación de Black, la clase I corresponde a caries en:",
+      "options": [
+        "Caras proximales de posteriores",
+        "Caras proximales de anteriores sin el ángulo",
+        "Fosas y fisuras",
+        "Tercio cervical"
+      ],
+      "answer": 2,
+      "explanation": "Clase II: proximales de posteriores; clase V: cervical.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-013",
+      "type": "mcq",
+      "topic": "Periodoncia",
+      "difficulty": 1,
+      "prompt": "¿Cuánto mide un surco gingival sano?",
+      "options": [
+        "4–6 mm",
+        "1–3 mm",
+        "6–8 mm",
+        "Más de 8 mm"
+      ],
+      "answer": 1,
+      "explanation": "4 mm o más sugiere bolsa periodontal.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-014",
+      "type": "mcq",
+      "topic": "Periodoncia",
+      "difficulty": 2,
+      "prompt": "¿Qué bacteria es clave en la periodontitis?",
+      "options": [
+        "Porphyromonas gingivalis",
+        "Streptococcus mutans",
+        "Staphylococcus aureus",
+        "Candida albicans"
+      ],
+      "answer": 0,
+      "explanation": "Es una bacteria anaerobia Gram negativa del complejo rojo.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-015",
+      "type": "mcq",
+      "topic": "Periodoncia",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el signo más común de la gingivitis?",
+      "options": [
+        "Pérdida ósea",
+        "Movilidad dental",
+        "Recesión avanzada",
+        "Sangrado al sondaje o al cepillado"
+      ],
+      "answer": 3,
+      "explanation": "La gingivitis es reversible con buena higiene.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-016",
+      "type": "mcq",
+      "topic": "Periodoncia",
+      "difficulty": 2,
+      "prompt": "¿Qué distingue a la periodontitis de la gingivitis?",
+      "options": [
+        "Solo el enrojecimiento",
+        "La halitosis",
+        "Pérdida de inserción clínica y de hueso",
+        "El sangrado"
+      ],
+      "answer": 2,
+      "explanation": "El daño de la periodontitis es irreversible.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-017",
+      "type": "mcq",
+      "topic": "Clínica dental",
+      "difficulty": 1,
+      "prompt": "¿Qué anestésico local tipo amida es el más usado en odontología?",
+      "options": [
+        "Procaína",
+        "Lidocaína",
+        "Benzocaína",
+        "Tetracaína"
+      ],
+      "answer": 1,
+      "explanation": "Procaína, benzocaína y tetracaína son ésteres.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-018",
+      "type": "mcq",
+      "topic": "Clínica dental",
+      "difficulty": 1,
+      "prompt": "¿Qué vasoconstrictor se añade a los anestésicos locales?",
+      "options": [
+        "Epinefrina",
+        "Atropina",
+        "Dopamina",
+        "Oxitocina"
+      ],
+      "answer": 0,
+      "explanation": "Prolonga la anestesia y reduce el sangrado.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-019",
+      "type": "mcq",
+      "topic": "Clínica dental",
+      "difficulty": 3,
+      "prompt": "El bloqueo del nervio alveolar inferior suele anestesiar también el nervio:",
+      "options": [
+        "Infraorbitario",
+        "Palatino mayor",
+        "Nasopalatino",
+        "Lingual"
+      ],
+      "answer": 3,
+      "explanation": "Por eso adormece la mitad de la lengua.",
+      "review": "verified"
+    },
+    {
+      "id": "odon-020",
+      "type": "mcq",
+      "topic": "Clínica dental",
+      "difficulty": 2,
+      "prompt": "En la clasificación de Angle, la clase II es:",
+      "options": [
+        "Mesioclusión",
+        "Oclusión molar normal",
+        "Distoclusión: el molar inferior está distal al superior",
+        "Mordida abierta anterior"
+      ],
+      "answer": 2,
+      "explanation": "La clase III es la mesioclusión.",
+      "review": "verified"
+    }
+  ]
+}

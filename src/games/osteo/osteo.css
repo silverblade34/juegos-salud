@@ -1,0 +1,109 @@
+/* ---------- Osteo Cards: juego a pantalla completa (móvil primero) ---------- */
+.osteo { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, #1d2638, #0b1220 62%); }
+.osteo__canvas { position: absolute; inset: 0 0 calc(var(--osteo-dock, 220px) - 12px) 0; transition: bottom 0.25s ease; }
+.osteo-loading { display: grid; place-items: center; height: 100%; color: var(--text-3); font-size: 14px; }
+
+.osteo__progress { flex: 1; height: 6px; border-radius: 99px; background: rgb(255 255 255 / 0.1); overflow: hidden; }
+.osteo__progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f59e0b, #fcd34d); transition: width 0.3s; }
+.osteo__count { font: 700 13px var(--font-display); color: var(--text-2); min-width: 44px; text-align: right; }
+.osteo__duel { display: flex; gap: 6px; }
+.osteo__duel span { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-2); background: rgb(23 34 58 / 0.85); white-space: nowrap; }
+.osteo__duel span.is-turn { color: var(--text); border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b inset; }
+.osteo__duel b { font-family: var(--font-display); margin-left: 4px; }
+
+.osteo__dock {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 12px calc(env(safe-area-inset-bottom) + 12px); max-width: 640px; margin-inline: auto;
+}
+.osteo__card { padding: 16px; display: flex; flex-direction: column; gap: 12px; animation: pop 0.25s; background: rgb(17 26 44 / 0.92); backdrop-filter: blur(14px); max-height: 62dvh; overflow-y: auto; }
+.osteo__cardhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+.osteo__tag { font: 700 11px var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: #f59e0b; padding: 4px 9px; border-radius: 999px; background: rgb(245 158 11 / 0.12); border: 1px solid rgb(245 158 11 / 0.35); }
+.osteo__prompt { font-size: 19px; line-height: 1.25; }
+.osteo__info { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+.osteo__close { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 4px; }
+.osteo__side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.osteo__side .btn { height: 48px; }
+
+.osteo__feedback { display: flex; flex-direction: column; gap: 10px; animation: pop 0.25s; }
+.osteo__verdict { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.osteo__feedback.is-ok .osteo__verdict { color: var(--success); }
+.osteo__feedback.is-bad .osteo__verdict { color: var(--danger); }
+.osteo__verdict span { color: var(--text); font-weight: 600; }
+.osteo__feedback p { font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+.osteo__feedback p svg { vertical-align: -2px; color: var(--text-3); }
+
+/* marcadores sobre el hueso */
+.bone-pin {
+  border: 1px solid rgb(255 255 255 / 0.25); border-radius: 999px; padding: 3px 9px; min-width: 24px; cursor: pointer;
+  font: 700 11.5px var(--font-display); color: #fff; background: rgb(11 18 32 / 0.82); white-space: nowrap;
+  transform: translateY(-22px); box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+.bone-pin--target { background: #b45309; border-color: #fcd34d; }
+.bone-pin--ok { background: #15803d; border-color: #86efac; }
+.bone-pin--bad { background: #b91c1c; border-color: #fca5a5; }
+.bone-pin--info:hover { border-color: #38bdf8; }
+
+/* menú */
+.osteo-menu { position: relative; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; background: radial-gradient(90% 70% at 75% 30%, #1d2638, transparent 70%); }
+.osteo-menu__stage { position: sticky; top: 0; height: 100dvh; order: 2; }
+.osteo-menu__copy { display: flex; flex-direction: column; gap: 22px; padding: 40px clamp(16px, 5vw, 72px); max-width: 640px; min-width: 0; justify-self: end; width: 100%; }
+.osteo-menu__back { align-self: flex-start; margin-left: -12px; }
+.osteo-menu h1 { font-size: clamp(36px, 5vw, 58px); }
+.osteo-mode > svg:first-child { color: #f59e0b; }
+.osteo-menu .mic-mode.is-primary { background: linear-gradient(135deg, rgb(245 158 11 / 0.18), rgb(245 158 11 / 0.05)); border-color: rgb(245 158 11 / 0.5); }
+.osteo-menu .mic-mode:hover:not(:disabled) { border-color: #f59e0b; }
+.osteo-credit { font-size: 11.5px; }
+
+.osteo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.osteo-stats > div { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.osteo-stats svg { grid-row: span 2; color: #f59e0b; }
+.osteo-stats strong { font: 700 20px var(--font-display); line-height: 1.1; }
+.osteo-stats strong small { font-size: 13px; color: var(--text-3); font-weight: 600; }
+.osteo-stats span { font-size: 12px; color: var(--text-2); }
+
+.osteo-bonelist { display: flex; flex-wrap: wrap; gap: 6px; }
+.osteo-bonelist .chip { height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-size: 13.5px; cursor: pointer; }
+.osteo-bonelist .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.osteo-summary, .osteo-duelsetup { padding: 32px 0; max-width: 720px; display: flex; flex-direction: column; gap: 12px; }
+.osteo-handoff { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgb(2 4 8 / 0.9); backdrop-filter: blur(10px); animation: fade 0.2s; }
+.osteo-handoff .panel { width: min(380px, 100%); }
+
+@media (max-width: 860px) {
+  .osteo-menu { display: flex; flex-direction: column; }
+  .osteo-menu__stage { position: relative; width: 100%; height: 34dvh; min-height: 220px; order: 0; }
+  .osteo-menu__copy { position: relative; z-index: 1; gap: 18px; width: 100%; padding: 0 16px calc(env(safe-area-inset-bottom) + 24px); justify-self: auto; }
+  .osteo-menu h1 { font-size: 34px; }
+  .osteo-menu__back { position: fixed; top: 12px; left: 16px; z-index: 3; }
+  .osteo-stats strong { font-size: 18px; }
+}
+@media (min-width: 900px) {
+  .osteo__canvas { inset: 0 440px 0 0; }
+  .osteo__dock { left: auto; right: 24px; bottom: 24px; width: 400px; margin: 0; }
+  .osteo__card { max-height: calc(100dvh - 120px); }
+}
+
+/* ------------------------------------------------------ duelo en línea */
+.osteo-mode__price { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; color: #f59e0b; border: 1px solid rgb(245 158 11 / 0.45); background: rgb(245 158 11 / 0.1); white-space: nowrap; }
+.osteo__duel span { display: inline-flex; align-items: center; gap: 4px; }
+.osteo__duel small { color: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.osteo-timer { position: fixed; z-index: 21; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 62px); height: 4px; background: rgb(255 255 255 / 0.08); pointer-events: none; }
+.osteo-timer span { display: block; height: 100%; background: #f59e0b; transform-origin: left; transition: transform 0.2s linear; }
+.osteo-timer.is-urgent span { background: var(--danger, #ef4444); }
+.osteo-duel__turn { display: flex; align-items: center; gap: 8px; padding: 8px 14px; margin-bottom: 8px; border-radius: 12px; font-size: 14px; color: var(--text-2); background: rgb(23 34 58 / 0.92); border: 1px solid var(--border-strong); backdrop-filter: blur(8px); }
+.osteo-duel__turn.is-mine { color: var(--text); border-color: #f59e0b; }
+.osteo-duel__turn.is-mine svg { color: #f59e0b; }
+.osteo-duel__secs { margin-left: auto; font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 16px; color: var(--text); }
+.osteo-duel__secs.is-urgent { color: var(--danger, #ef4444); }
+.osteo-duel__wait { display: flex; align-items: center; gap: 8px; color: var(--text-2); margin: 4px 0 0; }
+.osteo-duel__auto { opacity: 0.7; font-weight: 400; }
+.osteo-duel__table { display: grid; border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; }
+.osteo-duel__table > div { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; padding: 12px 14px; align-items: center; }
+.osteo-duel__table > div + div { border-top: 1px solid var(--border); }
+.osteo-duel__table .is-head { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); background: rgb(255 255 255 / 0.03); }
+.osteo-duel__table .is-winner { background: rgb(245 158 11 / 0.1); }
+.osteo-duel__table .is-winner svg { color: #f59e0b; vertical-align: -2px; }
+.osteo-duel__table b { font-family: var(--font-display); font-size: 18px; }
+.osteo-chip--asm { border-color: rgb(245 158 11 / 0.55); color: var(--text); }
+.osteo-chip--asm svg { color: #f59e0b; }
+.osteo-chip--asm[aria-pressed="true"] svg { color: inherit; }

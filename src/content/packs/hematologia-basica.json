@@ -1,0 +1,499 @@
+{
+  "id": "hematologia-basica",
+  "title": "Hematología básica",
+  "subject": "Hematología",
+  "description": "Células de la sangre, valores normales y patologías frecuentes. Incluye identificación de células al microscopio.",
+  "careers": [
+    "medicina",
+    "tecnologia-medica",
+    "enfermeria",
+    "obstetricia",
+    "laboratorio-clinico"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "hema-001",
+      "type": "mcq",
+      "topic": "Eritrocitos",
+      "difficulty": 2,
+      "prompt": "¿Cuál es la función principal de los eritrocitos?",
+      "options": [
+        "Transportar oxígeno",
+        "Producir anticuerpos",
+        "Formar el coágulo",
+        "Fagocitar bacterias"
+      ],
+      "answer": 0,
+      "explanation": "Los glóbulos rojos transportan O₂ gracias a la hemoglobina.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-002",
+      "type": "mcq",
+      "topic": "Eritrocitos",
+      "difficulty": 2,
+      "prompt": "¿Qué proteína de los glóbulos rojos une el oxígeno?",
+      "options": [
+        "Hemoglobina",
+        "Fibrinógeno",
+        "Albúmina",
+        "Mioglobina"
+      ],
+      "answer": 0,
+      "explanation": "La hemoglobina contiene hierro (grupo hemo) que fija el O₂.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-003",
+      "type": "mcq",
+      "topic": "Eritrocitos",
+      "difficulty": 2,
+      "prompt": "Un eritrocito maduro de mamífero NO tiene…",
+      "options": [
+        "Núcleo",
+        "Membrana",
+        "Hemoglobina",
+        "Citoplasma"
+      ],
+      "answer": 0,
+      "explanation": "Pierde el núcleo al madurar; por eso tiene forma bicóncava.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-004",
+      "type": "mcq",
+      "topic": "Eritrocitos",
+      "difficulty": 2,
+      "prompt": "¿Cuánto vive aproximadamente un glóbulo rojo?",
+      "options": [
+        "120 días",
+        "7 días",
+        "30 días",
+        "1 año"
+      ],
+      "answer": 0,
+      "explanation": "Unos 120 días; luego lo destruye el bazo.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-005",
+      "type": "mcq",
+      "topic": "Eritrocitos",
+      "difficulty": 2,
+      "prompt": "¿Qué hormona estimula la producción de glóbulos rojos?",
+      "options": [
+        "Eritropoyetina",
+        "Insulina",
+        "Tiroxina",
+        "Cortisol"
+      ],
+      "answer": 0,
+      "explanation": "La EPO se produce principalmente en el riñón.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-006",
+      "type": "mcq",
+      "topic": "Eritrocitos",
+      "difficulty": 2,
+      "prompt": "El hematocrito mide…",
+      "options": [
+        "El % de volumen sanguíneo ocupado por eritrocitos",
+        "La cantidad de plaquetas",
+        "El número de leucocitos",
+        "El tiempo de coagulación"
+      ],
+      "answer": 0,
+      "explanation": "Hematocrito = porcentaje de glóbulos rojos en el volumen total de sangre.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-007",
+      "type": "mcq",
+      "topic": "Eritrocitos",
+      "difficulty": 2,
+      "prompt": "Un reticulocito es…",
+      "options": [
+        "Un eritrocito joven",
+        "Un leucocito viejo",
+        "Una plaqueta gigante",
+        "Un linfocito activado"
+      ],
+      "answer": 0,
+      "explanation": "Es un glóbulo rojo inmaduro recién salido de la médula; indica regeneración.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-008",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "La anemia se define por…",
+      "options": [
+        "Disminución de hemoglobina",
+        "Aumento de plaquetas",
+        "Aumento de leucocitos",
+        "Exceso de hierro"
+      ],
+      "answer": 0,
+      "explanation": "Hay menos hemoglobina y/o glóbulos rojos de lo normal.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-009",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "La anemia ferropénica se debe a…",
+      "options": [
+        "Déficit de hierro",
+        "Déficit de vitamina C",
+        "Exceso de B12",
+        "Mutación de la hemoglobina"
+      ],
+      "answer": 0,
+      "explanation": "Produce eritrocitos pequeños y pálidos (microcíticos e hipocrómicos).",
+      "review": "verified"
+    },
+    {
+      "id": "hema-010",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "La anemia megaloblástica se asocia a falta de…",
+      "options": [
+        "Vitamina B12 o ácido fólico",
+        "Hierro",
+        "Calcio",
+        "Vitamina K"
+      ],
+      "answer": 0,
+      "explanation": "Genera eritrocitos grandes e inmaduros (macrocitos).",
+      "review": "verified"
+    },
+    {
+      "id": "hema-011",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "En la anemia drepanocítica los glóbulos rojos tienen forma de…",
+      "options": [
+        "Hoz",
+        "Lágrima",
+        "Esfera",
+        "Estrella"
+      ],
+      "answer": 0,
+      "explanation": "Por hemoglobina S; las células en hoz bloquean los vasos pequeños.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-012",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "Policitemia es…",
+      "options": [
+        "Aumento de glóbulos rojos",
+        "Disminución de plaquetas",
+        "Falta de hierro",
+        "Aumento de linfocitos"
+      ],
+      "answer": 0,
+      "explanation": "Hay exceso de eritrocitos y la sangre se vuelve más espesa.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-013",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "Trombocitopenia significa…",
+      "options": [
+        "Plaquetas bajas",
+        "Plaquetas altas",
+        "Leucocitos bajos",
+        "Hemoglobina alta"
+      ],
+      "answer": 0,
+      "explanation": "Con pocas plaquetas aumenta el riesgo de sangrado.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-014",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "Leucopenia significa…",
+      "options": [
+        "Leucocitos bajos",
+        "Leucocitos altos",
+        "Eritrocitos bajos",
+        "Plaquetas altas"
+      ],
+      "answer": 0,
+      "explanation": "Menos glóbulos blancos = menos defensas.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-015",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "La leucemia es…",
+      "options": [
+        "Proliferación anormal de leucocitos inmaduros",
+        "Falta de hierro",
+        "Un déficit de plaquetas",
+        "Una infección por parásitos"
+      ],
+      "answer": 0,
+      "explanation": "Es un cáncer de la médula ósea y la sangre; aparecen células blásticas.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-016",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "La hemofilia es una alteración de…",
+      "options": [
+        "Los factores de coagulación",
+        "Los glóbulos rojos",
+        "Los linfocitos",
+        "La hemoglobina"
+      ],
+      "answer": 0,
+      "explanation": "Falta el factor VIII (A) o IX (B) y la sangre no coagula bien.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-017",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "La neutropenia aumenta el riesgo de…",
+      "options": [
+        "Infecciones bacterianas",
+        "Sangrados",
+        "Anemia",
+        "Trombosis"
+      ],
+      "answer": 0,
+      "explanation": "Los neutrófilos son la primera defensa contra bacterias.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-018",
+      "type": "mcq",
+      "topic": "Patologías",
+      "difficulty": 2,
+      "prompt": "La mononucleosis infecciosa muestra en el frotis…",
+      "options": [
+        "Linfocitos atípicos",
+        "Drepanocitos",
+        "Plaquetas gigantes",
+        "Esferocitos"
+      ],
+      "answer": 0,
+      "explanation": "Causada por el virus de Epstein-Barr.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-019",
+      "type": "mcq",
+      "topic": "Leucocitos",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el leucocito más abundante en sangre normal?",
+      "options": [
+        "Neutrófilo",
+        "Eosinófilo",
+        "Basófilo",
+        "Monocito"
+      ],
+      "answer": 0,
+      "explanation": "Representa ~50–70 % de los glóbulos blancos.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-020",
+      "type": "mcq",
+      "topic": "Leucocitos",
+      "difficulty": 2,
+      "prompt": "Los eosinófilos aumentan en…",
+      "options": [
+        "Alergias y parásitos",
+        "Anemia",
+        "Hemofilia",
+        "Déficit de hierro"
+      ],
+      "answer": 0,
+      "explanation": "Sus gránulos naranja-rojizos participan en la respuesta alérgica y antiparasitaria.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-021",
+      "type": "mcq",
+      "topic": "Leucocitos",
+      "difficulty": 2,
+      "prompt": "¿Qué leucocito es el MENOS frecuente?",
+      "options": [
+        "Basófilo",
+        "Neutrófilo",
+        "Linfocito",
+        "Monocito"
+      ],
+      "answer": 0,
+      "explanation": "Menos del 1 %; libera histamina y heparina.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-022",
+      "type": "mcq",
+      "topic": "Leucocitos",
+      "difficulty": 2,
+      "prompt": "Los linfocitos B se encargan de…",
+      "options": [
+        "Producir anticuerpos (como células plasmáticas)",
+        "Transportar O₂",
+        "Formar coágulos",
+        "Fagocitar polvo"
+      ],
+      "answer": 0,
+      "explanation": "Son parte de la inmunidad adaptativa humoral.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-023",
+      "type": "mcq",
+      "topic": "Leucocitos",
+      "difficulty": 2,
+      "prompt": "Cuando un monocito sale a los tejidos se transforma en…",
+      "options": [
+        "Macrófago",
+        "Plaqueta",
+        "Reticulocito",
+        "Eosinófilo"
+      ],
+      "answer": 0,
+      "explanation": "Los macrófagos fagocitan microbios y restos celulares.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-024",
+      "type": "mcq",
+      "topic": "Leucocitos",
+      "difficulty": 2,
+      "prompt": "Un valor normal aproximado de leucocitos es…",
+      "options": [
+        "4 500 – 11 000 /µL",
+        "150 000 – 450 000 /µL",
+        "4 – 6 millones /µL",
+        "50 – 100 /µL"
+      ],
+      "answer": 0,
+      "explanation": "El rango de plaquetas es 150 000–450 000/µL.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-025",
+      "type": "mcq",
+      "topic": "Leucocitos",
+      "difficulty": 2,
+      "prompt": "La neutrofilia suele indicar…",
+      "options": [
+        "Infección bacteriana",
+        "Alergia",
+        "Déficit de B12",
+        "Falta de plaquetas"
+      ],
+      "answer": 0,
+      "explanation": "Los neutrófilos aumentan ante infecciones bacterianas agudas.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-026",
+      "type": "mcq",
+      "topic": "Plaquetas",
+      "difficulty": 2,
+      "prompt": "Las plaquetas se originan de…",
+      "options": [
+        "Megacariocitos",
+        "Linfocitos",
+        "Reticulocitos",
+        "Macrófagos"
+      ],
+      "answer": 0,
+      "explanation": "Son fragmentos de megacariocitos de la médula ósea.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-027",
+      "type": "mcq",
+      "topic": "Plaquetas",
+      "difficulty": 2,
+      "prompt": "Valor normal aproximado de plaquetas…",
+      "options": [
+        "150 000 – 450 000 /µL",
+        "4 500 – 11 000 /µL",
+        "12 – 16 g/dL",
+        "1 – 5 /µL"
+      ],
+      "answer": 0,
+      "explanation": "Menos de 150 000 = trombocitopenia.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-028",
+      "type": "mcq",
+      "topic": "Plaquetas",
+      "difficulty": 2,
+      "prompt": "¿Qué hacen las plaquetas ante una herida?",
+      "options": [
+        "Forman el tapón plaquetario",
+        "Transportan O₂",
+        "Producen anticuerpos",
+        "Digieren bacterias"
+      ],
+      "answer": 0,
+      "explanation": "Se adhieren y agregan para detener el sangrado (hemostasia primaria).",
+      "review": "verified"
+    },
+    {
+      "id": "hema-029",
+      "type": "mcq",
+      "topic": "General",
+      "difficulty": 2,
+      "prompt": "¿Dónde se producen las células sanguíneas en el adulto?",
+      "options": [
+        "Médula ósea roja",
+        "Hígado",
+        "Corazón",
+        "Páncreas"
+      ],
+      "answer": 0,
+      "explanation": "La hematopoyesis ocurre en la médula ósea de huesos planos.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-030",
+      "type": "mcq",
+      "topic": "General",
+      "difficulty": 2,
+      "prompt": "Un valor normal de hemoglobina en mujeres adultas es aprox…",
+      "options": [
+        "12 – 16 g/dL",
+        "3 – 5 g/dL",
+        "20 – 25 g/dL",
+        "30 – 40 g/dL"
+      ],
+      "answer": 0,
+      "explanation": "En hombres suele ser 13–17 g/dL.",
+      "review": "verified"
+    }
+  ]
+}

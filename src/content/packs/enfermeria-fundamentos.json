@@ -1,0 +1,339 @@
+{
+  "id": "enfermeria-fundamentos",
+  "title": "Fundamentos de enfermería",
+  "subject": "Enfermería",
+  "description": "Signos vitales, bioseguridad, procedimientos, RCP y cuidados del paciente.",
+  "careers": [
+    "enfermeria",
+    "obstetricia",
+    "medicina",
+    "tecnologia-medica",
+    "terapia-fisica"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "enf-001",
+      "type": "mcq",
+      "topic": "Signos vitales",
+      "difficulty": 1,
+      "prompt": "¿Cuál es la frecuencia cardíaca normal de un adulto en reposo?",
+      "options": [
+        "40–60 lpm",
+        "60–100 lpm",
+        "100–140 lpm",
+        "120–160 lpm"
+      ],
+      "answer": 1,
+      "explanation": "Menos de 60 es bradicardia y más de 100, taquicardia.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-002",
+      "type": "mcq",
+      "topic": "Signos vitales",
+      "difficulty": 1,
+      "prompt": "¿Cuál es la frecuencia respiratoria normal de un adulto?",
+      "options": [
+        "12–20 rpm",
+        "6–10 rpm",
+        "24–30 rpm",
+        "30–40 rpm"
+      ],
+      "answer": 0,
+      "explanation": "Se cuenta durante un minuto completo sin que el paciente lo note.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-003",
+      "type": "mcq",
+      "topic": "Signos vitales",
+      "difficulty": 1,
+      "prompt": "¿Qué saturación de oxígeno es normal en un adulto sano?",
+      "options": [
+        "85–89 %",
+        "80–85 %",
+        "70–80 %",
+        "95–100 %"
+      ],
+      "answer": 3,
+      "explanation": "Por debajo de 90 % hay hipoxemia significativa.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-004",
+      "type": "mcq",
+      "topic": "Signos vitales",
+      "difficulty": 2,
+      "prompt": "Según la guía ACC/AHA 2017, la presión arterial normal en adultos es:",
+      "options": [
+        "Hasta 140/90 mmHg",
+        "Hasta 160/100 mmHg",
+        "Menor de 120/80 mmHg",
+        "Entre 130 y 139 de sistólica"
+      ],
+      "answer": 2,
+      "explanation": "130–139/80–89 ya se considera hipertensión estadio 1 en esa guía.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-005",
+      "type": "mcq",
+      "topic": "Bioseguridad",
+      "difficulty": 1,
+      "prompt": "¿Cuál es la medida más eficaz para prevenir infecciones asociadas a la atención de salud?",
+      "options": [
+        "Antibióticos profilácticos",
+        "Higiene de manos",
+        "Usar mascarilla siempre",
+        "Usar guantes todo el tiempo"
+      ],
+      "answer": 1,
+      "explanation": "La OMS define 5 momentos para la higiene de manos.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-006",
+      "type": "mcq",
+      "topic": "Bioseguridad",
+      "difficulty": 1,
+      "prompt": "¿Qué se hace con una aguja usada?",
+      "options": [
+        "Desecharla sin reencapuchar en un contenedor rígido",
+        "Reencapucharla con las dos manos",
+        "Botarla en bolsa negra",
+        "Doblarla antes de botarla"
+      ],
+      "answer": 0,
+      "explanation": "Reencapuchar es la principal causa de pinchazos accidentales.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-007",
+      "type": "mcq",
+      "topic": "Bioseguridad",
+      "difficulty": 2,
+      "prompt": "Según la OMS, ¿cuánto dura el lavado de manos con agua y jabón?",
+      "options": [
+        "5 a 10 segundos",
+        "15 segundos",
+        "3 minutos",
+        "40 a 60 segundos"
+      ],
+      "answer": 3,
+      "explanation": "La fricción con alcohol gel dura 20 a 30 segundos.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-008",
+      "type": "mcq",
+      "topic": "Bioseguridad",
+      "difficulty": 2,
+      "prompt": "En países como el Perú, la bolsa roja de residuos hospitalarios es para:",
+      "options": [
+        "Residuos comunes",
+        "Residuos de papel",
+        "Residuos biocontaminados",
+        "Residuos reciclables"
+      ],
+      "answer": 2,
+      "explanation": "Negro para comunes, rojo para biocontaminados y amarillo para especiales.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-009",
+      "type": "mcq",
+      "topic": "Procedimientos",
+      "difficulty": 1,
+      "prompt": "¿Con qué ángulo se aplica una inyección intramuscular?",
+      "options": [
+        "10–15°",
+        "90°",
+        "45°",
+        "30°"
+      ],
+      "answer": 1,
+      "explanation": "Subcutánea a 45° e intradérmica a 10–15°.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-010",
+      "type": "mcq",
+      "topic": "Procedimientos",
+      "difficulty": 2,
+      "prompt": "¿Con qué ángulo se aplica una inyección intradérmica, como el PPD?",
+      "options": [
+        "10–15°",
+        "90°",
+        "45°",
+        "60°"
+      ],
+      "answer": 0,
+      "explanation": "Debe formarse una pequeña pápula bajo la piel.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-011",
+      "type": "mcq",
+      "topic": "Procedimientos",
+      "difficulty": 2,
+      "prompt": "¿Cómo se mide la longitud para colocar una sonda nasogástrica?",
+      "options": [
+        "Boca y ombligo",
+        "Nariz, ombligo y pubis",
+        "Oreja y clavícula",
+        "Nariz, lóbulo de la oreja y apófisis xifoides"
+      ],
+      "answer": 3,
+      "explanation": "Después se verifica la posición antes de usarla.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-012",
+      "type": "mcq",
+      "topic": "Procedimientos",
+      "difficulty": 1,
+      "prompt": "¿Qué posición se recomienda a un paciente con dificultad respiratoria?",
+      "options": [
+        "Trendelenburg",
+        "Decúbito prono siempre",
+        "Fowler o semi-Fowler",
+        "Posición de Sims"
+      ],
+      "answer": 2,
+      "explanation": "Elevar la cabecera facilita la expansión del tórax.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-013",
+      "type": "mcq",
+      "topic": "Primeros auxilios y RCP",
+      "difficulty": 1,
+      "prompt": "¿A qué frecuencia se hacen las compresiones en la RCP del adulto?",
+      "options": [
+        "60 a 80 por minuto",
+        "100 a 120 por minuto",
+        "80 a 90 por minuto",
+        "140 a 160 por minuto"
+      ],
+      "answer": 1,
+      "explanation": "Se debe permitir que el tórax se reexpanda por completo.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-014",
+      "type": "mcq",
+      "topic": "Primeros auxilios y RCP",
+      "difficulty": 2,
+      "prompt": "¿Qué profundidad deben tener las compresiones en un adulto?",
+      "options": [
+        "5 a 6 cm",
+        "2 a 3 cm",
+        "8 a 10 cm",
+        "1 cm"
+      ],
+      "answer": 0,
+      "explanation": "Compresiones fuertes y rápidas, con mínimas interrupciones.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-015",
+      "type": "mcq",
+      "topic": "Primeros auxilios y RCP",
+      "difficulty": 1,
+      "prompt": "Con un solo reanimador, ¿cuál es la relación compresiones:ventilaciones en adultos?",
+      "options": [
+        "15:1",
+        "5:1",
+        "10:2",
+        "30:2"
+      ],
+      "answer": 3,
+      "explanation": "Si no puede ventilar, el reanimador hace solo compresiones.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-016",
+      "type": "mcq",
+      "topic": "Primeros auxilios y RCP",
+      "difficulty": 1,
+      "prompt": "Un adulto consciente se atora y no puede hablar ni toser. ¿Qué haces?",
+      "options": [
+        "Darle agua",
+        "Barrido con el dedo a ciegas",
+        "Compresiones abdominales (maniobra de Heimlich)",
+        "Acostarlo boca arriba y esperar"
+      ],
+      "answer": 2,
+      "explanation": "Si pierde la conciencia, se inicia RCP.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-017",
+      "type": "mcq",
+      "topic": "Cuidados del paciente",
+      "difficulty": 2,
+      "prompt": "¿Qué escala valora el riesgo de úlceras por presión?",
+      "options": [
+        "Glasgow",
+        "Braden",
+        "Apgar",
+        "Downton"
+      ],
+      "answer": 1,
+      "explanation": "Downton valora el riesgo de caídas; Glasgow, el nivel de conciencia.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-018",
+      "type": "mcq",
+      "topic": "Cuidados del paciente",
+      "difficulty": 1,
+      "prompt": "¿Cada cuánto se recomiendan cambios posturales para prevenir úlceras por presión?",
+      "options": [
+        "Cada 2 horas aproximadamente",
+        "Cada 8 horas",
+        "Cada 12 horas",
+        "Una vez al día"
+      ],
+      "answer": 0,
+      "explanation": "Se ajusta según el riesgo y la superficie de apoyo.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-019",
+      "type": "mcq",
+      "topic": "Cuidados del paciente",
+      "difficulty": 1,
+      "prompt": "¿Qué evalúa la escala de Glasgow?",
+      "options": [
+        "Intensidad del dolor",
+        "Fuerza muscular",
+        "Riesgo de caídas",
+        "Apertura ocular, respuesta verbal y motora"
+      ],
+      "answer": 3,
+      "explanation": "Va de 3 a 15 puntos; 8 o menos indica coma.",
+      "review": "verified"
+    },
+    {
+      "id": "enf-020",
+      "type": "mcq",
+      "topic": "Cuidados del paciente",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el puntaje mínimo de la escala de Glasgow?",
+      "options": [
+        "0",
+        "1",
+        "3",
+        "5"
+      ],
+      "answer": 2,
+      "explanation": "Cada componente da al menos 1 punto.",
+      "review": "verified"
+    }
+  ]
+}

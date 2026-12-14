@@ -1,0 +1,341 @@
+{
+  "id": "microbiologia-basica",
+  "title": "Microbiología y parasitología",
+  "subject": "Microbiología",
+  "description": "Bacterias, virus, hongos, parásitos y esterilización en el laboratorio.",
+  "careers": [
+    "laboratorio-clinico",
+    "tecnologia-medica",
+    "medicina",
+    "biologia",
+    "farmacia",
+    "veterinaria",
+    "enfermeria"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "micro-001",
+      "type": "mcq",
+      "topic": "Bacteriología",
+      "difficulty": 1,
+      "prompt": "En la tinción de Gram, ¿de qué color se ven las bacterias Gram positivas?",
+      "options": [
+        "Rojas o rosadas",
+        "Violetas",
+        "Verdes",
+        "Incoloras"
+      ],
+      "answer": 1,
+      "explanation": "Su pared gruesa de peptidoglucano retiene el cristal violeta.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-002",
+      "type": "mcq",
+      "topic": "Bacteriología",
+      "difficulty": 2,
+      "prompt": "¿Qué prueba diferencia Staphylococcus de Streptococcus?",
+      "options": [
+        "Catalasa",
+        "Oxidasa",
+        "Ureasa",
+        "Indol"
+      ],
+      "answer": 0,
+      "explanation": "Staphylococcus es catalasa positivo; Streptococcus, negativo.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-003",
+      "type": "mcq",
+      "topic": "Bacteriología",
+      "difficulty": 1,
+      "prompt": "¿Qué tinción se usa para Mycobacterium tuberculosis?",
+      "options": [
+        "Gram",
+        "Giemsa",
+        "Tinta china",
+        "Ziehl-Neelsen"
+      ],
+      "answer": 3,
+      "explanation": "Es una tinción para bacilos ácido-alcohol resistentes.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-004",
+      "type": "mcq",
+      "topic": "Bacteriología",
+      "difficulty": 3,
+      "prompt": "¿Qué medio selectivo se usa para Neisseria gonorrhoeae?",
+      "options": [
+        "MacConkey",
+        "Sabouraud",
+        "Thayer-Martin",
+        "Löwenstein-Jensen"
+      ],
+      "answer": 2,
+      "explanation": "Es agar chocolate con antibióticos que inhiben la flora acompañante.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-005",
+      "type": "mcq",
+      "topic": "Virología",
+      "difficulty": 1,
+      "prompt": "¿Qué células infecta principalmente el VIH?",
+      "options": [
+        "Eritrocitos",
+        "Linfocitos T CD4+",
+        "Plaquetas",
+        "Linfocitos B"
+      ],
+      "answer": 1,
+      "explanation": "La caída de CD4 lleva a la inmunodeficiencia.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-006",
+      "type": "mcq",
+      "topic": "Virología",
+      "difficulty": 1,
+      "prompt": "¿Qué hepatitis se transmite principalmente por vía fecal-oral?",
+      "options": [
+        "Hepatitis A",
+        "Hepatitis B",
+        "Hepatitis C",
+        "Hepatitis D"
+      ],
+      "answer": 0,
+      "explanation": "La hepatitis E también se transmite por vía fecal-oral.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-007",
+      "type": "mcq",
+      "topic": "Virología",
+      "difficulty": 1,
+      "prompt": "El virus del papiloma humano de alto riesgo se asocia con:",
+      "options": [
+        "Cáncer de páncreas",
+        "Leucemia",
+        "Cáncer de tiroides",
+        "Cáncer de cuello uterino"
+      ],
+      "answer": 3,
+      "explanation": "Los tipos 16 y 18 causan la mayoría de casos; hay vacuna.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-008",
+      "type": "mcq",
+      "topic": "Virología",
+      "difficulty": 2,
+      "prompt": "¿Qué enzima caracteriza a los retrovirus?",
+      "options": [
+        "Neuraminidasa",
+        "Lisozima",
+        "Transcriptasa inversa",
+        "Coagulasa"
+      ],
+      "answer": 2,
+      "explanation": "Copia su ARN a ADN, que se integra en la célula huésped.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-009",
+      "type": "mcq",
+      "topic": "Micología",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el medio de cultivo clásico para hongos?",
+      "options": [
+        "MacConkey",
+        "Agar Sabouraud",
+        "Thayer-Martin",
+        "Löwenstein-Jensen"
+      ],
+      "answer": 1,
+      "explanation": "Su pH ácido favorece a los hongos sobre las bacterias.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-010",
+      "type": "mcq",
+      "topic": "Micología",
+      "difficulty": 2,
+      "prompt": "¿Para qué hongo se usa la tinta china?",
+      "options": [
+        "Cryptococcus neoformans",
+        "Candida albicans",
+        "Aspergillus fumigatus",
+        "Histoplasma capsulatum"
+      ],
+      "answer": 0,
+      "explanation": "La tinta resalta su cápsula como un halo claro.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-011",
+      "type": "mcq",
+      "topic": "Micología",
+      "difficulty": 2,
+      "prompt": "La prueba del tubo germinativo identifica de forma presuntiva a:",
+      "options": [
+        "Cryptococcus neoformans",
+        "Aspergillus niger",
+        "Malassezia furfur",
+        "Candida albicans"
+      ],
+      "answer": 3,
+      "explanation": "Forma tubos germinativos en suero a 37 °C en 2–3 horas.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-012",
+      "type": "mcq",
+      "topic": "Micología",
+      "difficulty": 1,
+      "prompt": "¿Para qué se usa el KOH en el examen directo?",
+      "options": [
+        "Teñir bacterias Gram",
+        "Cultivar hongos",
+        "Aclarar la queratina y ver estructuras fúngicas",
+        "Detectar virus"
+      ],
+      "answer": 2,
+      "explanation": "Se usa en escamas de piel, uñas y pelo.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-013",
+      "type": "mcq",
+      "topic": "Parasitología",
+      "difficulty": 1,
+      "prompt": "¿Qué parásito causa la malaria?",
+      "options": [
+        "Leishmania",
+        "Plasmodium",
+        "Trypanosoma",
+        "Toxoplasma"
+      ],
+      "answer": 1,
+      "explanation": "Lo transmite el mosquito Anopheles hembra.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-014",
+      "type": "mcq",
+      "topic": "Parasitología",
+      "difficulty": 1,
+      "prompt": "¿Qué insecto transmite la enfermedad de Chagas?",
+      "options": [
+        "Triatomino (chinche besucona)",
+        "Anopheles",
+        "Lutzomyia",
+        "Aedes aegypti"
+      ],
+      "answer": 0,
+      "explanation": "Trypanosoma cruzi se elimina en las heces del triatomino.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-015",
+      "type": "mcq",
+      "topic": "Parasitología",
+      "difficulty": 2,
+      "prompt": "¿Qué método detecta Enterobius vermicularis?",
+      "options": [
+        "Gota gruesa",
+        "Urocultivo",
+        "Ziehl-Neelsen",
+        "Test de Graham (cinta adhesiva)"
+      ],
+      "answer": 3,
+      "explanation": "La hembra deposita huevos en la región perianal por la noche.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-016",
+      "type": "mcq",
+      "topic": "Parasitología",
+      "difficulty": 1,
+      "prompt": "¿Para qué se usa la gota gruesa?",
+      "options": [
+        "Diagnosticar giardiasis",
+        "Diagnosticar ascariasis",
+        "Diagnosticar malaria",
+        "Diagnosticar teniasis"
+      ],
+      "answer": 2,
+      "explanation": "Concentra la sangre y aumenta la sensibilidad para ver Plasmodium.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-017",
+      "type": "mcq",
+      "topic": "Esterilización",
+      "difficulty": 1,
+      "prompt": "¿Cuáles son las condiciones típicas del autoclave?",
+      "options": [
+        "60 °C durante 1 hora",
+        "121 °C, 15 psi, 15–20 min",
+        "100 °C durante 5 minutos",
+        "180 °C durante 2 horas"
+      ],
+      "answer": 1,
+      "explanation": "El vapor a presión destruye esporas; 160–180 °C es calor seco (horno Pasteur).",
+      "review": "verified"
+    },
+    {
+      "id": "micro-018",
+      "type": "mcq",
+      "topic": "Esterilización",
+      "difficulty": 2,
+      "prompt": "¿Qué indicador biológico se usa para controlar el autoclave?",
+      "options": [
+        "Esporas de Geobacillus stearothermophilus",
+        "Escherichia coli",
+        "Staphylococcus aureus",
+        "Candida albicans"
+      ],
+      "answer": 0,
+      "explanation": "Sus esporas son muy resistentes al calor húmedo.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-019",
+      "type": "mcq",
+      "topic": "Esterilización",
+      "difficulty": 3,
+      "prompt": "¿Qué nivel de bioseguridad requiere el cultivo de M. tuberculosis?",
+      "options": [
+        "BSL-1",
+        "BSL-2",
+        "BSL-4",
+        "BSL-3"
+      ],
+      "answer": 3,
+      "explanation": "Se transmite por aerosoles y causa enfermedad grave.",
+      "review": "verified"
+    },
+    {
+      "id": "micro-020",
+      "type": "mcq",
+      "topic": "Esterilización",
+      "difficulty": 1,
+      "prompt": "¿Qué diferencia la esterilización de la desinfección?",
+      "options": [
+        "Son lo mismo",
+        "La desinfección elimina las esporas",
+        "La esterilización elimina toda forma de vida, incluidas las esporas",
+        "La esterilización solo elimina virus"
+      ],
+      "answer": 2,
+      "explanation": "La desinfección reduce microorganismos, pero no siempre las esporas.",
+      "review": "verified"
+    }
+  ]
+}

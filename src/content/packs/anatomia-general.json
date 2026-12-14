@@ -1,0 +1,405 @@
+{
+  "id": "anatomia-general",
+  "title": "Anatomía general",
+  "subject": "Anatomía",
+  "description": "Huesos, músculos, sistema nervioso, corazón, aparato digestivo y respiratorio.",
+  "careers": [
+    "medicina",
+    "enfermeria",
+    "obstetricia",
+    "terapia-fisica",
+    "tecnologia-medica",
+    "odontologia",
+    "biologia"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "anat-001",
+      "type": "mcq",
+      "topic": "Osteología",
+      "difficulty": 1,
+      "prompt": "¿Cuántos huesos tiene aproximadamente el esqueleto adulto?",
+      "options": [
+        "186",
+        "206",
+        "230",
+        "250"
+      ],
+      "answer": 1,
+      "explanation": "El adulto tiene unos 206 huesos; el recién nacido tiene más, que se fusionan con el crecimiento.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-002",
+      "type": "mcq",
+      "topic": "Osteología",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el hueso más largo del cuerpo humano?",
+      "options": [
+        "Fémur",
+        "Tibia",
+        "Húmero",
+        "Peroné"
+      ],
+      "answer": 0,
+      "explanation": "El fémur es el hueso más largo y resistente del cuerpo.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-003",
+      "type": "mcq",
+      "topic": "Osteología",
+      "difficulty": 2,
+      "prompt": "¿Qué hueso del cráneo contiene el foramen magno?",
+      "options": [
+        "Esfenoides",
+        "Temporal",
+        "Parietal",
+        "Occipital"
+      ],
+      "answer": 3,
+      "explanation": "Por el foramen magno del occipital pasa el bulbo raquídeo, que continúa como médula espinal.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-004",
+      "type": "mcq",
+      "topic": "Osteología",
+      "difficulty": 1,
+      "prompt": "¿Cuántas vértebras cervicales hay?",
+      "options": [
+        "5",
+        "8",
+        "7",
+        "12"
+      ],
+      "answer": 2,
+      "explanation": "Hay 7 cervicales, 12 torácicas y 5 lumbares, además del sacro y el cóccix.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-005",
+      "type": "mcq",
+      "topic": "Miología",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el principal músculo de la inspiración?",
+      "options": [
+        "Pectoral mayor",
+        "Diafragma",
+        "Recto del abdomen",
+        "Trapecio"
+      ],
+      "answer": 1,
+      "explanation": "Al contraerse, el diafragma desciende y aumenta el volumen torácico.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-006",
+      "type": "mcq",
+      "topic": "Miología",
+      "difficulty": 2,
+      "prompt": "¿Qué nervio inerva el músculo deltoides?",
+      "options": [
+        "Nervio axilar",
+        "Nervio radial",
+        "Nervio musculocutáneo",
+        "Nervio mediano"
+      ],
+      "answer": 0,
+      "explanation": "El nervio axilar (C5–C6) inerva el deltoides y el redondo menor; se lesiona en fracturas del cuello quirúrgico del húmero.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-007",
+      "type": "mcq",
+      "topic": "Miología",
+      "difficulty": 2,
+      "prompt": "El manguito rotador está formado por supraespinoso, infraespinoso, redondo menor y:",
+      "options": [
+        "Redondo mayor",
+        "Dorsal ancho",
+        "Deltoides",
+        "Subescapular"
+      ],
+      "answer": 3,
+      "explanation": "Son los músculos SIRS: supraespinoso, infraespinoso, redondo menor y subescapular.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-008",
+      "type": "mcq",
+      "topic": "Miología",
+      "difficulty": 2,
+      "prompt": "Junto con el sóleo, ¿qué músculo realiza la flexión plantar del tobillo?",
+      "options": [
+        "Tibial anterior",
+        "Cuádriceps",
+        "Gastrocnemio",
+        "Peroneo tercero"
+      ],
+      "answer": 2,
+      "explanation": "Gastrocnemio y sóleo forman el tríceps sural, que se inserta en el calcáneo por el tendón de Aquiles.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-009",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 2,
+      "prompt": "¿Qué par craneal inerva los músculos de la expresión facial?",
+      "options": [
+        "Trigémino (V)",
+        "Facial (VII)",
+        "Glosofaríngeo (IX)",
+        "Hipogloso (XII)"
+      ],
+      "answer": 1,
+      "explanation": "El nervio facial controla la mímica; el trigémino da la sensibilidad de la cara y mueve los músculos de la masticación.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-010",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 1,
+      "prompt": "¿En qué lóbulo cerebral está la corteza visual primaria?",
+      "options": [
+        "Occipital",
+        "Frontal",
+        "Temporal",
+        "Parietal"
+      ],
+      "answer": 0,
+      "explanation": "La corteza visual primaria (área 17) está en el lóbulo occipital, alrededor de la cisura calcarina.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-011",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 3,
+      "prompt": "En el adulto, la médula espinal termina aproximadamente a nivel de:",
+      "options": [
+        "T10",
+        "L5",
+        "S2",
+        "L1–L2"
+      ],
+      "answer": 3,
+      "explanation": "El cono medular llega a L1–L2; por eso la punción lumbar se hace entre L3–L4 o L4–L5.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-012",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 2,
+      "prompt": "¿Qué área cerebral se relaciona con la producción (expresión) del lenguaje?",
+      "options": [
+        "Área de Wernicke",
+        "Giro poscentral",
+        "Área de Broca",
+        "Cerebelo"
+      ],
+      "answer": 2,
+      "explanation": "Broca (lóbulo frontal) produce el lenguaje; Wernicke (lóbulo temporal) lo comprende.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-013",
+      "type": "mcq",
+      "topic": "Corazón y vasos",
+      "difficulty": 1,
+      "prompt": "¿Qué válvula separa la aurícula izquierda del ventrículo izquierdo?",
+      "options": [
+        "Tricúspide",
+        "Mitral",
+        "Aórtica",
+        "Pulmonar"
+      ],
+      "answer": 1,
+      "explanation": "La válvula mitral (bicúspide) está entre las cavidades izquierdas; la tricúspide, entre las derechas.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-014",
+      "type": "mcq",
+      "topic": "Corazón y vasos",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el marcapasos natural del corazón?",
+      "options": [
+        "Nodo sinoauricular",
+        "Nodo auriculoventricular",
+        "Haz de His",
+        "Fibras de Purkinje"
+      ],
+      "answer": 0,
+      "explanation": "El nodo sinusal, en la aurícula derecha, genera el impulso a 60–100 latidos por minuto.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-015",
+      "type": "mcq",
+      "topic": "Corazón y vasos",
+      "difficulty": 2,
+      "prompt": "¿Qué vasos llevan sangre oxigenada de los pulmones al corazón?",
+      "options": [
+        "Arterias pulmonares",
+        "Vena cava superior",
+        "Aorta",
+        "Venas pulmonares"
+      ],
+      "answer": 3,
+      "explanation": "Las venas pulmonares desembocan en la aurícula izquierda con sangre oxigenada.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-016",
+      "type": "mcq",
+      "topic": "Corazón y vasos",
+      "difficulty": 3,
+      "prompt": "¿Qué arteria irriga la pared anterior del ventrículo izquierdo y gran parte del tabique?",
+      "options": [
+        "Coronaria derecha",
+        "Marginal derecha",
+        "Descendente anterior",
+        "Descendente posterior"
+      ],
+      "answer": 2,
+      "explanation": "La descendente anterior es rama de la coronaria izquierda; su oclusión causa infartos anteriores extensos.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-017",
+      "type": "mcq",
+      "topic": "Aparato digestivo",
+      "difficulty": 2,
+      "prompt": "¿Dónde se absorbe principalmente la vitamina B12?",
+      "options": [
+        "Duodeno",
+        "Íleon terminal",
+        "Yeyuno",
+        "Colon"
+      ],
+      "answer": 1,
+      "explanation": "La B12 unida al factor intrínseco se absorbe en el íleon terminal.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-018",
+      "type": "mcq",
+      "topic": "Aparato digestivo",
+      "difficulty": 1,
+      "prompt": "¿Qué órgano produce la bilis?",
+      "options": [
+        "Hígado",
+        "Vesícula biliar",
+        "Páncreas",
+        "Bazo"
+      ],
+      "answer": 0,
+      "explanation": "El hígado produce la bilis; la vesícula solo la almacena y concentra.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-019",
+      "type": "mcq",
+      "topic": "Aparato digestivo",
+      "difficulty": 1,
+      "prompt": "¿Cuál es la porción más corta del intestino delgado?",
+      "options": [
+        "Yeyuno",
+        "Íleon",
+        "Ciego",
+        "Duodeno"
+      ],
+      "answer": 3,
+      "explanation": "El duodeno mide unos 25 cm y recibe la bilis y el jugo pancreático.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-020",
+      "type": "mcq",
+      "topic": "Aparato digestivo",
+      "difficulty": 2,
+      "prompt": "¿Qué células gástricas secretan ácido clorhídrico?",
+      "options": [
+        "Células principales",
+        "Células mucosas",
+        "Células parietales",
+        "Células G"
+      ],
+      "answer": 2,
+      "explanation": "Las parietales secretan HCl y factor intrínseco; las principales, pepsinógeno.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-021",
+      "type": "mcq",
+      "topic": "Aparato respiratorio",
+      "difficulty": 1,
+      "prompt": "¿Cuántos lóbulos tiene el pulmón derecho?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 1,
+      "explanation": "El derecho tiene 3 lóbulos y el izquierdo 2, porque comparte espacio con el corazón.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-022",
+      "type": "mcq",
+      "topic": "Aparato respiratorio",
+      "difficulty": 3,
+      "prompt": "¿Cuál es el único cartílago que forma un anillo completo en la vía aérea?",
+      "options": [
+        "Cricoides",
+        "Tiroides",
+        "Epiglotis",
+        "Aritenoides"
+      ],
+      "answer": 0,
+      "explanation": "El cricoides es un anillo completo; los cartílagos traqueales tienen forma de C.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-023",
+      "type": "mcq",
+      "topic": "Aparato respiratorio",
+      "difficulty": 1,
+      "prompt": "¿Dónde ocurre principalmente el intercambio gaseoso?",
+      "options": [
+        "Bronquios principales",
+        "Tráquea",
+        "Bronquiolos terminales",
+        "Alvéolos"
+      ],
+      "answer": 3,
+      "explanation": "Los alvéolos tienen una pared muy delgada en contacto con los capilares.",
+      "review": "verified"
+    },
+    {
+      "id": "anat-024",
+      "type": "mcq",
+      "topic": "Aparato respiratorio",
+      "difficulty": 2,
+      "prompt": "Un cuerpo extraño aspirado suele alojarse en el bronquio:",
+      "options": [
+        "Izquierdo, por ser más corto",
+        "Izquierdo, por estar junto al corazón",
+        "Derecho, por ser más vertical y ancho",
+        "Igual en ambos, al azar"
+      ],
+      "answer": 2,
+      "explanation": "El bronquio principal derecho es más ancho, corto y vertical.",
+      "review": "verified"
+    }
+  ]
+}

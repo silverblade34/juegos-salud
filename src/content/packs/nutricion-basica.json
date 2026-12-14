@@ -1,0 +1,339 @@
+{
+  "id": "nutricion-basica",
+  "title": "Nutrición básica",
+  "subject": "Nutrición",
+  "description": "Macronutrientes, vitaminas, minerales, evaluación nutricional y metabolismo.",
+  "careers": [
+    "nutricion",
+    "medicina",
+    "enfermeria",
+    "obstetricia",
+    "farmacia"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "nutri-001",
+      "type": "mcq",
+      "topic": "Macronutrientes",
+      "difficulty": 1,
+      "prompt": "¿Cuántas kcal aporta un gramo de grasa?",
+      "options": [
+        "4",
+        "9",
+        "7",
+        "2"
+      ],
+      "answer": 1,
+      "explanation": "Carbohidratos y proteínas aportan 4 kcal/g; el alcohol, 7.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-002",
+      "type": "mcq",
+      "topic": "Macronutrientes",
+      "difficulty": 1,
+      "prompt": "¿Cuántas kcal aporta un gramo de proteína?",
+      "options": [
+        "4",
+        "9",
+        "7",
+        "6"
+      ],
+      "answer": 0,
+      "explanation": "Igual que los carbohidratos.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-003",
+      "type": "mcq",
+      "topic": "Macronutrientes",
+      "difficulty": 2,
+      "prompt": "¿Cuántas kcal aporta un gramo de alcohol?",
+      "options": [
+        "4",
+        "9",
+        "0",
+        "7"
+      ],
+      "answer": 3,
+      "explanation": "Son calorías sin nutrientes.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-004",
+      "type": "mcq",
+      "topic": "Macronutrientes",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estos aminoácidos es esencial?",
+      "options": [
+        "Alanina",
+        "Glutamato",
+        "Leucina",
+        "Serina"
+      ],
+      "answer": 2,
+      "explanation": "Los esenciales se obtienen de la dieta: leucina, isoleucina, valina, lisina, entre otros.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-005",
+      "type": "mcq",
+      "topic": "Vitaminas",
+      "difficulty": 1,
+      "prompt": "¿Qué enfermedad produce el déficit de vitamina C?",
+      "options": [
+        "Raquitismo",
+        "Escorbuto",
+        "Pelagra",
+        "Beriberi"
+      ],
+      "answer": 1,
+      "explanation": "Causa sangrado de encías y mala cicatrización por falla en el colágeno.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-006",
+      "type": "mcq",
+      "topic": "Vitaminas",
+      "difficulty": 2,
+      "prompt": "¿Qué enfermedad produce el déficit de tiamina (B1)?",
+      "options": [
+        "Beriberi",
+        "Escorbuto",
+        "Pelagra",
+        "Ceguera nocturna"
+      ],
+      "answer": 0,
+      "explanation": "También se asocia con la encefalopatía de Wernicke en el alcoholismo.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-007",
+      "type": "mcq",
+      "topic": "Vitaminas",
+      "difficulty": 1,
+      "prompt": "¿El déficit de qué vitamina causa ceguera nocturna?",
+      "options": [
+        "Vitamina D",
+        "Vitamina K",
+        "Vitamina B12",
+        "Vitamina A"
+      ],
+      "answer": 3,
+      "explanation": "La vitamina A forma la rodopsina de la retina.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-008",
+      "type": "mcq",
+      "topic": "Vitaminas",
+      "difficulty": 2,
+      "prompt": "¿Qué vitamina se necesita para los factores de coagulación II, VII, IX y X?",
+      "options": [
+        "Vitamina A",
+        "Vitamina C",
+        "Vitamina K",
+        "Vitamina E"
+      ],
+      "answer": 2,
+      "explanation": "Por eso se administra al recién nacido.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-009",
+      "type": "mcq",
+      "topic": "Minerales",
+      "difficulty": 1,
+      "prompt": "¿Cuál es la anemia nutricional más frecuente?",
+      "options": [
+        "Anemia megaloblástica por folato",
+        "Anemia ferropénica",
+        "Anemia hemolítica",
+        "Anemia aplásica"
+      ],
+      "answer": 1,
+      "explanation": "Es microcítica e hipocrómica.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-010",
+      "type": "mcq",
+      "topic": "Minerales",
+      "difficulty": 1,
+      "prompt": "¿Dónde se encuentra principalmente el hierro hemo?",
+      "options": [
+        "Carnes y vísceras",
+        "Lentejas",
+        "Espinaca",
+        "Leche"
+      ],
+      "answer": 0,
+      "explanation": "Se absorbe mejor que el hierro no hemo de los vegetales.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-011",
+      "type": "mcq",
+      "topic": "Minerales",
+      "difficulty": 2,
+      "prompt": "¿Qué mejora la absorción del hierro no hemo?",
+      "options": [
+        "Té",
+        "Calcio",
+        "Café",
+        "Vitamina C"
+      ],
+      "answer": 3,
+      "explanation": "Té, café y calcio la reducen.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-012",
+      "type": "mcq",
+      "topic": "Minerales",
+      "difficulty": 1,
+      "prompt": "¿Para qué es esencial el yodo?",
+      "options": [
+        "La insulina",
+        "La hemoglobina",
+        "Las hormonas tiroideas",
+        "El colágeno"
+      ],
+      "answer": 2,
+      "explanation": "Su déficit causa bocio e hipotiroidismo.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-013",
+      "type": "mcq",
+      "topic": "Evaluación nutricional",
+      "difficulty": 1,
+      "prompt": "¿Cómo se calcula el IMC?",
+      "options": [
+        "Talla / peso",
+        "Peso (kg) / talla (m)²",
+        "Peso × talla",
+        "Peso / talla en cm"
+      ],
+      "answer": 1,
+      "explanation": "Es un indicador de tamizaje en adultos.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-014",
+      "type": "mcq",
+      "topic": "Evaluación nutricional",
+      "difficulty": 1,
+      "prompt": "Según la OMS, ¿cuál es el IMC normal en adultos?",
+      "options": [
+        "18,5–24,9",
+        "25–29,9",
+        "30–34,9",
+        "16–18,4"
+      ],
+      "answer": 0,
+      "explanation": "25–29,9 es sobrepeso y 30 o más, obesidad.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-015",
+      "type": "mcq",
+      "topic": "Evaluación nutricional",
+      "difficulty": 2,
+      "prompt": "¿Qué indicador refleja la desnutrición crónica en niños?",
+      "options": [
+        "Peso para la talla",
+        "IMC del adulto",
+        "Perímetro cefálico",
+        "Talla para la edad"
+      ],
+      "answer": 3,
+      "explanation": "El peso para la talla refleja la desnutrición aguda.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-016",
+      "type": "mcq",
+      "topic": "Evaluación nutricional",
+      "difficulty": 3,
+      "prompt": "¿Qué proteína refleja mejor los cambios nutricionales recientes por su vida media corta?",
+      "options": [
+        "Albúmina",
+        "Hemoglobina",
+        "Prealbúmina",
+        "Colesterol"
+      ],
+      "answer": 2,
+      "explanation": "La prealbúmina dura unos 2 días; la albúmina, unos 20.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-017",
+      "type": "mcq",
+      "topic": "Metabolismo",
+      "difficulty": 1,
+      "prompt": "¿Qué hormona baja la glucosa en sangre?",
+      "options": [
+        "Glucagón",
+        "Insulina",
+        "Cortisol",
+        "Adrenalina"
+      ],
+      "answer": 1,
+      "explanation": "Las demás son hiperglucemiantes.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-018",
+      "type": "mcq",
+      "topic": "Metabolismo",
+      "difficulty": 3,
+      "prompt": "¿Qué tejido guarda la mayor cantidad total de glucógeno?",
+      "options": [
+        "Músculo esquelético",
+        "Hígado",
+        "Cerebro",
+        "Riñón"
+      ],
+      "answer": 0,
+      "explanation": "El músculo tiene más en total, pero solo el hígado libera glucosa a la sangre.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-019",
+      "type": "mcq",
+      "topic": "Metabolismo",
+      "difficulty": 2,
+      "prompt": "¿Dónde se producen los cuerpos cetónicos?",
+      "options": [
+        "Músculo",
+        "Cerebro",
+        "Páncreas",
+        "Hígado"
+      ],
+      "answer": 3,
+      "explanation": "Se producen en el ayuno y la diabetes descompensada.",
+      "review": "verified"
+    },
+    {
+      "id": "nutri-020",
+      "type": "mcq",
+      "topic": "Metabolismo",
+      "difficulty": 1,
+      "prompt": "¿Qué beneficio aporta la fibra dietética?",
+      "options": [
+        "Aumenta el colesterol LDL",
+        "Aporta 9 kcal/g",
+        "Mejora el tránsito intestinal y la saciedad",
+        "Eleva la glucosa rápidamente"
+      ],
+      "answer": 2,
+      "explanation": "También ayuda a controlar la glucemia y el colesterol.",
+      "review": "verified"
+    }
+  ]
+}

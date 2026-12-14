@@ -1,0 +1,342 @@
+{
+  "id": "fisiologia-general",
+  "title": "Fisiología general",
+  "subject": "Fisiología",
+  "description": "Fisiología celular, cardiovascular, renal, respiratoria y endocrina.",
+  "careers": [
+    "medicina",
+    "terapia-fisica",
+    "biologia",
+    "veterinaria",
+    "tecnologia-medica",
+    "enfermeria",
+    "nutricion",
+    "laboratorio-clinico"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "fisio-001",
+      "type": "mcq",
+      "topic": "Fisiología celular",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el principal ion intracelular?",
+      "options": [
+        "Sodio",
+        "Potasio",
+        "Cloro",
+        "Calcio"
+      ],
+      "answer": 1,
+      "explanation": "El sodio predomina fuera de la célula.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-002",
+      "type": "mcq",
+      "topic": "Fisiología celular",
+      "difficulty": 2,
+      "prompt": "¿Qué hace la bomba Na+/K+ ATPasa en cada ciclo?",
+      "options": [
+        "Saca 3 Na+ y mete 2 K+",
+        "Saca 2 Na+ y mete 3 K+",
+        "Saca 3 K+ y mete 2 Na+",
+        "Intercambia 1 Na+ por 1 K+"
+      ],
+      "answer": 0,
+      "explanation": "Gasta ATP y mantiene los gradientes iónicos.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-003",
+      "type": "mcq",
+      "topic": "Fisiología celular",
+      "difficulty": 1,
+      "prompt": "¿Qué organelo produce la mayor parte del ATP?",
+      "options": [
+        "Aparato de Golgi",
+        "Lisosoma",
+        "Ribosoma",
+        "Mitocondria"
+      ],
+      "answer": 3,
+      "explanation": "Mediante la fosforilación oxidativa.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-004",
+      "type": "mcq",
+      "topic": "Fisiología celular",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el potencial de reposo típico de una neurona?",
+      "options": [
+        "+30 mV",
+        "0 mV",
+        "−70 mV",
+        "−120 mV"
+      ],
+      "answer": 2,
+      "explanation": "Se debe sobre todo a la permeabilidad al potasio.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-005",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 1,
+      "prompt": "¿Cómo se calcula el gasto cardíaco?",
+      "options": [
+        "Presión arterial × frecuencia cardíaca",
+        "Frecuencia cardíaca × volumen sistólico",
+        "Volumen sistólico / frecuencia cardíaca",
+        "Resistencia × frecuencia cardíaca"
+      ],
+      "answer": 1,
+      "explanation": "Se expresa en litros por minuto.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-006",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el gasto cardíaco normal de un adulto en reposo?",
+      "options": [
+        "Unos 5 L/min",
+        "1 L/min",
+        "15 L/min",
+        "25 L/min"
+      ],
+      "answer": 0,
+      "explanation": "Puede multiplicarse varias veces con el ejercicio.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-007",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 2,
+      "prompt": "¿Qué dice la ley de Frank-Starling?",
+      "options": [
+        "A mayor frecuencia, menor gasto",
+        "La presión depende solo del volumen sanguíneo",
+        "El corazón late más lento con más precarga",
+        "A mayor llenado ventricular, mayor fuerza de contracción"
+      ],
+      "answer": 3,
+      "explanation": "El estiramiento de las fibras mejora la contracción, hasta un límite.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-008",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 2,
+      "prompt": "¿A qué se debe el primer ruido cardíaco?",
+      "options": [
+        "Al cierre de las válvulas aórtica y pulmonar",
+        "A la apertura de la válvula aórtica",
+        "Al cierre de las válvulas mitral y tricúspide",
+        "Al llenado auricular"
+      ],
+      "answer": 2,
+      "explanation": "El segundo ruido es el cierre de las sigmoideas aórtica y pulmonar.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-009",
+      "type": "mcq",
+      "topic": "Renal",
+      "difficulty": 1,
+      "prompt": "¿Cuál es la unidad funcional del riñón?",
+      "options": [
+        "Alvéolo",
+        "Nefrona",
+        "Acino",
+        "Sarcómero"
+      ],
+      "answer": 1,
+      "explanation": "Cada riñón tiene alrededor de un millón de nefronas.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-010",
+      "type": "mcq",
+      "topic": "Renal",
+      "difficulty": 2,
+      "prompt": "¿Qué hormona aumenta la reabsorción de agua en el túbulo colector?",
+      "options": [
+        "ADH (vasopresina)",
+        "Aldosterona",
+        "Renina",
+        "Calcitonina"
+      ],
+      "answer": 0,
+      "explanation": "Inserta acuaporinas 2 en la membrana.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-011",
+      "type": "mcq",
+      "topic": "Renal",
+      "difficulty": 2,
+      "prompt": "¿Cuál es aproximadamente la tasa de filtración glomerular normal?",
+      "options": [
+        "25 mL/min",
+        "500 mL/min",
+        "1 L/min",
+        "125 mL/min"
+      ],
+      "answer": 3,
+      "explanation": "Equivale a unos 180 litros al día.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-012",
+      "type": "mcq",
+      "topic": "Renal",
+      "difficulty": 2,
+      "prompt": "¿Qué efecto tiene la aldosterona en el riñón?",
+      "options": [
+        "Secreta Na+",
+        "Reabsorbe K+",
+        "Reabsorbe Na+ y secreta K+",
+        "Aumenta la glucosuria"
+      ],
+      "answer": 2,
+      "explanation": "Actúa en el túbulo distal y el colector.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-013",
+      "type": "mcq",
+      "topic": "Respiratoria",
+      "difficulty": 2,
+      "prompt": "¿Qué células producen el surfactante pulmonar?",
+      "options": [
+        "Neumocitos tipo I",
+        "Neumocitos tipo II",
+        "Macrófagos alveolares",
+        "Células caliciformes"
+      ],
+      "answer": 1,
+      "explanation": "El surfactante baja la tensión superficial y evita el colapso alveolar.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-014",
+      "type": "mcq",
+      "topic": "Respiratoria",
+      "difficulty": 1,
+      "prompt": "¿Cuánto es el volumen corriente de un adulto?",
+      "options": [
+        "Unos 500 mL",
+        "150 mL",
+        "1500 mL",
+        "3000 mL"
+      ],
+      "answer": 0,
+      "explanation": "Es el aire que entra y sale en una respiración tranquila.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-015",
+      "type": "mcq",
+      "topic": "Respiratoria",
+      "difficulty": 2,
+      "prompt": "En condiciones normales, ¿cuál es el principal estímulo químico de la respiración?",
+      "options": [
+        "La disminución del O₂",
+        "El aumento del O₂",
+        "El aumento del N₂",
+        "El aumento de CO₂ (y de H+)"
+      ],
+      "answer": 3,
+      "explanation": "Los quimiorreceptores centrales responden al CO₂ a través del pH.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-016",
+      "type": "mcq",
+      "topic": "Respiratoria",
+      "difficulty": 3,
+      "prompt": "¿Qué desplaza la curva de disociación de la hemoglobina a la derecha?",
+      "options": [
+        "La alcalosis",
+        "La hipotermia",
+        "Más CO₂, acidez y temperatura",
+        "Menos 2,3-DPG"
+      ],
+      "answer": 2,
+      "explanation": "La hemoglobina libera más O₂ a los tejidos activos (efecto Bohr).",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-017",
+      "type": "mcq",
+      "topic": "Endocrino",
+      "difficulty": 2,
+      "prompt": "¿Qué hormona libera la hipófisis posterior?",
+      "options": [
+        "TSH",
+        "Oxitocina",
+        "Hormona del crecimiento",
+        "Prolactina"
+      ],
+      "answer": 1,
+      "explanation": "La neurohipófisis libera oxitocina y ADH, producidas en el hipotálamo.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-018",
+      "type": "mcq",
+      "topic": "Endocrino",
+      "difficulty": 2,
+      "prompt": "¿Dónde se produce el cortisol?",
+      "options": [
+        "Corteza suprarrenal (zona fasciculada)",
+        "Médula suprarrenal",
+        "Tiroides",
+        "Páncreas"
+      ],
+      "answer": 0,
+      "explanation": "La médula suprarrenal produce adrenalina y noradrenalina.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-019",
+      "type": "mcq",
+      "topic": "Endocrino",
+      "difficulty": 1,
+      "prompt": "¿Qué hormona aumenta el calcio en sangre?",
+      "options": [
+        "Calcitonina",
+        "Insulina",
+        "Glucagón",
+        "Paratohormona (PTH)"
+      ],
+      "answer": 3,
+      "explanation": "Actúa sobre el hueso y el riñón, y activa la vitamina D.",
+      "review": "verified"
+    },
+    {
+      "id": "fisio-020",
+      "type": "mcq",
+      "topic": "Endocrino",
+      "difficulty": 1,
+      "prompt": "¿Qué producen las células beta del páncreas?",
+      "options": [
+        "Glucagón",
+        "Somatostatina",
+        "Insulina",
+        "Gastrina"
+      ],
+      "answer": 2,
+      "explanation": "Las alfa producen glucagón; las delta, somatostatina.",
+      "review": "verified"
+    }
+  ]
+}

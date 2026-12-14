@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HemaPlay – Boceto del juego de células sanguíneas</title>
+<style>
+:root{--red:#b3202f;--ink:#2b1d20;--S:#2e9e5b;--s:clamp(60px,9vw,88px);--tilt:24deg}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:radial-gradient(ellipse at 50% 0,#4a2a30 0,#1e1316 70%);min-height:100vh;color:var(--ink);overflow-x:hidden}
+.ico{display:inline-block;vertical-align:middle;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;background:linear-gradient(90deg,#6d0c18,#b3202f 60%,#d23a48);color:#fff;flex-wrap:wrap;box-shadow:0 4px 18px #0008}
+header h1{margin:0;font-size:22px;letter-spacing:.02em;text-shadow:0 2px 4px #0006;display:flex;align-items:center;gap:8px}
+header h1 small{font-weight:400;opacity:.8;font-size:13px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(#fff,#f1e6e6);color:var(--red);font-weight:700;box-shadow:0 3px 0 #0003,0 6px 12px #0002;transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0003}
+button.primary{background:linear-gradient(#e0414f,#9c1424);color:#fff;box-shadow:0 4px 0 #5e0a14,0 8px 16px #0005}
+button.big{font-size:17px;padding:13px 24px}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{display:flex;gap:22px;padding:26px 14px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+#boardWrap{width:min(94vw,82vh,800px);perspective:1500px;position:relative;padding-bottom:24px}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:4px;aspect-ratio:1;padding:12px;border-radius:22px;
+ background:repeating-linear-gradient(95deg,#0000 0 6px,#ffffff08 6px 9px),linear-gradient(135deg,#7a4426,#9c5d36 40%,#6a3a1f 70%,#8a5030);
+ transform:rotateX(var(--tilt));transform-origin:50% 50%;transform-style:preserve-3d;
+ box-shadow:inset 0 2px 0 #c58a5d,inset 0 -2px 0 #4a2412,0 10px 0 #4a2614,0 16px 0 #2e170b,0 40px 60px #000a}
+.cell{border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(7px,1.3vw,11px);font-weight:800;text-align:center;position:relative;line-height:1.05;padding:2px;overflow:hidden;text-shadow:0 1px 2px #0008;letter-spacing:.03em;text-transform:uppercase;
+ box-shadow:inset 0 2px 0 #ffffff59,inset 0 -4px 0 #0000004d,0 3px 4px #0007}
+.cell::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff30,#0000 45%);pointer-events:none}
+.cell .ico{width:clamp(14px,2.6vw,24px);height:clamp(14px,2.6vw,24px);filter:drop-shadow(0 2px 2px #0007)}
+.cell .num{position:absolute;top:2px;left:5px;font-size:9px;opacity:.75}
+.cell.P,.chip.P{background:linear-gradient(160deg,#5b9ae4,#1d559c)}.cell.I,.chip.I{background:linear-gradient(160deg,#a56ccc,#56237c)}
+.cell.D,.chip.D{background:linear-gradient(160deg,#f8a44a,#bb5a0c)}.cell.R,.chip.R{background:linear-gradient(160deg,#93b898,#4a6d50)}
+.cell.S,.chip.S{background:linear-gradient(160deg,#4fd086,#1a7040)}.cell.F,.chip.F{background:linear-gradient(160deg,#ef5262,#86101d)}
+.cell.land{animation:land .9s}
+@keyframes land{0%,100%{filter:none}40%{filter:brightness(1.6) drop-shadow(0 0 10px #fff)}}
+#center{grid-row:2/8;grid-column:2/8;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 10px;text-align:center;
+ background:radial-gradient(circle at 50% 50%,#fffdf9 0,#f6e7da 70%,#ecd6c3 100%);box-shadow:inset 0 0 0 3px #d4ad89,inset 0 0 0 6px #f6e7da,inset 0 0 0 7px #d4ad89,inset 0 6px 22px #0003}
+#center h2{margin:0;font-size:clamp(18px,4vw,38px);font-weight:900;letter-spacing:.04em;background:linear-gradient(#e0414f,#7a0d19);-webkit-background-clip:text;background-clip:text;color:transparent}
+#center .sub{font-size:clamp(8px,1.4vw,12px);margin:2px 0 0;color:#6b4a40;text-transform:uppercase;letter-spacing:.12em}
+.deck{display:flex;gap:clamp(16px,8vw,80px)}
+.deckcard{width:clamp(44px,8.5vw,72px);aspect-ratio:3/4;border-radius:8px;color:#fff;font-size:clamp(6px,1.2vw,10px);font-weight:800;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:2px solid #fff;text-shadow:0 1px 2px #0008;transform:rotate(-4deg)}
+.deckcard .ico{width:45%;height:auto}
+.deckcard.p{background:repeating-linear-gradient(45deg,#ffffff1a 0 4px,#0000 4px 8px),linear-gradient(160deg,#5b9ae4,#1d559c);box-shadow:3px 3px 0 #fff,4px 4px 0 #1d559c,7px 7px 0 #fff,8px 8px 0 #1d559c,10px 14px 14px #0005}
+.deckcard.i{background:repeating-linear-gradient(45deg,#ffffff1a 0 4px,#0000 4px 8px),linear-gradient(160deg,#a56ccc,#56237c);box-shadow:3px 3px 0 #fff,4px 4px 0 #56237c,7px 7px 0 #fff,8px 8px 0 #56237c,10px 14px 14px #0005;transform:rotate(4deg)}
+/* ---- personajes 3D de pie ---- */
+.char{width:100%;height:100%;overflow:visible;display:block}
+.eyes{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.pawn{position:absolute;left:0;top:0;width:var(--pw,40px);height:calc(var(--pw,40px)*1.1);transform:translate(-50%,-100%);transition:left .3s ease-in-out,top .3s ease-in-out,width .3s,height .3s;transform-style:preserve-3d;pointer-events:none}
+.pshadow{position:absolute;left:14%;right:14%;bottom:-8%;height:18%;border-radius:50%;background:radial-gradient(#000b,#0000 70%)}
+.pawn.cur .pshadow{background:radial-gradient(#fff6,#0000 70%);box-shadow:0 0 0 2px var(--c),0 0 14px 2px var(--c);animation:ring 1.1s ease-in-out infinite}
+@keyframes ring{50%{transform:scale(1.15)}}
+.stand{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(calc(var(--tilt) * -1)) translateZ(3px);transform-style:preserve-3d}
+.bob{width:100%;height:100%;transform-origin:50% 100%}
+.pawn.cur .bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7%) scale(1.03,.98)}}
+.jump{width:100%;height:100%;transform-origin:50% 100%;filter:drop-shadow(0 3px 2px #0007)}
+.jump.hop{animation:hop .3s ease-out}
+@keyframes hop{0%{transform:none}20%{transform:scale(1.14,.84)}55%{transform:translateY(-40%) scale(.92,1.1)}85%{transform:scale(1.1,.9)}100%{transform:none}}
+.happy{animation:happy 1.1s ease-out}
+@keyframes happy{0%{transform:perspective(300px)}25%{transform:perspective(300px) translateY(-45%) rotateY(180deg)}50%{transform:perspective(300px) rotateY(360deg) scale(1.15,.85)}70%{transform:perspective(300px) translateY(-15%) rotateY(360deg)}100%{transform:perspective(300px) rotateY(360deg)}}
+.sad{animation:sad .7s}
+@keyframes sad{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}
+.bubble{position:absolute;bottom:106%;left:50%;transform:translateX(-50%) scale(0);transform-origin:50% 100%;background:#fff;color:#2b1d20;font-weight:900;font-size:clamp(9px,1.4vw,12px);padding:4px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 10px #0005;transition:transform .25s cubic-bezier(.3,1.6,.5,1);z-index:9}
+.bubble::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+.bubble.show{transform:translateX(-50%) scale(1)}
+.mini{width:28px;height:31px;display:inline-block;flex:none}
+/* ---- bandeja del dado ---- */
+#tray{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+#turn{font-weight:800;font-size:clamp(12px,2vw,16px);background:#fff;padding:4px 14px 4px 6px;border-radius:22px;box-shadow:0 3px 10px #0003;display:flex;align-items:center;gap:6px;min-height:36px}
+.die-wrap{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.scene{width:var(--s);height:var(--s);perspective:700px}
+.scene.bounce{animation:bounce 1.5s cubic-bezier(.3,.6,.4,1)}
+@keyframes bounce{0%{transform:translateY(0)}18%{transform:translateY(-70px)}42%{transform:translateY(0)}56%{transform:translateY(-22px)}70%{transform:translateY(0)}80%{transform:translateY(-6px)}90%,100%{transform:translateY(0)}}
+.tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(20deg)}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 1.5s cubic-bezier(.15,.75,.25,1)}
+.face{position:absolute;inset:0;border-radius:16%;background:radial-gradient(circle at 30% 25%,#fff,#f2efe9 55%,#d9d3ca);box-shadow:inset 0 0 0 1px #0001,inset 0 0 10px #0002;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%;backface-visibility:hidden}
+.face i{width:72%;height:72%;margin:auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,#555,#111 70%);box-shadow:inset 0 2px 2px #000,0 1px 0 #fff}
+.face.f1 i{width:110%;height:110%;background:radial-gradient(circle at 40% 35%,#ff5a5a,#9a0010 70%)}
+.die-shadow{width:calc(var(--s)*1.05);height:14px;margin-top:8px;border-radius:50%;background:radial-gradient(#000a,#0000 70%)}
+.die-result{font-weight:900;color:var(--red);font-size:18px;height:22px}
+/* ---- panel ---- */
+aside{width:min(94vw,340px);display:flex;flex-direction:column;gap:14px}
+.box{background:linear-gradient(#fffaf6,#f6ece5);border-radius:18px;padding:14px;box-shadow:0 10px 24px #0006,inset 0 1px 0 #fff}
+.box h3{margin:0 0 10px;font-size:13px;color:var(--red);text-transform:uppercase;letter-spacing:.1em}
+.pl{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;font-size:14px;transition:background .3s}
+.pl.on{background:#ffe0e0;font-weight:800;box-shadow:inset 3px 0 0 var(--red)}
+.pl .bar{flex:1;height:8px;background:#e9ddd5;border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 2px #0002}
+.pl .bar i{display:block;height:100%;background:linear-gradient(90deg,#4fd086,#1a7040);transition:width .3s}
+#log{max-height:210px;overflow:auto;font-size:13px;display:flex;flex-direction:column;gap:5px}
+#log div{padding:6px 8px;background:#fff;border-radius:8px;box-shadow:0 1px 2px #0001;display:flex;gap:7px;align-items:flex-start}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:700;border-radius:8px;padding:4px 8px;font-size:12px;box-shadow:inset 0 -2px 0 #0003;text-shadow:0 1px 1px #0006}
+/* ---- modal ---- */
+#modal{position:fixed;inset:0;background:#120a0cc0;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px;z-index:10;perspective:1000px}
+#modal.show{display:flex}
+#mbox{background:linear-gradient(#fffdfa,#f7efe8);border-radius:22px;max-width:540px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;border-top:12px solid #2f6fbd;box-shadow:0 30px 60px #000a,inset 0 0 0 1px #fff;animation:cardIn .55s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes cardIn{from{transform:rotateY(-100deg) translateY(40px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+#mbox h2{margin:2px 0 6px;font-size:21px;display:flex;align-items:center;gap:8px}
+#mbox .tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;opacity:.65;display:flex;align-items:center;gap:6px}
+.mav{float:right;width:78px;height:86px;margin:-4px 0 4px 10px}
+.opt{display:flex;justify-content:flex-start;width:100%;text-align:left;margin-top:9px;background:#fff;color:var(--ink);border:2px solid #eadfd6;box-shadow:0 3px 0 #e2d4c8;font-weight:600;clear:both}
+.opt:hover:not(:disabled){border-color:var(--red);transform:translateY(-1px)}
+.opt.ok{background:#d7f3df;border-color:var(--S);box-shadow:0 3px 0 #9fd8b1}
+.opt.bad{background:#fbd9d9;border-color:var(--red);box-shadow:0 3px 0 #eaa}
+.fb{margin-top:12px;padding:12px;border-radius:12px;background:#fff;font-size:14px;box-shadow:inset 0 0 0 1px #eadfd6;display:flex;gap:8px;align-items:flex-start}
+.specimen{width:210px;height:210px;margin:10px auto;display:block;border-radius:50%;border:10px solid #2a2a2a;box-shadow:0 0 0 3px #888,0 10px 24px #0006,inset 0 0 30px #0006;overflow:hidden;clear:both}
+.wheel{position:relative;width:250px;height:250px;margin:16px auto;border-radius:50%;border:8px solid #2a2a2a;
+ background:repeating-conic-gradient(#0000 0 59deg,#fff8 59deg 60deg),conic-gradient(#e07a1f 0 60deg,#2f6fbd 60deg 120deg,#2e9e5b 120deg 180deg,#b3202f 180deg 240deg,#7b3fa0 240deg 300deg,#c9a400 300deg 360deg);
+ box-shadow:0 0 0 4px #c9a64a,0 14px 30px #0007,inset 0 0 24px #0005;transition:transform 3.5s cubic-bezier(.12,.7,.1,1)}
+.wheel::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c0,#c9a64a 60%,#7a5a10);box-shadow:0 2px 6px #0008}
+.wheel b{position:absolute;left:50%;top:50%;width:80px;margin-left:-40px;margin-top:-14px;text-align:center;font-size:11px;color:#fff;line-height:1.1;text-shadow:0 1px 2px #000}
+.ptr{position:absolute;left:50%;top:-14px;margin-left:-13px;border:13px solid transparent;border-top:26px solid #c9a64a;z-index:2;filter:drop-shadow(0 2px 2px #0008)}
+.wrapw{position:relative;width:250px;margin:auto;clear:both}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eee;padding:5px;text-align:left;vertical-align:top}
+.rules li{margin-bottom:8px}
+/* ---- selección ---- */
+.muted{color:#7a625a;margin:0 0 6px}
+.seg{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.segb.on{background:linear-gradient(#e0414f,#9c1424);color:#fff}
+.prow{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-top:10px;box-shadow:0 2px 8px #0001;border-left:6px solid var(--c)}
+.pbig{width:74px;height:82px;flex:none;animation:bob 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.pinfo{flex:1;min-width:0}
+.pinfo input{font:inherit;font-weight:700;padding:6px 8px;border:2px solid #eadfd6;border-radius:8px;width:100%}
+.pinfo small{display:block;color:#7a625a;font-size:12px;margin:3px 0 6px}
+.pick{display:flex;gap:6px}
+.pk{width:44px;height:48px;padding:3px;background:#f6efe9;box-shadow:none;border:2px solid transparent;border-radius:10px}
+.pk.on{border-color:var(--red);background:#ffe0e0}
+.winner{width:170px;height:187px;margin:10px auto;animation:happy 1.4s ease-out infinite}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+@media (max-width:600px){:root{--tilt:16deg}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="logo"></span>HemaPlay <small>juego de células sanguíneas</small></h1>
+  <div class="btns" id="hbtns"></div>
+</header>
+<main>
+  <div id="boardWrap"><div id="board"></div>
+    <div id="tray"><div id="turn"></div><div id="trayDie" onclick="turn()" title="Clic para tirar"></div><div class="die-result" id="dieRes"></div><button class="primary" id="rollBtn" onclick="turn()"></button></div>
+  </div>
+  <aside>
+    <div class="box"><h3>Jugadores</h3><div id="players"></div></div>
+    <div class="box"><h3>Casilleros</h3><div class="legend" id="legend"></div></div>
+    <div class="box"><h3>Bitácora</h3><div id="log"></div></div>
+  </aside>
+</main>
+<div id="modal"><div id="mbox"></div></div>
+
+<script>
+/* ============ ICONOS SVG ============ */
+const ICONS={
+ drop:'<path d="M12 2.7S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.3-7-12.3z" fill="currentColor" stroke="none"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ cards:'<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/>',
+ refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+ vol:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+ mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="m22 9-6 6M16 9l6 6"/>',
+ flag:'<path d="M5 22V3"/><path d="M5 4h13l-3 4.5L18 13H5z" fill="currentColor"/>',
+ heart:'<path d="M12 21s-7.5-4.6-9.6-9.2A5.6 5.6 0 0 1 12 5.8a5.6 5.6 0 0 1 9.6 6C19.5 16.4 12 21 12 21z" fill="currentColor"/>',
+ q:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17.3" r=".7" fill="currentColor"/>',
+ scope:'<path d="M6 18h8M3 22h18M14 22a7 7 0 1 0 0-14M9 14h2M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2zM12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
+ wheel:'<circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="16" r="1.3" fill="currentColor"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+ back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+ fwd:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+ pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+ star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" fill="currentColor"/>'
+};
+const ic=(n,s=18,c="")=>`<svg class="ico ${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+
+/* ============ PERSONAJES ============ */
+const CHARS=[
+ {id:"eri",name:"Eri",full:"Eri el Eritrocito",desc:"Reparte oxígeno por todo el cuerpo.",color:"#e63946"},
+ {id:"neu",name:"Neutro",full:"Neutro el Neutrófilo",desc:"Primer defensor contra las bacterias.",color:"#8f7ad0"},
+ {id:"pla",name:"Plaqui",full:"Plaqui la Plaqueta",desc:"Tapa las heridas en segundos.",color:"#c065d8"},
+ {id:"lin",name:"Linfo",full:"Linfo el Linfocito",desc:"Fabrica anticuerpos con puntería.",color:"#3d8bd6"}
+];
+const CH=id=>CHARS.find(c=>c.id===id);
+let UID=0;
+function face(cx,cy,mood){
+  let eyes,mouth,extra="";
+  if(mood==="happy"){
+    eyes=`<path d="M${cx-13} ${cy+1}q4-7 8 0M${cx+5} ${cy+1}q4-7 8 0" stroke="#1a1030" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    mouth=`<path d="M${cx-9} ${cy+8}q9 15 18 0z" fill="#5a0a18"/><path d="M${cx-4} ${cy+13.5}q4 3 8 0" fill="#ff7a8a"/>`;
+  }else{
+    const sad=mood==="sad";
+    eyes=`<g class="eyes" style="animation-delay:-${(Math.random()*4).toFixed(2)}s">${[-9,9].map(d=>`<ellipse cx="${cx+d}" cy="${cy}" rx="5" ry="6.2" fill="#fff"/><circle cx="${cx+d+(sad?0:.8)}" cy="${cy+(sad?2:1)}" r="3.2" fill="#1a1030"/><circle cx="${cx+d+1.8}" cy="${cy-1}" r="1.2" fill="#fff"/>`).join("")}</g>`;
+    if(sad){
+      mouth=`<path d="M${cx-6} ${cy+15}q6-6 12 0" stroke="#5a0a18" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+      extra=`<path d="M${cx-15} ${cy-10}l8 3M${cx+15} ${cy-10}l-8 3" stroke="#1a1030" stroke-width="2.4" stroke-linecap="round"/><path d="M${cx+13} ${cy+6}q-3.5 5 0 7.5q3.5-2.5 0-7.5z" fill="#7cc4ff"/>`;
+    }else mouth=`<path d="M${cx-7} ${cy+10}q7 7 14 0" stroke="#5a0a18" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  }
+  const ck=`<ellipse cx="${cx-16}" cy="${cy+8}" rx="4.5" ry="2.8" fill="#ff6b8a" opacity=".5"/><ellipse cx="${cx+16}" cy="${cy+8}" rx="4.5" ry="2.8" fill="#ff6b8a" opacity=".5"/>`;
+  return ck+eyes+mouth+extra;
+}
+const grad=(u,a,b,c)=>`<radialGradient id="${u}" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+const feet=c=>`<ellipse cx="38" cy="102" rx="9" ry="4.5" fill="${c}"/><ellipse cx="62" cy="102" rx="9" ry="4.5" fill="${c}"/>`;
+const arms=c=>`<path d="M14 64q-9 4-8 14M86 64q9 4 8 14" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const shine=`<ellipse cx="34" cy="30" rx="10" ry="5" fill="#fff" opacity=".4" transform="rotate(-28 34 30)"/>`;
+function charSVG(id,mood="neutral"){
+  const u="cg"+(UID++);let b="";
+  if(id==="eri"){
+    b=`<defs>${grad(u,"#ff9aa3","#e63946","#7a0d19")}<radialGradient id="${u}c"><stop offset="0" stop-color="#ffc2c8" stop-opacity=".95"/><stop offset="1" stop-color="#e63946" stop-opacity="0"/></radialGradient></defs>
+    ${feet("#8a0f1d")}${arms("#b81d2e")}<circle cx="50" cy="56" r="40" fill="url(#${u})"/><ellipse cx="50" cy="57" rx="27" ry="24" fill="url(#${u}c)"/>${shine}${face(50,54,mood)}`;
+  }else if(id==="neu"){
+    b=`<defs>${grad(u,"#ffffff","#e6defa","#8f7ad0")}</defs>${feet("#5a4a90")}${arms("#a898d6")}
+    <path d="M50 14C72 12 90 30 88 54C90 78 72 96 50 94C28 96 10 80 12 56C10 32 28 16 50 14Z" fill="url(#${u})"/>
+    <g fill="#7b5cc0" opacity=".85"><circle cx="33" cy="35" r="8"/><circle cx="50" cy="28" r="8.5"/><circle cx="67" cy="35" r="8"/></g>
+    <path d="M38 33l6-3M56 30l6 3" stroke="#7b5cc0" stroke-width="4" opacity=".85"/>
+    <g fill="#d9a3c9">${[[24,60],[76,62],[30,80],[70,82],[50,86]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8"/>`).join("")}</g>
+    <g transform="translate(90 74)"><path d="M0-11 9-7v8c0 7-9 11-9 11s-9-4-9-11v-8z" fill="#ffd34d" stroke="#a87a00" stroke-width="1.6"/><path d="m-3.5 0 2.5 3 4.5-5" stroke="#a87a00" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    ${shine}${face(50,60,mood)}`;
+  }else if(id==="pla"){
+    b=`<defs>${grad(u,"#f6d4fc","#c065d8","#5e2275")}</defs>${feet("#5e2275")}${arms("#9a45b8")}
+    <path d="M50 22C64 16 80 26 82 42C92 52 86 72 72 80C66 94 42 95 33 86C17 85 11 67 19 55C11 40 26 24 50 22Z" fill="url(#${u})"/>
+    <g fill="#6d2a88">${[[30,50],[70,52],[38,84],[66,82],[24,66],[78,68]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.3"/>`).join("")}</g>
+    <g transform="rotate(-32 64 32)"><rect x="49" y="26" width="32" height="12" rx="6" fill="#f6cfa4" stroke="#d29a62" stroke-width="1.2"/><rect x="59.5" y="26" width="11" height="12" fill="#e9b67f"/>${[62,65,68,62,65,68].map((x,k)=>`<circle cx="${x}" cy="${k<3?29.5:34.5}" r=".8" fill="#b77b40"/>`).join("")}</g>
+    ${shine}${face(50,60,mood)}`;
+  }else{
+    b=`<defs>${grad(u,"#d4ebff","#6aaee8","#1f5fa3")}${grad(u+"n","#a68ae6","#5a3aa8","#2e1a6e")}</defs>${feet("#174a80")}${arms("#3d80c6")}
+    <circle cx="50" cy="56" r="40" fill="url(#${u})"/><circle cx="50" cy="58" r="31" fill="url(#${u}n)"/>
+    <path d="M94 82V66m0 0-7-10m7 10 7-10" stroke="#ffd34d" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    ${shine}${face(50,56,mood)}`;
+  }
+  return `<svg viewBox="0 0 100 110" class="char">${b}</svg>`;
+}
+
+/* ============ DATOS ============ */
+const PATH=[];
+for(let r=8;r>=1;r--)PATH.push([r,1]);
+for(let c=2;c<=8;c++)PATH.push([1,c]);
+for(let r=2;r<=8;r++)PATH.push([r,8]);
+for(let c=7;c>=2;c--)PATH.push([8,c]);
+const TYPES="SPIPDIPIRPIDPIRPIDPIPDIPRIPF".split("");
+const TYPEINFO={S:{ic:"flag",t:"Inicio"},P:{ic:"q",t:"Pregunta"},I:{ic:"scope",t:"Identifica"},D:{ic:"wheel",t:"Desafío"},R:{ic:"shield",t:"Descanso"},F:{ic:"heart",t:"Fin"}};
+const LAST=PATH.length-1;
+
+const QUESTIONS=[
+ {c:"Eritrocitos",q:"¿Cuál es la función principal de los eritrocitos?",o:["Transportar oxígeno","Producir anticuerpos","Formar el coágulo","Fagocitar bacterias"],a:0,e:"Los glóbulos rojos transportan O₂ gracias a la hemoglobina."},
+ {c:"Eritrocitos",q:"¿Qué proteína de los glóbulos rojos une el oxígeno?",o:["Hemoglobina","Fibrinógeno","Albúmina","Mioglobina"],a:0,e:"La hemoglobina contiene hierro (grupo hemo) que fija el O₂."},
+ {c:"Eritrocitos",q:"Un eritrocito maduro de mamífero NO tiene…",o:["Núcleo","Membrana","Hemoglobina","Citoplasma"],a:0,e:"Pierde el núcleo al madurar; por eso tiene forma bicóncava."},
+ {c:"Eritrocitos",q:"¿Cuánto vive aproximadamente un glóbulo rojo?",o:["120 días","7 días","30 días","1 año"],a:0,e:"Unos 120 días; luego lo destruye el bazo."},
+ {c:"Eritrocitos",q:"¿Qué hormona estimula la producción de glóbulos rojos?",o:["Eritropoyetina","Insulina","Tiroxina","Cortisol"],a:0,e:"La EPO se produce principalmente en el riñón."},
+ {c:"Eritrocitos",q:"El hematocrito mide…",o:["El % de volumen sanguíneo ocupado por eritrocitos","La cantidad de plaquetas","El número de leucocitos","El tiempo de coagulación"],a:0,e:"Hematocrito = porcentaje de glóbulos rojos en el volumen total de sangre."},
+ {c:"Eritrocitos",q:"Un reticulocito es…",o:["Un eritrocito joven","Un leucocito viejo","Una plaqueta gigante","Un linfocito activado"],a:0,e:"Es un glóbulo rojo inmaduro recién salido de la médula; indica regeneración."},
+ {c:"Patologías",q:"La anemia se define por…",o:["Disminución de hemoglobina","Aumento de plaquetas","Aumento de leucocitos","Exceso de hierro"],a:0,e:"Hay menos hemoglobina y/o glóbulos rojos de lo normal."},
+ {c:"Patologías",q:"La anemia ferropénica se debe a…",o:["Déficit de hierro","Déficit de vitamina C","Exceso de B12","Mutación de la hemoglobina"],a:0,e:"Produce eritrocitos pequeños y pálidos (microcíticos e hipocrómicos)."},
+ {c:"Patologías",q:"La anemia megaloblástica se asocia a falta de…",o:["Vitamina B12 o ácido fólico","Hierro","Calcio","Vitamina K"],a:0,e:"Genera eritrocitos grandes e inmaduros (macrocitos)."},
+ {c:"Patologías",q:"En la anemia drepanocítica los glóbulos rojos tienen forma de…",o:["Hoz","Lágrima","Esfera","Estrella"],a:0,e:"Por hemoglobina S; las células en hoz bloquean los vasos pequeños."},
+ {c:"Patologías",q:"Policitemia es…",o:["Aumento de glóbulos rojos","Disminución de plaquetas","Falta de hierro","Aumento de linfocitos"],a:0,e:"Hay exceso de eritrocitos y la sangre se vuelve más espesa."},
+ {c:"Patologías",q:"Trombocitopenia significa…",o:["Plaquetas bajas","Plaquetas altas","Leucocitos bajos","Hemoglobina alta"],a:0,e:"Con pocas plaquetas aumenta el riesgo de sangrado."},
+ {c:"Patologías",q:"Leucopenia significa…",o:["Leucocitos bajos","Leucocitos altos","Eritrocitos bajos","Plaquetas altas"],a:0,e:"Menos glóbulos blancos = menos defensas."},
+ {c:"Patologías",q:"La leucemia es…",o:["Proliferación anormal de leucocitos inmaduros","Falta de hierro","Un déficit de plaquetas","Una infección por parásitos"],a:0,e:"Es un cáncer de la médula ósea y la sangre; aparecen células blásticas."},
+ {c:"Patologías",q:"La hemofilia es una alteración de…",o:["Los factores de coagulación","Los glóbulos rojos","Los linfocitos","La hemoglobina"],a:0,e:"Falta el factor VIII (A) o IX (B) y la sangre no coagula bien."},
+ {c:"Patologías",q:"La neutropenia aumenta el riesgo de…",o:["Infecciones bacterianas","Sangrados","Anemia","Trombosis"],a:0,e:"Los neutrófilos son la primera defensa contra bacterias."},
+ {c:"Patologías",q:"La mononucleosis infecciosa muestra en el frotis…",o:["Linfocitos atípicos","Drepanocitos","Plaquetas gigantes","Esferocitos"],a:0,e:"Causada por el virus de Epstein-Barr."},
+ {c:"Leucocitos",q:"¿Cuál es el leucocito más abundante en sangre normal?",o:["Neutrófilo","Eosinófilo","Basófilo","Monocito"],a:0,e:"Representa ~50–70 % de los glóbulos blancos."},
+ {c:"Leucocitos",q:"Los eosinófilos aumentan en…",o:["Alergias y parásitos","Anemia","Hemofilia","Déficit de hierro"],a:0,e:"Sus gránulos naranja-rojizos participan en la respuesta alérgica y antiparasitaria."},
+ {c:"Leucocitos",q:"¿Qué leucocito es el MENOS frecuente?",o:["Basófilo","Neutrófilo","Linfocito","Monocito"],a:0,e:"Menos del 1 %; libera histamina y heparina."},
+ {c:"Leucocitos",q:"Los linfocitos B se encargan de…",o:["Producir anticuerpos (como células plasmáticas)","Transportar O₂","Formar coágulos","Fagocitar polvo"],a:0,e:"Son parte de la inmunidad adaptativa humoral."},
+ {c:"Leucocitos",q:"Cuando un monocito sale a los tejidos se transforma en…",o:["Macrófago","Plaqueta","Reticulocito","Eosinófilo"],a:0,e:"Los macrófagos fagocitan microbios y restos celulares."},
+ {c:"Leucocitos",q:"Un valor normal aproximado de leucocitos es…",o:["4 500 – 11 000 /µL","150 000 – 450 000 /µL","4 – 6 millones /µL","50 – 100 /µL"],a:0,e:"El rango de plaquetas es 150 000–450 000/µL."},
+ {c:"Leucocitos",q:"La neutrofilia suele indicar…",o:["Infección bacteriana","Alergia","Déficit de B12","Falta de plaquetas"],a:0,e:"Los neutrófilos aumentan ante infecciones bacterianas agudas."},
+ {c:"Plaquetas",q:"Las plaquetas se originan de…",o:["Megacariocitos","Linfocitos","Reticulocitos","Macrófagos"],a:0,e:"Son fragmentos de megacariocitos de la médula ósea."},
+ {c:"Plaquetas",q:"Valor normal aproximado de plaquetas…",o:["150 000 – 450 000 /µL","4 500 – 11 000 /µL","12 – 16 g/dL","1 – 5 /µL"],a:0,e:"Menos de 150 000 = trombocitopenia."},
+ {c:"Plaquetas",q:"¿Qué hacen las plaquetas ante una herida?",o:["Forman el tapón plaquetario","Transportan O₂","Producen anticuerpos","Digieren bacterias"],a:0,e:"Se adhieren y agregan para detener el sangrado (hemostasia primaria)."},
+ {c:"General",q:"¿Dónde se producen las células sanguíneas en el adulto?",o:["Médula ósea roja","Hígado","Corazón","Páncreas"],a:0,e:"La hematopoyesis ocurre en la médula ósea de huesos planos."},
+ {c:"General",q:"Un valor normal de hemoglobina en mujeres adultas es aprox…",o:["12 – 16 g/dL","3 – 5 g/dL","20 – 25 g/dL","30 – 40 g/dL"],a:0,e:"En hombres suele ser 13–17 g/dL."}
+];
+
+/* ====== Células dibujadas (SVG simple para el boceto) ====== */
+const bg=`<defs><radialGradient id="g" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#fbe3e8"/><stop offset="1" stop-color="#f1c3cf"/></radialGradient></defs><rect width="200" height="200" fill="url(#g)"/>`;
+const rbc=(x,y,r=22)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e56b7a" stroke="#c9485b" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.42}" fill="#f6b3bd"/>`;
+const bgRBC=rbc(25,30)+rbc(175,40)+rbc(30,170)+rbc(170,165);
+const wbc=(inner,cyto="#e9e4f2",r=48)=>`<circle cx="100" cy="100" r="${r}" fill="${cyto}" stroke="#b9acd3" stroke-width="2"/>${inner}`;
+const SPEC={
+ "Eritrocito":()=>rbc(100,100,52)+rbc(35,40,20)+rbc(165,35,20)+rbc(160,165,20)+rbc(40,160,20),
+ "Plaqueta":()=>bgRBC+[[90,95,7],[104,100,6],[97,110,5],[112,88,5],[85,108,5]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#8e5fb5"/>`).join(""),
+ "Neutrófilo":()=>bgRBC+wbc(`<g fill="#6a4aa0"><circle cx="78" cy="90" r="15"/><circle cx="102" cy="78" r="14"/><circle cx="122" cy="98" r="14"/><circle cx="104" cy="120" r="13"/></g><path d="M86 94L100 82M108 84L120 94M118 106L108 116" stroke="#6a4aa0" stroke-width="5"/>`),
+ "Eosinófilo":()=>bgRBC+wbc(`<g fill="#ff8a3d">${Array.from({length:26},(_,i)=>`<circle cx="${100+34*Math.cos(i*2.4)*Math.sqrt((i+1)/26)}" cy="${100+34*Math.sin(i*2.4)*Math.sqrt((i+1)/26)}" r="4.2"/>`).join("")}</g><g fill="#6a4aa0" opacity=".9"><ellipse cx="84" cy="100" rx="13" ry="18"/><ellipse cx="116" cy="100" rx="13" ry="18"/></g>`,"#f6e1d6"),
+ "Basófilo":()=>bgRBC+wbc(`<circle cx="100" cy="100" r="33" fill="#4b3a8a"/>${Array.from({length:22},(_,i)=>`<circle cx="${100+40*Math.cos(i*2.1)*Math.sqrt((i+1)/22)}" cy="${100+40*Math.sin(i*2.1)*Math.sqrt((i+1)/22)}" r="5.5" fill="#2a1d66"/>`).join("")}`,"#d7d1ec"),
+ "Linfocito":()=>bgRBC+wbc(`<circle cx="100" cy="100" r="36" fill="#5a3d9a"/><circle cx="96" cy="98" r="8" fill="#7a5cb8" opacity=".6"/>`,"#bcd5ee",42),
+ "Monocito":()=>bgRBC+wbc(`<path d="M72 112C66 80 90 66 112 76C132 86 128 108 112 108C100 108 98 94 88 98C82 102 90 118 72 112Z" fill="#7b62ae"/>`,"#b9c4dc",54),
+ "Drepanocito":()=>bgRBC+`<path d="M45 140C70 70 130 60 160 70C140 80 100 95 75 150C65 160 40 158 45 140Z" fill="#d4505f" stroke="#a82f40" stroke-width="3"/>`+`<path d="M60 40C80 30 100 30 118 36C100 42 80 46 60 40Z" fill="#d4505f" stroke="#a82f40" stroke-width="2"/>`,
+ "Esferocito":()=>rbc(60,70,18)+`<circle cx="105" cy="105" r="30" fill="#cc4658" stroke="#a82f40" stroke-width="2"/><circle cx="150" cy="150" r="28" fill="#e56b7a" stroke="#c9485b" stroke-width="2"/><circle cx="150" cy="150" r="11" fill="#f6b3bd"/>`
+};
+const HINTS={
+ "Eritrocito":"Disco bicóncavo, centro pálido y SIN núcleo.",
+ "Plaqueta":"Fragmentos pequeños púrpura, sin núcleo.",
+ "Neutrófilo":"Núcleo dividido en 3–5 lóbulos unidos por filamentos.",
+ "Eosinófilo":"Núcleo bilobulado y gránulos grandes naranja-rojizos.",
+ "Basófilo":"Gránulos azul oscuro que tapan el núcleo.",
+ "Linfocito":"Núcleo grande y redondo, muy poco citoplasma.",
+ "Monocito":"La más grande: núcleo en herradura/riñón y citoplasma gris azulado.",
+ "Drepanocito":"Glóbulo rojo alargado en forma de hoz (anemia drepanocítica).",
+ "Esferocito":"Glóbulo rojo redondo, denso y SIN palidez central."
+};
+const SPECNAMES=Object.keys(SPEC);
+const svgOf=n=>`<svg class="specimen" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${bg}${SPEC[n]()}</svg>`;
+
+const WHEEL=[
+ {t:"Avanza 2 casillas",fx:"move",v:2},
+ {t:"Retrocede 1 casilla",fx:"move",v:-1},
+ {t:"Tira el dado otra vez",fx:"again"},
+ {t:"Pierdes 1 turno",fx:"skip"},
+ {t:"Pregunta bonus: si aciertas avanzas 3",fx:"bonus"},
+ {t:"Avanza 1 casilla",fx:"move",v:1}
+];
+
+
+/* ============ SONIDO (sin archivos) ============ */
+let AC=null,muted=false;
+function tone(f,d,{type="sine",v=.12,t=0,to}={}){
+  if(muted)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;
+    o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);
+    g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.02);}catch(e){}
+}
+const SFX={
+ roll(){let t=0;for(let i=0;i<12;i++){tone(300+Math.random()*500,.035,{type:"square",v:.05,t});t+=.05+i*.012}tone(140,.12,{type:"triangle",v:.15,t:t+.05})},
+ hop(){tone(520,.08,{type:"triangle",v:.08,to:880})},
+ ok(){[660,880,1320].forEach((f,i)=>tone(f,.14,{type:"triangle",v:.12,t:i*.1}))},
+ bad(){tone(300,.4,{type:"sawtooth",v:.06,to:90})},
+ tick(){tone(1200,.02,{type:"square",v:.03})},
+ win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,{type:"triangle",v:.12,t:i*.13}))}
+};
+function toggleMute(){muted=!muted;$("muteBtn").innerHTML=ic(muted?"mute":"vol")}
+
+/* ============ ESTADO ============ */
+let players=[],cur=0,busy=false,over=false,qDeck=[],iDeck=[];
+let np=2,sel=[0,1,2,3],names=CHARS.map(c=>c.name);
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const draw=(deck,src)=>{if(!deck.length)deck.push(...shuffle(src));return deck.pop()};
+function log(icon,color,m){const d=document.createElement("div");d.innerHTML=`<span style="color:${color}">${ic(icon,15)}</span><span>${m}</span>`;$("log").prepend(d)}
+
+/* ============ TABLERO ============ */
+function buildBoard(){
+  const b=$("board");b.innerHTML="";
+  PATH.forEach(([r,c],i)=>{
+    const t=TYPES[i],d=document.createElement("div");
+    d.className="cell "+t;d.style.gridRow=r;d.style.gridColumn=c;d.id="c"+i;
+    d.innerHTML=`<span class="num">${i}</span>${ic(TYPEINFO[t].ic,24)}<span>${TYPEINFO[t].t}</span>`;
+    b.appendChild(d);
+  });
+  const ce=document.createElement("div");ce.id="center";
+  ce.innerHTML=`<div><h2>HEMAPLAY</h2><p class="sub">Eritrocitos · Leucocitos · Plaquetas · Patologías</p></div>
+   <div class="deck"><div class="deckcard p">${ic("q",30)}<span>PREGUNTA</span></div><div class="deckcard i">${ic("scope",30)}<span>IDENTIFICA</span></div></div>`;
+  b.appendChild(ce);
+}
+function buildPawns(){
+  players.forEach((p,i)=>{
+    const d=document.createElement("div");d.className="pawn";d.id="pw"+i;d.style.setProperty("--c",p.color);
+    d.innerHTML=`<div class="pshadow"></div><div class="stand"><div class="bubble"></div><div class="bob"><div class="jump">${charSVG(p.char)}</div></div></div>`;
+    $("board").appendChild(d);
+  });
+}
+function placePawns(){
+  const groups={};players.forEach((p,i)=>(groups[p.pos]=groups[p.pos]||[]).push(i));
+  players.forEach((p,i)=>{
+    const el=$("c"+p.pos),g=groups[p.pos],k=g.indexOf(i),n=g.length,w=el.offsetWidth;
+    const pe=$("pw"+i);if(!pe)return;
+    pe.style.setProperty("--pw",w*(n>1?.6:.8)+"px");
+    pe.style.left=el.offsetLeft+w/2+(k-(n-1)/2)*w*.3+"px";
+    pe.style.top=el.offsetTop+el.offsetHeight*(n>2&&k%2?.95:.82)+"px";
+    pe.classList.toggle("cur",i===cur&&!over);
+  });
+}
+const jumpEl=i=>$("pw"+i).querySelector(".jump");
+function setMood(i,m){const j=jumpEl(i);j.innerHTML=charSVG(players[i].char,m)}
+function anim(i,cls){const j=jumpEl(i);j.classList.remove("hop","happy","sad");void j.offsetWidth;j.classList.add(cls)}
+const bubT={};
+function bubble(i,txt){const b=$("pw"+i).querySelector(".bubble");b.textContent=txt;b.classList.add("show");clearTimeout(bubT[i]);bubT[i]=setTimeout(()=>b.classList.remove("show"),1700)}
+function render(){
+  $("players").innerHTML=players.map((p,i)=>`<div class="pl ${i==cur&&!over?"on":""}"><span class="mini">${charSVG(p.char)}</span>${p.name}${p.skip?` <span style="color:#999">${ic("pause",13)}</span>`:""}<span class="bar"><i style="width:${p.pos/LAST*100}%"></i></span><small>${p.pos}/${LAST}</small></div>`).join("");
+  const p=players[cur];
+  $("turn").innerHTML=p&&!over?`<span class="mini">${charSVG(p.char)}</span>Turno de <span style="color:${p.color}">${p.name}</span>`:"";
+  placePawns();
+}
+function flash(pos){const c=$("c"+pos);c.classList.remove("land");void c.offsetWidth;c.classList.add("land")}
+
+/* ============ MODAL ============ */
+function modal(html,color){$("mbox").style.borderTopColor=color||"#2f6fbd";$("mbox").style.animation="none";void $("mbox").offsetWidth;$("mbox").style.animation="";$("mbox").innerHTML=html;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+function waitBtn(id){return new Promise(r=>{$(id).onclick=()=>r()})}
+
+async function ask(i,{tag,title,img,opts,correct,expl,color}){
+  const p=players[i],order=shuffle(opts.map((o,k)=>k));
+  modal(`<div class="mav" id="mav">${charSVG(p.char)}</div><div class="tag">${tag}</div><h2>${title}</h2>${img||""}
+   ${order.map((k,n)=>`<button class="opt" data-i="${k}"><b>${String.fromCharCode(65+n)}</b>&nbsp; ${opts[k]}</button>`).join("")}
+   <div id="fb"></div>`,color);
+  const ok=await new Promise(res=>{
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.i,good=k===correct;
+      document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===correct)x.classList.add("ok")});
+      if(!good)b.classList.add("bad");res(good);
+    });
+  });
+  const m=$("mav");m.innerHTML=charSVG(p.char,ok?"happy":"sad");m.className="mav "+(ok?"happy":"sad");
+  setMood(i,ok?"happy":"sad");anim(i,ok?"happy":"sad");ok?SFX.ok():SFX.bad();
+  $("fb").innerHTML=`<div class="fb"><span style="color:${ok?"#2e9e5b":"#b3202f"}">${ic(ok?"check":"x",22)}</span><div><b>${ok?"¡Correcto!":"Incorrecto."}</b> ${expl}</div></div><p><button class="primary" id="okb">Continuar ${ic("fwd",16)}</button></p>`;
+  await waitBtn("okb");closeModal();return ok;
+}
+
+/* ============ DADO 3D ============ */
+const PIPS={1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const FACE_T={1:"rotateY(0deg)",6:"rotateY(180deg)",2:"rotateY(90deg)",5:"rotateY(-90deg)",3:"rotateX(90deg)",4:"rotateX(-90deg)"};
+const SHOW={1:[0,0],6:[0,180],2:[0,-90],5:[0,90],3:[-90,0],4:[90,0]};
+let spin=0;
+function dieHTML(id){
+  return `<div class="die-wrap"><div class="scene"><div class="tilt"><div class="cube" id="${id}" style="transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)">${
+   [1,2,3,4,5,6].map(v=>`<div class="face f${v}" style="transform:${FACE_T[v]} translateZ(calc(var(--s) / 2))">${
+     PIPS[v].map(k=>`<i style="grid-row:${Math.ceil(k/3)};grid-column:${(k-1)%3+1}"></i>`).join("")}</div>`).join("")
+  }</div></div></div><div class="die-shadow"></div></div>`;
+}
+async function rollAnim(cube){
+  const v=1+Math.random()*6|0;spin++;SFX.roll();
+  const [x,y]=SHOW[v],sc=cube.closest(".scene");
+  sc.classList.remove("bounce");void sc.offsetWidth;sc.classList.add("bounce");
+  const r=()=>Math.random()<.5?-1:1;
+  cube.style.transform=`rotateX(${720*spin*r()+x}deg) rotateY(${720*spin*r()+y}deg) rotateZ(${360*spin}deg)`;
+  await sleep(1550);return v;
+}
+async function rollModal(i,title){
+  const p=players[i];
+  modal(`<div class="mav sad">${charSVG(p.char,"sad")}</div><div class="tag">${ic("dice",14)} Dado de castigo</div><h2>${title}</h2><div style="display:flex;justify-content:center;margin:90px 0 10px;clear:both">${dieHTML("d2")}</div><div class="die-result" id="d2r" style="text-align:center"></div><p style="text-align:center"><button class="primary" id="rb">${ic("dice")} Tirar dado</button></p>`,"#b3202f");
+  await waitBtn("rb");$("rb").disabled=true;
+  const v=await rollAnim($("d2"));
+  $("d2r").textContent=`Salió ${v}: retrocedes ${v}`;
+  await sleep(1300);closeModal();return v;
+}
+
+/* ============ MOVIMIENTO ============ */
+async function move(i,n){
+  const p=players[i],dir=n>0?1:-1;
+  for(let k=0;k<Math.abs(n);k++){
+    if(p.pos+dir<0||p.pos>=LAST)break;
+    p.pos+=dir;render();anim(i,"hop");SFX.hop();await sleep(330);
+    if(p.pos===LAST)break;
+  }
+}
+
+/* ============ TURNO ============ */
+async function turn(){
+  if(busy||over||!players.length)return;busy=true;$("rollBtn").disabled=true;
+  const p=players[cur];setMood(cur,"neutral");
+  if(p.skip){p.skip=false;setMood(cur,"sad");bubble(cur,"Pierdo mi turno…");log("pause","#888",`<b>${p.name}</b> pierde este turno.`);await sleep(1200);return next()}
+  $("dieRes").textContent="";
+  const v=await rollAnim($("cube"));
+  $("dieRes").textContent=`¡Salió ${v}!`;
+  log("dice","#b3202f",`<b>${p.name}</b> sacó ${v}.`);
+  await move(cur,v);
+  if(p.pos>=LAST)return win(cur);
+  flash(p.pos);await sleep(450);
+  const again=await resolve(cur);
+  if(p.pos>=LAST)return win(cur);
+  if(again){log("dice","#c9a400",`<b>${p.name}</b> tira otra vez.`);bubble(cur,"¡Otra vez!");busy=false;$("rollBtn").disabled=false;render();return}
+  next();
+}
+function next(){cur=(cur+1)%players.length;busy=false;$("rollBtn").disabled=false;render()}
+function win(i){
+  const p=players[i];over=true;busy=false;render();setMood(i,"happy");anim(i,"happy");SFX.win();confetti();
+  log("trophy","#c9a400",`<b>${p.name}</b> llegó al corazón y gana.`);
+  modal(`<div class="winner">${charSVG(p.char,"happy")}</div><h2 style="justify-content:center;color:${p.color}">${ic("trophy",26)} ¡${p.name} ganó!</h2><p style="text-align:center">${CH(p.char).full} llegó primero al corazón.</p><p style="text-align:center"><button class="primary big" onclick="setup()">${ic("refresh")} Jugar otra vez</button></p>`,"#c9a400");
+  $("rollBtn").disabled=true;
+}
+
+async function resolve(i){
+  const p=players[i],t=TYPES[p.pos];
+  if(t==="P"){
+    bubble(i,"¡Pregunta!");await sleep(500);
+    const q=draw(qDeck,QUESTIONS);
+    const ok=await ask(i,{tag:`${ic("q",14)} Pregunta · ${q.c}`,title:q.q,opts:q.o,correct:q.a,expl:q.e,color:"#2f6fbd"});
+    if(ok){bubble(i,"¡Lo sabía!");log("check","#2e9e5b",`${p.name} respondió bien y se queda.`)}
+    else{bubble(i,"¡Ups!");log("back","#b3202f",`${p.name} falló y retrocede 2 casillas.`);await sleep(400);await move(i,-2)}
+  }
+  else if(t==="I"){
+    bubble(i,"¡Al microscopio!");await sleep(500);
+    const name=draw(iDeck,SPECNAMES);
+    const opts=shuffle([name,...shuffle(SPECNAMES.filter(n=>n!==name)).slice(0,3)]);
+    const ok=await ask(i,{tag:`${ic("scope",14)} Identifica · carta del centro`,title:"¿Qué célula es esta?",img:svgOf(name),opts,correct:opts.indexOf(name),expl:`Es un <b>${name}</b>. ${HINTS[name]}`,color:"#7b3fa0"});
+    if(ok){bubble(i,"¡La reconocí!");log("check","#2e9e5b",`${p.name} identificó el <b>${name}</b> y se queda.`)}
+    else{
+      const d=await rollModal(i,"Fallaste: tira el dado y retrocede esa cantidad");
+      bubble(i,`¡Retrocedo ${d}!`);log("back","#b3202f",`${p.name} falló y retrocede ${d} casillas.`);await move(i,-d);
+    }
+  }
+  else if(t==="D"){bubble(i,"¡A girar!");await sleep(500);return await wheel(i)}
+  else if(t==="R"){bubble(i,"Zzz… descanso");log("shield","#4a6d50",`${p.name} descansa en zona segura.`)}
+  return false;
+}
+
+async function wheel(i){
+  const p=players[i],k=Math.random()*WHEEL.length|0;
+  modal(`<div class="mav">${charSVG(p.char)}</div><div class="tag">${ic("wheel",14)} Desafío</div><h2>Gira la ruleta</h2>
+   <div class="wrapw"><div class="ptr"></div><div class="wheel" id="wh">${WHEEL.map((w,n)=>`<b style="transform:rotate(${n*60+30}deg) translateY(-88px)">${w.t}</b>`).join("")}</div></div>
+   <p style="text-align:center"><button class="primary" id="sp">${ic("wheel")} Girar</button></p><div id="fb"></div>`,"#e07a1f");
+  await waitBtn("sp");$("sp").disabled=true;
+  $("wh").style.transform=`rotate(${360*5-(k*60+30)}deg)`;
+  (async()=>{let d=30;for(let t=0;t<3300;t+=d){SFX.tick();await sleep(d);d*=1.09}})();
+  await sleep(3700);
+  const w=WHEEL[k],good=w.fx==="again"||w.fx==="bonus"||(w.fx==="move"&&w.v>0);
+  good?SFX.ok():SFX.bad();
+  $("fb").innerHTML=`<div class="fb"><span style="color:#e07a1f">${ic("star",20)}</span><b>${w.t}</b></div><p><button class="primary" id="okb">Continuar ${ic("fwd",16)}</button></p>`;
+  await waitBtn("okb");closeModal();
+  log("wheel","#e07a1f",`${p.name}: ${w.t}.`);
+  if(w.fx==="move"){setMood(i,w.v>0?"happy":"sad");anim(i,w.v>0?"happy":"sad");await sleep(500);await move(i,w.v)}
+  else if(w.fx==="skip"){p.skip=true;setMood(i,"sad");anim(i,"sad");bubble(i,"¡Nooo!")}
+  else if(w.fx==="again"){return true}
+  else if(w.fx==="bonus"){
+    const q=draw(qDeck,QUESTIONS);
+    const ok=await ask(i,{tag:`${ic("star",14)} Pregunta bonus (sin castigo)`,title:q.q,opts:q.o,correct:q.a,expl:q.e,color:"#e07a1f"});
+    if(ok){log("fwd","#2e9e5b",`Bonus acertado: ${p.name} avanza 3.`);bubble(i,"¡Turbo!");await move(i,3)}else log("x","#b3202f",`Bonus fallado: ${p.name} no avanza.`);
+  }
+  return false;
+}
+
+/* ============ EFECTOS ============ */
+function confetti(){
+  const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
+  const x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#e63946","#ffd34d","#3d8bd6","#2a9d4a","#c065d8","#ffffff"];
+  const ps=Array.from({length:200},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,r:Math.random()*7+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});
+    if(++f<260)requestAnimationFrame(loop);else c.remove()})();
+}
+
+/* ============ REGLAS / BANCO / SETUP ============ */
+const chip=t=>`<span class="chip ${t}">${ic(TYPEINFO[t].ic,14)} ${TYPEINFO[t].t}</span>`;
+function showRules(){
+  modal(`<h2>${ic("book",22)} Reglas del juego</h2><ol class="rules">
+  <li><b>Objetivo:</b> llevar tu célula primero al ${chip("F")} (el corazón). No hace falta número exacto.</li>
+  <li>Todos empiezan en ${chip("S")}. En tu turno tiras el dado y avanzas.</li>
+  <li>${chip("P")} Te leen una carta de Pregunta. Si fallas, <b>retrocedes 2 casillas</b>.</li>
+  <li>${chip("I")} Sacas una carta del centro con la imagen de una célula. Si no la identificas, <b>tiras el dado y retrocedes ese número</b>.</li>
+  <li>${chip("D")} Giras la ruleta: avanzas, retrocedes, repites tiro, pierdes turno o respondes una pregunta bonus.</li>
+  <li>${chip("R")} Zona segura: no pasa nada.</li>
+  <li>Al retroceder por un fallo <b>no se activa</b> la casilla donde caes.</li>
+  <li>Si aciertas, te quedas y pasa el turno.</li></ol>
+  <p class="muted"><i>Versión física: tablero de cartón prensado, 2 mazos (Pregunta e Identifica), 4 personajes impresos como fichas de pie, dado y ruleta de 6 desafíos.</i></p>
+  <button class="primary" onclick="closeModal()">Cerrar</button>`,"#b3202f");
+}
+function showBank(){
+  modal(`<h2>${ic("cards",22)} Banco de cartas</h2>
+  <h3>${chip("P")} ${QUESTIONS.length} preguntas</h3><table>${QUESTIONS.map((q,i)=>`<tr><td>${i+1}</td><td><small>${q.c}</small><br>${q.q}</td><td><span style="color:#2e9e5b">${ic("check",14)}</span> ${q.o[q.a]}</td></tr>`).join("")}</table>
+  <h3>${chip("I")} ${SPECNAMES.length} células</h3><table>${SPECNAMES.map(n=>`<tr><td><svg width="60" height="60" viewBox="0 0 200 200">${bg}${SPEC[n]()}</svg></td><td><b>${n}</b><br><small>${HINTS[n]}</small></td></tr>`).join("")}</table>
+  <h3>${chip("D")} Ruleta</h3><ul>${WHEEL.map(w=>`<li>${w.t}</li>`).join("")}</ul>
+  <h3>Personajes</h3><table>${CHARS.map(c=>`<tr><td><span class="mini" style="width:50px;height:55px">${charSVG(c.id)}</span></td><td><b>${c.full}</b><br><small>${c.desc}</small></td></tr>`).join("")}</table>
+  <button class="primary" onclick="closeModal()">Cerrar</button>`,"#7b3fa0");
+}
+function setup(){
+  modal(`<h2>Elige tu célula</h2><p class="muted">Cada jugador es una célula de la sangre que viaja hasta el corazón.</p>
+   <div class="seg" id="seg"></div><div id="prow"></div>
+   <p style="text-align:center;margin-top:16px"><button class="primary big" onclick="startGame()">Empezar partida ${ic("fwd")}</button></p>`,"#b3202f");
+  drawSetup();
+}
+function readNames(){for(let i=0;i<np;i++){const e=$("pn"+i);if(e)names[i]=e.value}}
+function setNP(n){readNames();np=n;drawSetup()}
+function pick(i,k){
+  readNames();const old=sel.slice(),j=sel.indexOf(k);
+  if(j!==i){sel[j]=sel[i];sel[i]=k}
+  [i,j].forEach(a=>{if(names[a]===CHARS[old[a]].name)names[a]=CHARS[sel[a]].name});
+  drawSetup();
+}
+function drawSetup(){
+  $("seg").innerHTML=[2,3,4].map(n=>`<button class="segb ${n===np?"on":""}" onclick="setNP(${n})">${n} jugadores</button>`).join("");
+  $("prow").innerHTML=Array.from({length:np},(_,i)=>{const c=CHARS[sel[i]];return `<div class="prow" style="--c:${c.color}">
+    <div class="pbig">${charSVG(c.id)}</div>
+    <div class="pinfo"><input id="pn${i}" value="${names[i]}" maxlength="12"><small><b>${c.full}</b> · ${c.desc}</small>
+    <div class="pick">${CHARS.map((o,k)=>`<button class="pk ${k===sel[i]?"on":""}" title="${o.full}" onclick="pick(${i},${k})">${charSVG(o.id)}</button>`).join("")}</div></div></div>`}).join("");
+}
+function startGame(){
+  readNames();
+  players=Array.from({length:np},(_,i)=>{const c=CHARS[sel[i]];return{name:(names[i]||"").trim()||c.name,char:c.id,color:c.color,pos:0,skip:false}});
+  cur=0;busy=false;over=false;qDeck=shuffle(QUESTIONS);iDeck=shuffle(SPECNAMES);
+  $("log").innerHTML="";buildBoard();buildPawns();$("rollBtn").disabled=false;closeModal();
+  requestAnimationFrame(()=>{render();players.forEach((p,i)=>setTimeout(()=>{anim(i,"happy");bubble(i,"¡Vamos!")},i*250))});
+  log("flag","#2e9e5b","¡Comienza la partida!");
+}
+
+/* ============ INICIO ============ */
+$("logo").innerHTML=ic("drop",24);
+$("hbtns").innerHTML=`<button onclick="showRules()">${ic("book")} Reglas</button><button onclick="showBank()">${ic("cards")} Banco de cartas</button><button onclick="setup()">${ic("refresh")} Nueva partida</button><button id="muteBtn" onclick="toggleMute()" title="Sonido">${ic("vol")}</button>`;
+$("legend").innerHTML=Object.keys(TYPEINFO).map(chip).join("");
+$("rollBtn").innerHTML=`${ic("dice")} Tirar dado`;
+$("trayDie").innerHTML=dieHTML("cube");
+addEventListener("resize",()=>players.length&&placePawns());
+buildBoard();setup();
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+{
+  "id": "obstetricia-basica",
+  "title": "Obstetricia básica",
+  "subject": "Obstetricia",
+  "description": "Embarazo, control prenatal, parto, puerperio y planificación familiar.",
+  "careers": [
+    "obstetricia",
+    "medicina",
+    "enfermeria"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "obst-001",
+      "type": "mcq",
+      "topic": "Embarazo",
+      "difficulty": 1,
+      "prompt": "¿Qué hormona detectan las pruebas de embarazo?",
+      "options": [
+        "FSH",
+        "hCG",
+        "Prolactina",
+        "Oxitocina"
+      ],
+      "answer": 1,
+      "explanation": "La gonadotropina coriónica humana la produce el trofoblasto.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-002",
+      "type": "mcq",
+      "topic": "Embarazo",
+      "difficulty": 1,
+      "prompt": "¿Cuándo se considera un embarazo a término?",
+      "options": [
+        "Entre las 37 y 41 semanas",
+        "Entre las 28 y 32 semanas",
+        "Entre las 32 y 36 semanas",
+        "Entre las 42 y 44 semanas"
+      ],
+      "answer": 0,
+      "explanation": "Antes de 37 es pretérmino; desde 42, postérmino.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-003",
+      "type": "mcq",
+      "topic": "Embarazo",
+      "difficulty": 2,
+      "prompt": "¿Cómo se calcula la fecha probable de parto con la regla de Naegele?",
+      "options": [
+        "FUR + 14 días + 3 meses",
+        "FUR − 7 días + 3 meses",
+        "FUR + 40 días",
+        "FUR + 7 días − 3 meses"
+      ],
+      "answer": 3,
+      "explanation": "FUR es la fecha del primer día de la última regla.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-004",
+      "type": "mcq",
+      "topic": "Embarazo",
+      "difficulty": 2,
+      "prompt": "¿Dónde ocurre normalmente la fecundación?",
+      "options": [
+        "Cavidad uterina",
+        "Ovario",
+        "Ampolla de la trompa uterina",
+        "Cuello uterino"
+      ],
+      "answer": 2,
+      "explanation": "Luego el cigoto viaja al útero y se implanta hacia el día 6–7.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-005",
+      "type": "mcq",
+      "topic": "Control prenatal",
+      "difficulty": 1,
+      "prompt": "¿Qué suplemento previene los defectos del tubo neural?",
+      "options": [
+        "Hierro",
+        "Ácido fólico",
+        "Calcio",
+        "Vitamina C"
+      ],
+      "answer": 1,
+      "explanation": "Lo ideal es iniciarlo antes de la concepción.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-006",
+      "type": "mcq",
+      "topic": "Control prenatal",
+      "difficulty": 2,
+      "prompt": "¿Aproximadamente a qué edad gestacional la altura uterina llega al ombligo?",
+      "options": [
+        "20 semanas",
+        "12 semanas",
+        "28 semanas",
+        "36 semanas"
+      ],
+      "answer": 0,
+      "explanation": "A las 12 semanas el útero se palpa sobre la sínfisis del pubis.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-007",
+      "type": "mcq",
+      "topic": "Control prenatal",
+      "difficulty": 2,
+      "prompt": "La preeclampsia es hipertensión que aparece desde la semana:",
+      "options": [
+        "8",
+        "12",
+        "38",
+        "20"
+      ],
+      "answer": 3,
+      "explanation": "Se acompaña de proteinuria o daño de órganos.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-008",
+      "type": "mcq",
+      "topic": "Control prenatal",
+      "difficulty": 2,
+      "prompt": "¿Qué fármaco previene las convulsiones en la preeclampsia severa?",
+      "options": [
+        "Diazepam",
+        "Fenitoína",
+        "Sulfato de magnesio",
+        "Oxitocina"
+      ],
+      "answer": 2,
+      "explanation": "Hay que vigilar reflejos, diuresis y frecuencia respiratoria.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-009",
+      "type": "mcq",
+      "topic": "Parto",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el primer periodo del parto?",
+      "options": [
+        "Expulsivo",
+        "Dilatación",
+        "Alumbramiento",
+        "Puerperio"
+      ],
+      "answer": 1,
+      "explanation": "Dilatación, expulsivo y alumbramiento.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-010",
+      "type": "mcq",
+      "topic": "Parto",
+      "difficulty": 1,
+      "prompt": "¿Qué escala valora al recién nacido al minuto y a los 5 minutos?",
+      "options": [
+        "Apgar",
+        "Glasgow",
+        "Braden",
+        "Bishop"
+      ],
+      "answer": 0,
+      "explanation": "Evalúa frecuencia cardíaca, respiración, tono, reflejos y color.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-011",
+      "type": "mcq",
+      "topic": "Parto",
+      "difficulty": 2,
+      "prompt": "¿Qué evalúa el test de Bishop?",
+      "options": [
+        "El bienestar fetal",
+        "La vitalidad del recién nacido",
+        "El riesgo de hemorragia",
+        "El cuello uterino antes de una inducción"
+      ],
+      "answer": 3,
+      "explanation": "Un puntaje alto predice una inducción exitosa.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-012",
+      "type": "mcq",
+      "topic": "Parto",
+      "difficulty": 1,
+      "prompt": "¿Qué es el alumbramiento?",
+      "options": [
+        "La expulsión del feto",
+        "La dilatación completa",
+        "La expulsión de la placenta y las membranas",
+        "El inicio de las contracciones"
+      ],
+      "answer": 2,
+      "explanation": "Su manejo activo con oxitocina reduce la hemorragia posparto.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-013",
+      "type": "mcq",
+      "topic": "Puerperio",
+      "difficulty": 2,
+      "prompt": "¿Cuál es la causa más frecuente de hemorragia posparto?",
+      "options": [
+        "Retención de restos",
+        "Atonía uterina",
+        "Desgarros del canal",
+        "Trastornos de coagulación"
+      ],
+      "answer": 1,
+      "explanation": "Las 4 T: tono, trauma, tejido y trombina.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-014",
+      "type": "mcq",
+      "topic": "Puerperio",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el uterotónico de primera línea?",
+      "options": [
+        "Oxitocina",
+        "Sulfato de magnesio",
+        "Nifedipino",
+        "Terbutalina"
+      ],
+      "answer": 0,
+      "explanation": "Nifedipino y terbutalina relajan el útero (tocolíticos).",
+      "review": "verified"
+    },
+    {
+      "id": "obst-015",
+      "type": "mcq",
+      "topic": "Puerperio",
+      "difficulty": 2,
+      "prompt": "¿Cuánto duran aproximadamente los loquios rojos?",
+      "options": [
+        "De 2 a 3 semanas",
+        "6 semanas",
+        "Solo 12 horas",
+        "Los primeros 3 a 4 días"
+      ],
+      "answer": 3,
+      "explanation": "Luego se vuelven serosos y después blancos.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-016",
+      "type": "mcq",
+      "topic": "Puerperio",
+      "difficulty": 1,
+      "prompt": "¿Hasta qué edad recomienda la OMS la lactancia materna exclusiva?",
+      "options": [
+        "2 meses",
+        "4 meses",
+        "6 meses",
+        "12 meses"
+      ],
+      "answer": 2,
+      "explanation": "Después se complementa con otros alimentos hasta los 2 años o más.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-017",
+      "type": "mcq",
+      "topic": "Planificación familiar",
+      "difficulty": 1,
+      "prompt": "¿Qué método anticonceptivo protege además de las ITS?",
+      "options": [
+        "DIU",
+        "Preservativo",
+        "Píldora",
+        "Implante"
+      ],
+      "answer": 1,
+      "explanation": "Es el único que forma una barrera física.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-018",
+      "type": "mcq",
+      "topic": "Planificación familiar",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el mecanismo principal del DIU de cobre?",
+      "options": [
+        "Efecto espermicida que impide la fecundación",
+        "Inhibe la ovulación",
+        "Aumenta la progesterona",
+        "Obstruye las trompas"
+      ],
+      "answer": 0,
+      "explanation": "No es abortivo; actúa antes de la fecundación.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-019",
+      "type": "mcq",
+      "topic": "Planificación familiar",
+      "difficulty": 1,
+      "prompt": "¿Hasta cuándo se recomienda tomar la anticoncepción de emergencia con levonorgestrel?",
+      "options": [
+        "Hasta 7 días después",
+        "Hasta 2 semanas después",
+        "Solo antes de la relación",
+        "Idealmente dentro de las 72 horas"
+      ],
+      "answer": 3,
+      "explanation": "Mientras antes se toma, más eficaz es.",
+      "review": "verified"
+    },
+    {
+      "id": "obst-020",
+      "type": "mcq",
+      "topic": "Planificación familiar",
+      "difficulty": 2,
+      "prompt": "¿Qué contiene el implante subdérmico?",
+      "options": [
+        "Solo estrógeno",
+        "Cobre",
+        "Un progestágeno",
+        "Oxitocina"
+      ],
+      "answer": 2,
+      "explanation": "El etonogestrel o el levonorgestrel inhiben la ovulación por 3 a 5 años.",
+      "review": "verified"
+    }
+  ]
+}

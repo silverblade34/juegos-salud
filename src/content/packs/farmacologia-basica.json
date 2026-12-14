@@ -1,0 +1,404 @@
+{
+  "id": "farmacologia-basica",
+  "title": "Farmacología básica",
+  "subject": "Farmacología",
+  "description": "Farmacocinética, antibióticos, analgésicos, cardiovascular, sistema nervioso y seguridad.",
+  "careers": [
+    "medicina",
+    "enfermeria",
+    "farmacia",
+    "obstetricia",
+    "odontologia",
+    "veterinaria"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "farm-001",
+      "type": "mcq",
+      "topic": "Farmacocinética",
+      "difficulty": 1,
+      "prompt": "La vida media de un fármaco es el tiempo en que su concentración plasmática:",
+      "options": [
+        "Se duplica",
+        "Disminuye a la mitad",
+        "Llega a cero",
+        "Alcanza su pico"
+      ],
+      "answer": 1,
+      "explanation": "Tras cada vida media queda el 50 % del fármaco en plasma.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-002",
+      "type": "mcq",
+      "topic": "Farmacocinética",
+      "difficulty": 1,
+      "prompt": "¿Qué vía de administración tiene una biodisponibilidad del 100 %?",
+      "options": [
+        "Intravenosa",
+        "Oral",
+        "Sublingual",
+        "Intramuscular"
+      ],
+      "answer": 0,
+      "explanation": "Por vía IV todo el fármaco llega a la circulación sistémica.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-003",
+      "type": "mcq",
+      "topic": "Farmacocinética",
+      "difficulty": 2,
+      "prompt": "El efecto de primer paso ocurre principalmente en:",
+      "options": [
+        "El riñón",
+        "El pulmón",
+        "El estómago",
+        "El hígado"
+      ],
+      "answer": 3,
+      "explanation": "Lo absorbido en el intestino pasa por la vena porta al hígado, que metaboliza parte antes de llegar a la circulación.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-004",
+      "type": "mcq",
+      "topic": "Farmacocinética",
+      "difficulty": 2,
+      "prompt": "El estado estacionario se alcanza aproximadamente tras:",
+      "options": [
+        "1 vida media",
+        "2 vidas medias",
+        "4 a 5 vidas medias",
+        "10 vidas medias"
+      ],
+      "answer": 2,
+      "explanation": "Con dosis repetidas, tras 4–5 vidas medias la entrada y la eliminación se equilibran.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-005",
+      "type": "mcq",
+      "topic": "Antibióticos",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el mecanismo de acción de las penicilinas?",
+      "options": [
+        "Inhiben la subunidad ribosomal 30S",
+        "Inhiben la síntesis de la pared bacteriana",
+        "Inhiben la ADN girasa",
+        "Inhiben la síntesis de folato"
+      ],
+      "answer": 1,
+      "explanation": "Los betalactámicos se unen a las PBP e impiden formar el peptidoglucano.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-006",
+      "type": "mcq",
+      "topic": "Antibióticos",
+      "difficulty": 1,
+      "prompt": "¿Cuál de estos antibióticos es un aminoglucósido?",
+      "options": [
+        "Gentamicina",
+        "Azitromicina",
+        "Ciprofloxacino",
+        "Vancomicina"
+      ],
+      "answer": 0,
+      "explanation": "Gentamicina, amikacina y estreptomicina son aminoglucósidos.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-007",
+      "type": "mcq",
+      "topic": "Antibióticos",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el efecto adverso típico de los aminoglucósidos?",
+      "options": [
+        "Hipoglucemia",
+        "Hepatitis fulminante",
+        "Fotosensibilidad",
+        "Ototoxicidad y nefrotoxicidad"
+      ],
+      "answer": 3,
+      "explanation": "Dañan el oído interno y el túbulo renal; se vigila la función renal.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-008",
+      "type": "mcq",
+      "topic": "Antibióticos",
+      "difficulty": 2,
+      "prompt": "¿Por qué se evitan las tetraciclinas en el embarazo y en niños pequeños?",
+      "options": [
+        "Producen hipoglucemia grave",
+        "Causan síndrome del hombre rojo",
+        "Tiñen los dientes y afectan el hueso en formación",
+        "Provocan tos seca"
+      ],
+      "answer": 2,
+      "explanation": "Se depositan en dientes y huesos en desarrollo al unirse al calcio.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-009",
+      "type": "mcq",
+      "topic": "Analgésicos y AINEs",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el mecanismo de acción de los AINEs?",
+      "options": [
+        "Son agonistas opioides",
+        "Inhiben la ciclooxigenasa (COX)",
+        "Bloquean canales de sodio",
+        "Inhiben la recaptación de serotonina"
+      ],
+      "answer": 1,
+      "explanation": "Al inhibir la COX bajan las prostaglandinas: menos dolor, fiebre e inflamación.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-010",
+      "type": "mcq",
+      "topic": "Analgésicos y AINEs",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el antídoto de la intoxicación por paracetamol?",
+      "options": [
+        "N-acetilcisteína",
+        "Naloxona",
+        "Flumazenil",
+        "Atropina"
+      ],
+      "answer": 0,
+      "explanation": "La N-acetilcisteína repone el glutatión hepático y evita la necrosis del hígado.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-011",
+      "type": "mcq",
+      "topic": "Analgésicos y AINEs",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el antídoto de la sobredosis por opioides?",
+      "options": [
+        "Flumazenil",
+        "Vitamina K",
+        "Protamina",
+        "Naloxona"
+      ],
+      "answer": 3,
+      "explanation": "La naloxona es un antagonista de los receptores opioides.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-012",
+      "type": "mcq",
+      "topic": "Analgésicos y AINEs",
+      "difficulty": 1,
+      "prompt": "¿Qué efecto adverso digestivo es típico de los AINEs?",
+      "options": [
+        "Hiperglucemia",
+        "Bradicardia",
+        "Úlcera péptica y sangrado digestivo",
+        "Hipotiroidismo"
+      ],
+      "answer": 2,
+      "explanation": "Al bajar las prostaglandinas, la mucosa gástrica queda menos protegida.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-013",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 2,
+      "prompt": "¿Cuál es un efecto adverso típico de los IECA como el enalapril?",
+      "options": [
+        "Taquicardia refleja",
+        "Tos seca",
+        "Hipoglucemia",
+        "Hipopotasemia"
+      ],
+      "answer": 1,
+      "explanation": "La tos se debe a la acumulación de bradicinina; además pueden elevar el potasio.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-014",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el antídoto de la heparina?",
+      "options": [
+        "Sulfato de protamina",
+        "Vitamina K",
+        "Naloxona",
+        "Flumazenil"
+      ],
+      "answer": 0,
+      "explanation": "La protamina se une a la heparina y la neutraliza.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-015",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 2,
+      "prompt": "¿Qué se usa para revertir el efecto de la warfarina?",
+      "options": [
+        "Protamina",
+        "Atropina",
+        "N-acetilcisteína",
+        "Vitamina K"
+      ],
+      "answer": 3,
+      "explanation": "La warfarina antagoniza la vitamina K; en sangrado grave se suma plasma o complejo protrombínico.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-016",
+      "type": "mcq",
+      "topic": "Cardiovascular",
+      "difficulty": 3,
+      "prompt": "¿Dónde actúa la furosemida?",
+      "options": [
+        "Túbulo distal",
+        "Túbulo colector",
+        "Rama ascendente gruesa del asa de Henle",
+        "Túbulo proximal"
+      ],
+      "answer": 2,
+      "explanation": "Inhibe el cotransportador Na-K-2Cl; es un diurético de asa potente.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-017",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el antídoto de las benzodiacepinas?",
+      "options": [
+        "Naloxona",
+        "Flumazenil",
+        "Atropina",
+        "Fisostigmina"
+      ],
+      "answer": 1,
+      "explanation": "El flumazenil es un antagonista competitivo del sitio benzodiacepínico del receptor GABA-A.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-018",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 1,
+      "prompt": "¿En qué enfermedad se usa la levodopa?",
+      "options": [
+        "Enfermedad de Parkinson",
+        "Epilepsia",
+        "Esquizofrenia",
+        "Migraña"
+      ],
+      "answer": 0,
+      "explanation": "La levodopa se convierte en dopamina en el cerebro.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-019",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 2,
+      "prompt": "¿Qué efecto adverso es típico de antipsicóticos como el haloperidol?",
+      "options": [
+        "Tos seca",
+        "Ototoxicidad",
+        "Hiperpotasemia",
+        "Síntomas extrapiramidales"
+      ],
+      "answer": 3,
+      "explanation": "El bloqueo D2 en la vía nigroestriada causa distonías, acatisia y parkinsonismo.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-020",
+      "type": "mcq",
+      "topic": "Sistema nervioso",
+      "difficulty": 1,
+      "prompt": "¿Cómo actúan los ISRS como la fluoxetina?",
+      "options": [
+        "Bloquean receptores D2",
+        "Inhiben la MAO",
+        "Inhiben la recaptación de serotonina",
+        "Activan el receptor GABA-A"
+      ],
+      "answer": 2,
+      "explanation": "Aumentan la serotonina en la sinapsis; su efecto antidepresivo tarda semanas.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-021",
+      "type": "mcq",
+      "topic": "Seguridad del paciente",
+      "difficulty": 1,
+      "prompt": "Los correctos de la administración incluyen paciente, medicamento, dosis, vía y:",
+      "options": [
+        "Precio correcto",
+        "Hora correcta",
+        "Marca correcta",
+        "Color correcto"
+      ],
+      "answer": 1,
+      "explanation": "Verificarlos antes de cada administración evita errores de medicación.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-022",
+      "type": "mcq",
+      "topic": "Seguridad del paciente",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estos fármacos tiene un margen terapéutico estrecho?",
+      "options": [
+        "Digoxina",
+        "Amoxicilina",
+        "Omeprazol",
+        "Loratadina"
+      ],
+      "answer": 0,
+      "explanation": "Digoxina, litio, fenitoína y warfarina requieren vigilancia estrecha de niveles o efectos.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-023",
+      "type": "mcq",
+      "topic": "Seguridad del paciente",
+      "difficulty": 2,
+      "prompt": "¿Cuál es el tratamiento de primera línea de la anafilaxia?",
+      "options": [
+        "Antihistamínico oral",
+        "Corticoide inhalado",
+        "Paracetamol endovenoso",
+        "Adrenalina intramuscular"
+      ],
+      "answer": 3,
+      "explanation": "La adrenalina IM en el muslo revierte la vasodilatación y el broncoespasmo.",
+      "review": "verified"
+    },
+    {
+      "id": "farm-024",
+      "type": "mcq",
+      "topic": "Seguridad del paciente",
+      "difficulty": 1,
+      "prompt": "Ante un fármaco de margen terapéutico estrecho conviene:",
+      "options": [
+        "Duplicar la dosis",
+        "Administrarlo solo por vía IM",
+        "Monitorear niveles o efectos",
+        "No vigilarlo"
+      ],
+      "answer": 2,
+      "explanation": "Pequeños cambios de dosis pueden causar toxicidad.",
+      "review": "verified"
+    }
+  ]
+}

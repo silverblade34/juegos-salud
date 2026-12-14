@@ -1,0 +1,74 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+:root {
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk Variable", var(--font-body);
+
+  --bg: #0b1220;
+  --bg-2: #0f172a;
+  --surface: #121b2e;
+  --surface-2: #17223a;
+  --surface-3: #1e2b47;
+  --border: rgb(148 163 184 / 0.14);
+  --border-strong: rgb(148 163 184 / 0.28);
+  --text: #e6edf7;
+  --text-2: #a6b3c8;
+  --text-3: #6f7d95;
+
+  --accent: #2dd4bf;
+  --accent-2: #0ea5e9;
+  --accent-ink: #042f2e;
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --violet: #a78bfa;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 40px -24px rgb(0 0 0 / 0.7);
+  --ring: 0 0 0 3px rgb(45 212 191 / 0.35);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body, #root { min-height: 100%; }
+
+body {
+  margin: 0;
+  font: 400 15px/1.55 var(--font-body);
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(14 165 233 / 0.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgb(45 212 191 / 0.1), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
+
+.container { width: min(1200px, 100% - 32px); margin-inline: auto; }
+.muted { color: var(--text-2); }
+.subtle { color: var(--text-3); }
+.eyebrow {
+  font: 600 12px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.stack { display: flex; flex-direction: column; gap: var(--gap, 12px); }
+.row { display: flex; align-items: center; gap: var(--gap, 10px); flex-wrap: wrap; }
+.spacer { flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

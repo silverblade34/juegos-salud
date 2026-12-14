@@ -1,0 +1,337 @@
+{
+  "id": "psicologia-basica",
+  "title": "Psicología básica",
+  "subject": "Psicología",
+  "description": "Bases biológicas, desarrollo, aprendizaje, psicopatología y teorías.",
+  "careers": [
+    "psicologia",
+    "medicina",
+    "enfermeria"
+  ],
+  "language": "es",
+  "version": 1,
+  "author": "SaludPlay",
+  "visibility": "public",
+  "questions": [
+    {
+      "id": "psi-001",
+      "type": "mcq",
+      "topic": "Bases biológicas",
+      "difficulty": 1,
+      "prompt": "¿Qué neurotransmisor se asocia con el sistema de recompensa?",
+      "options": [
+        "GABA",
+        "Dopamina",
+        "Acetilcolina",
+        "Glicina"
+      ],
+      "answer": 1,
+      "explanation": "La vía mesolímbica dopaminérgica participa en motivación y adicciones.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-002",
+      "type": "mcq",
+      "topic": "Bases biológicas",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el principal neurotransmisor inhibitorio del cerebro?",
+      "options": [
+        "GABA",
+        "Glutamato",
+        "Dopamina",
+        "Noradrenalina"
+      ],
+      "answer": 0,
+      "explanation": "El glutamato es el principal excitatorio.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-003",
+      "type": "mcq",
+      "topic": "Bases biológicas",
+      "difficulty": 2,
+      "prompt": "¿Qué estructura es clave para formar nuevas memorias declarativas?",
+      "options": [
+        "Cerebelo",
+        "Amígdala",
+        "Hipotálamo",
+        "Hipocampo"
+      ],
+      "answer": 3,
+      "explanation": "El caso H. M. mostró amnesia anterógrada tras retirar ambos hipocampos.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-004",
+      "type": "mcq",
+      "topic": "Bases biológicas",
+      "difficulty": 1,
+      "prompt": "¿Con qué se asocia principalmente la amígdala?",
+      "options": [
+        "La coordinación motora",
+        "La visión",
+        "El miedo y las emociones",
+        "La temperatura corporal"
+      ],
+      "answer": 2,
+      "explanation": "Da valor emocional a los estímulos.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-005",
+      "type": "mcq",
+      "topic": "Desarrollo",
+      "difficulty": 2,
+      "prompt": "¿En qué etapa de Piaget aparece la conservación?",
+      "options": [
+        "Sensoriomotora",
+        "Operaciones concretas",
+        "Preoperacional",
+        "Operaciones formales"
+      ],
+      "answer": 1,
+      "explanation": "Va aproximadamente de los 7 a los 11 años.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-006",
+      "type": "mcq",
+      "topic": "Desarrollo",
+      "difficulty": 2,
+      "prompt": "Según Erikson, ¿cuál es la crisis de la adolescencia?",
+      "options": [
+        "Identidad frente a confusión de rol",
+        "Confianza frente a desconfianza",
+        "Intimidad frente a aislamiento",
+        "Integridad frente a desesperación"
+      ],
+      "answer": 0,
+      "explanation": "Es el quinto de sus 8 estadios psicosociales.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-007",
+      "type": "mcq",
+      "topic": "Desarrollo",
+      "difficulty": 1,
+      "prompt": "¿En qué etapa de Piaget se adquiere la permanencia del objeto?",
+      "options": [
+        "Preoperacional",
+        "Operaciones concretas",
+        "Operaciones formales",
+        "Sensoriomotora"
+      ],
+      "answer": 3,
+      "explanation": "El bebé entiende que un objeto existe aunque no lo vea.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-008",
+      "type": "mcq",
+      "topic": "Desarrollo",
+      "difficulty": 1,
+      "prompt": "¿Quién propuso la zona de desarrollo próximo?",
+      "options": [
+        "Jean Piaget",
+        "Sigmund Freud",
+        "Lev Vygotsky",
+        "B. F. Skinner"
+      ],
+      "answer": 2,
+      "explanation": "Es la distancia entre lo que el niño hace solo y lo que logra con ayuda.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-009",
+      "type": "mcq",
+      "topic": "Aprendizaje",
+      "difficulty": 1,
+      "prompt": "¿A quién se asocia el condicionamiento clásico?",
+      "options": [
+        "B. F. Skinner",
+        "Iván Pavlov",
+        "Albert Bandura",
+        "Carl Rogers"
+      ],
+      "answer": 1,
+      "explanation": "Un estímulo neutro termina provocando una respuesta refleja.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-010",
+      "type": "mcq",
+      "topic": "Aprendizaje",
+      "difficulty": 1,
+      "prompt": "¿Quién desarrolló el condicionamiento operante?",
+      "options": [
+        "B. F. Skinner",
+        "Iván Pavlov",
+        "Abraham Maslow",
+        "Carl Jung"
+      ],
+      "answer": 0,
+      "explanation": "Las consecuencias (refuerzos y castigos) moldean la conducta.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-011",
+      "type": "mcq",
+      "topic": "Aprendizaje",
+      "difficulty": 1,
+      "prompt": "¿Quién estudió el aprendizaje por observación?",
+      "options": [
+        "Iván Pavlov",
+        "B. F. Skinner",
+        "Sigmund Freud",
+        "Albert Bandura"
+      ],
+      "answer": 3,
+      "explanation": "Es conocido por el experimento del muñeco Bobo.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-012",
+      "type": "mcq",
+      "topic": "Aprendizaje",
+      "difficulty": 2,
+      "prompt": "¿Qué es el refuerzo negativo?",
+      "options": [
+        "Aplicar un castigo",
+        "Retirar algo agradable para reducir una conducta",
+        "Retirar un estímulo aversivo para aumentar una conducta",
+        "Ignorar la conducta"
+      ],
+      "answer": 2,
+      "explanation": "No es castigo: siempre aumenta la conducta.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-013",
+      "type": "mcq",
+      "topic": "Psicopatología",
+      "difficulty": 1,
+      "prompt": "¿Cuál es el manual diagnóstico de la Asociación Americana de Psiquiatría?",
+      "options": [
+        "CIE-10",
+        "DSM-5",
+        "MMPI",
+        "WAIS"
+      ],
+      "answer": 1,
+      "explanation": "La CIE es la clasificación de la OMS.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-014",
+      "type": "mcq",
+      "topic": "Psicopatología",
+      "difficulty": 2,
+      "prompt": "¿Cuál de estos es un síntoma positivo de la esquizofrenia?",
+      "options": [
+        "Alucinaciones",
+        "Abulia",
+        "Alogia",
+        "Aplanamiento afectivo"
+      ],
+      "answer": 0,
+      "explanation": "Los negativos son déficits, como la abulia o la alogia.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-015",
+      "type": "mcq",
+      "topic": "Psicopatología",
+      "difficulty": 2,
+      "prompt": "Según el DSM-5, ¿cuánto deben durar los síntomas de un episodio depresivo mayor como mínimo?",
+      "options": [
+        "2 días",
+        "6 meses",
+        "1 año",
+        "2 semanas"
+      ],
+      "answer": 3,
+      "explanation": "Con ánimo deprimido o pérdida de interés, más otros síntomas.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-016",
+      "type": "mcq",
+      "topic": "Psicopatología",
+      "difficulty": 1,
+      "prompt": "¿Qué trastorno se caracteriza por obsesiones y compulsiones?",
+      "options": [
+        "Trastorno de ansiedad generalizada",
+        "Fobia social",
+        "Trastorno obsesivo-compulsivo",
+        "Trastorno de estrés postraumático"
+      ],
+      "answer": 2,
+      "explanation": "Las compulsiones buscan reducir la ansiedad que causan las obsesiones.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-017",
+      "type": "mcq",
+      "topic": "Teorías y escuelas",
+      "difficulty": 1,
+      "prompt": "¿Quién propuso la pirámide de necesidades?",
+      "options": [
+        "Carl Rogers",
+        "Abraham Maslow",
+        "Sigmund Freud",
+        "Alfred Adler"
+      ],
+      "answer": 1,
+      "explanation": "En la cima está la autorrealización.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-018",
+      "type": "mcq",
+      "topic": "Teorías y escuelas",
+      "difficulty": 1,
+      "prompt": "¿Cuáles son las instancias del aparato psíquico según Freud?",
+      "options": [
+        "Ello, yo y superyó",
+        "Persona, sombra y ánima",
+        "Consciente, inconsciente y arquetipo",
+        "Padre, adulto y niño"
+      ],
+      "answer": 0,
+      "explanation": "Es su segunda tópica o modelo estructural.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-019",
+      "type": "mcq",
+      "topic": "Teorías y escuelas",
+      "difficulty": 1,
+      "prompt": "¿Quién creó la terapia centrada en el cliente?",
+      "options": [
+        "Aaron Beck",
+        "Albert Ellis",
+        "B. F. Skinner",
+        "Carl Rogers"
+      ],
+      "answer": 3,
+      "explanation": "Se basa en empatía, aceptación incondicional y autenticidad.",
+      "review": "verified"
+    },
+    {
+      "id": "psi-020",
+      "type": "mcq",
+      "topic": "Teorías y escuelas",
+      "difficulty": 2,
+      "prompt": "¿Quién desarrolló la terapia cognitiva para la depresión?",
+      "options": [
+        "Carl Rogers",
+        "Carl Jung",
+        "Aaron Beck",
+        "Iván Pavlov"
+      ],
+      "answer": 2,
+      "explanation": "Propuso la tríada cognitiva: visión negativa de uno mismo, del mundo y del futuro.",
+      "review": "verified"
+    }
+  ]
+}

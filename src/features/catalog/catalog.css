@@ -1,0 +1,77 @@
+.home { padding: 20px 0 28px; display: flex; flex-direction: column; gap: 36px; }
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: 24px; padding: 20px 0 0; }
+.hero__copy { max-width: 640px; display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(32px, 5.2vw, 56px); }
+.hero__join { display: flex; gap: 8px; max-width: 420px; margin-top: 6px; }
+.hero__join .input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.18em; font-weight: 600; }
+.hero__art { width: 100%; max-width: 520px; justify-self: end; aspect-ratio: 16 / 10; object-fit: contain; filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.5)); pointer-events: none; }
+.hero::before { content: ""; position: absolute; right: 4%; top: 10%; width: 46%; aspect-ratio: 1; background: radial-gradient(circle, rgb(45 212 191 / 0.16), transparent 65%); pointer-events: none; }
+
+.catalog { display: flex; flex-direction: column; gap: 14px; }
+.catalog__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.catalog__head h2 { font-size: 24px; }
+
+.careers { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin: 0 calc(var(--gutter, 0px) * -1); }
+.careers::-webkit-scrollbar { display: none; }
+.chip { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-2); font-weight: 500; font-size: 13.5px; cursor: pointer; }
+.chip:hover { color: var(--text); }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.grid { display: grid; gap: 16px; }
+.grid--lg { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.grid--sm { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+
+/* portada: render 3D sobre el color del juego */
+.cover-art { position: relative; width: 100%; height: 100%; overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 50% 100%, color-mix(in oklab, var(--accent-game) 34%, transparent), transparent 70%),
+    radial-gradient(60% 60% at 85% 0%, color-mix(in oklab, var(--accent-game) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, #121c31, #0c1424); }
+.cover-art::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(circle at 50% 60%, black, transparent 75%); pointer-events: none; }
+.cover-art__img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; padding: 6% 8% 2%; transition: transform 0.5s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.45)); }
+.cover-art__svg { display: block; width: 100%; height: 100%; }
+
+.gcard { display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); background: var(--surface); transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; -webkit-tap-highlight-color: transparent; }
+a.gcard:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.9); }
+a.gcard:hover .cover-art__img { transform: scale(1.04) translateY(-2%); }
+a.gcard:active { transform: scale(0.985); }
+.gcard.is-soon .cover-art__img { filter: grayscale(0.35) drop-shadow(0 18px 24px rgb(0 0 0 / 0.45)); opacity: 0.85; }
+.gcard__cover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
+.gcard__tags { position: absolute; z-index: 2; top: 12px; left: 12px; display: flex; gap: 6px; }
+.gcard__soon { position: absolute; z-index: 2; top: 12px; right: 12px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text); background: rgb(8 13 24 / 0.6); border: 1px solid rgb(255 255 255 / 0.1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.tag--soon { color: #fcd34d; }
+.gcard__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.gcard__title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gcard__title h3 { font-size: 19px; }
+.gcard__go { color: var(--text-3, var(--text-2)); transition: color 0.2s, transform 0.2s; }
+a.gcard:hover .gcard__go { color: var(--accent); transform: translate(2px, -2px); }
+.gcard__body .muted { font-size: 14px; }
+.gcard__meta { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.gcard--sm .gcard__title h3 { font-size: 16px; }
+.gcard--sm .gcard__body { padding: 12px 14px 14px; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding-top: 4px; }
+  .hero__art { display: none; }
+  .hero::before { display: none; }
+  .grid--sm { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+  .grid--sm > * { scroll-snap-align: start; }
+}
+
+.detail { padding: 16px 0 40px; }
+.detail__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 12px; align-items: start; }
+.detail__cover { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); aspect-ratio: 16 / 10; }
+.detail__cover .cover-art__img { padding: 8% 10% 4%; }
+.detail h1 { font-size: clamp(30px, 4vw, 44px); }
+.detail__modes { display: grid; gap: 12px; }
+.mode { display: flex; flex-direction: column; gap: 12px; }
+.mode .muted { font-size: 14px; }
+.error { color: var(--danger); font-size: 14px; }
+
+.play-setup { padding: 16px 0 40px; max-width: 900px; display: flex; flex-direction: column; gap: 12px; }
+
+@media (max-width: 860px) {
+  .detail__grid { grid-template-columns: 1fr; }
+}
+.detail__chips { display: flex; flex-wrap: wrap; gap: 6px; }
