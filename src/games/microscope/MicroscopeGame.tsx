@@ -217,11 +217,11 @@ export default function MicroscopeGame({ onExit }: GameProps) {
     resetView();
   };
 
-  const start = (k: PlayKind) => {
+  const start = async (k: PlayKind) => {
     const seed = randomSeed();
     const r = k === "challenge" ? buildSpecimenRounds(seed, pool) : buildCaseRounds(seed, cases);
     if (!r.length) return;
-    if (!chargeCredits(PRICES.soloSession, `Microscopio · ${k === "challenge" ? "Desafío" : "Casos clínicos"}`)) {
+    if (!(await chargeCredits(PRICES.soloSession, `Microscopio · ${k === "challenge" ? "Desafío" : "Casos clínicos"}`))) {
       nav("/creditos");
       return;
     }

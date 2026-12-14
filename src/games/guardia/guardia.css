@@ -257,3 +257,10 @@
 .gd-act.is-done:not(:disabled) { opacity: 0.75; cursor: pointer; }
 .gd-act.is-done:not(:disabled):hover { opacity: 1; border-color: #38bdf8; }
 .gd-act.is-done small { color: #7dd3fc; }
+
+/* celular: la pantalla de ingreso también va en una columna (esta regla va al final para
+   ganarle a .gd__layout--brief, que se declara después de los primeros media queries) */
+@media (max-width: 900px) {
+  .gd__layout--brief { grid-template-columns: 1fr; }
+  .gd__layout--brief .gd-scene { height: min(42dvh, 360px); }
+}

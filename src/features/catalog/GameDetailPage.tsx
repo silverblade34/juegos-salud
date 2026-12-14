@@ -10,6 +10,8 @@ import { useRoomIdentity } from "@/core/identity/roomIdentity";
 import { useWallet } from "@/core/billing/wallet";
 import { PRICES } from "@/core/billing/pricing";
 import { createRoom } from "@/core/rooms/api";
+import { useSession } from "@/core/auth/session";
+import { LoginModal } from "@/features/account/Login";
 import { Button } from "@/ui/Button";
 import { CostTag } from "@/ui/CostTag";
 import { NameDialog } from "@/features/rooms/NameDialog";
@@ -34,6 +36,8 @@ export default function GameDetailPage() {
   const packId = chosenPack && packs.some((p) => p.id === chosenPack) ? chosenPack : packs[0]?.id;
   const [askName, setAskName] = useState(false);
   const [busy, setBusy] = useState(false);
+  const signedIn = useSession((s) => s.status === "signed-in");
+  const [login, setLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!game || game.status !== "available") {
@@ -49,9 +53,16 @@ export default function GameDetailPage() {
   const hasSoloVsBots = game.modes.includes("solo") && !!game.LocalSetup;
   const roomCost = freeLeft > 0 ? 0 : PRICES.groupRoom;
   const query = game.usesPacks && packId ? `pack=${packId}` : "";
-  const play = (modo: "solo" | "local", cost: number) => (balance < cost ? nav("/creditos") : nav(`/jugar/${game.id}?${[query, `modo=${modo}`].filter(Boolean).join("&")}`));
+  // sin cuenta se va igual a /jugar: ahí aparece el acceso con Google y luego se vuelve al juego
+  const play = (modo: "solo" | "local", cost: number) =>
+    signedIn && balance < cost ? nav("/creditos") : nav(`/jugar/${game.id}?${[query, `modo=${modo}`].filter(Boolean).join("&")}`);
+  const short = (cost: number) => signedIn && balance < cost;
 
   const doCreateRoom = async (name = profile.name) => {
+    if (!signedIn) {
+      setLogin(true);
+      return;
+    }
     setBusy(true);
     setError(null);
     const res = await createRoom({ gameId: game.id, gameTitle: game.title, packId, maxPlayers: game.maxPlayers, host: { id: profile.id, name } });
@@ -127,8 +138,8 @@ export default function GameDetailPage() {
                     <CostTag cost={PRICES.soloSession} />
                   </div>
                   <p className="muted">{game.solo?.blurb ?? "Juega contra 1 a 3 rivales de la máquina con el nivel que elijas."}</p>
-                  <Button variant={isGroup ? "default" : "primary"} block icon={balance < PRICES.soloSession ? <Coins size={18} /> : <Play size={18} />} onClick={() => play("solo", PRICES.soloSession)}>
-                    {balance < PRICES.soloSession ? "Recargar créditos" : game.solo ? "Empezar" : "Jugar solo"}
+                  <Button variant={isGroup ? "default" : "primary"} block icon={short(PRICES.soloSession) ? <Coins size={18} /> : <Play size={18} />} onClick={() => play("solo", PRICES.soloSession)}>
+                    {short(PRICES.soloSession) ? "Recargar créditos" : game.solo ? "Empezar" : "Jugar solo"}
                   </Button>
                 </div>
               )}
@@ -142,7 +153,7 @@ export default function GameDetailPage() {
                   </div>
                   <p className="muted">Comparte el link y cada uno juega desde su celular. Paga solo quien crea la sala; revanchas incluidas por {PRICES.roomDurationHours} h.</p>
                   {balance >= roomCost ? (
-                    <Button variant="primary" block disabled={busy} onClick={() => (profile.name ? doCreateRoom() : setAskName(true))}>
+                    <Button variant="primary" block disabled={busy} onClick={() => (!signedIn ? setLogin(true) : profile.name ? doCreateRoom() : setAskName(true))}>
                       {busy ? "Creando sala" : "Crear sala y compartir link"}
                     </Button>
                   ) : (
@@ -163,7 +174,7 @@ export default function GameDetailPage() {
                   </div>
                   <p className="muted">{game.local?.blurb ?? "Pasen el celular o la laptop por turnos. Funciona sin conexión."}</p>
                   <Button block onClick={() => play("local", PRICES.localGroup)}>
-                    {balance < PRICES.localGroup ? "Recargar créditos" : "Jugar aquí"}
+                    {short(PRICES.localGroup) ? "Recargar créditos" : "Jugar aquí"}
                   </Button>
                 </div>
               )}
@@ -184,6 +195,7 @@ export default function GameDetailPage() {
           onCancel={() => setAskName(false)}
         />
       )}
+      {login && <LoginModal onClose={() => setLogin(false)} reason="Entra con tu cuenta para crear una sala y jugar con tu grupo." />}
     </div>
   );
 }

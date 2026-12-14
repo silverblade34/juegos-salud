@@ -23,6 +23,8 @@ export const PRICES = {
   soloSession: 1,
   /** Partida grupal en el mismo dispositivo (pasando el celular) */
   localGroup: 1,
+  /** Créditos de regalo al crear la cuenta (entrar con Google la primera vez) */
+  welcomeCredits: 30,
   /** Créditos de regalo por cada día que entras a la plataforma (no se acumulan si no entras) */
   dailyBonus: 2,
   /** Salas online gratis por semana para que el grupo pruebe */
@@ -30,8 +32,9 @@ export const PRICES = {
   roomDurationHours: 24
 } as const;
 
-/** Saldo inicial de la billetera local mientras desarrollamos (sin backend) */
-export const DEV_STARTING_CREDITS = 500;
+/** Saldo inicial de la billetera local (modo demo sin backend): se empieza en 0 y la
+ *  cuenta demo recibe los créditos de bienvenida, igual que en producción. */
+export const DEV_STARTING_CREDITS = 0;
 
 export const formatPen = (n: number) =>
   new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" }).format(n);

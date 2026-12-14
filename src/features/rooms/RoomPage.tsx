@@ -1,3 +1,4 @@
+import { FunLoader } from "@/ui/mascot/FunLoader";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import QRCode from "qrcode";
@@ -95,7 +96,7 @@ export default function RoomPage() {
   if (meta.status === "playing" && game?.Component) {
     const Game = game.Component;
     return (
-      <Suspense fallback={<div className="page-loading" />}>
+      <Suspense fallback={<FunLoader full />}>
         <Game room={client.session} packId={meta.packId} onExit={() => (snap.isHost ? client.updateMeta({ status: "lobby" }) : nav("/"))} />
       </Suspense>
     );

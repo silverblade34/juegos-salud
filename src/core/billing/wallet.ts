@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { supabase } from "@/core/backend";
 import { DEV_STARTING_CREDITS, PRICES } from "./pricing";
 
 /**
@@ -31,6 +32,10 @@ interface WalletState {
   freeRoomsLeft: () => number;
   /** Entrega el regalo del día si aún no se cobró hoy. Devuelve los créditos entregados (0 si ya se cobró). */
   claimDaily: () => number;
+  /** Modo demo: cuentas locales que ya recibieron los créditos de bienvenida */
+  welcomed: string[];
+  /** Modo demo: regala los créditos de bienvenida una sola vez por cuenta. Devuelve lo entregado. */
+  grantWelcome: (accountId: string) => number;
 }
 
 const weekKey = () => {
@@ -52,6 +57,16 @@ export const useWallet = create<WalletState>()(
       history: [tx(DEV_STARTING_CREDITS, "Créditos de desarrollo")],
       freeRoomsUsed: { weekKey: weekKey(), count: 0 },
       lastDaily: null,
+      welcomed: [],
+      grantWelcome: (accountId) => {
+        if (get().welcomed.includes(accountId)) return 0;
+        set((s) => ({
+          welcomed: [...s.welcomed, accountId],
+          balance: s.balance + PRICES.welcomeCredits,
+          history: [tx(PRICES.welcomeCredits, "Bienvenida a SaludPlay"), ...s.history].slice(0, 100)
+        }));
+        return PRICES.welcomeCredits;
+      },
       credit: (amount, reason) =>
         set((s) => ({
           balance: s.balance + amount,
@@ -114,5 +129,40 @@ export const useWallet = create<WalletState>()(
   )
 );
 
-/** Cobra una acción individual. Devuelve false si no alcanza el saldo (la UI manda a recargar). */
-export const chargeCredits = (amount: number, reason: string) => useWallet.getState().spend(amount, reason);
+/* ------------------------------------------------------------------ servidor */
+
+/** Trae saldo y movimientos de la cuenta (Supabase). No hace nada en modo local. */
+export async function refreshWallet() {
+  if (!supabase) return;
+  const [{ data: w }, { data: txs }] = await Promise.all([
+    supabase.from("wallets").select("balance").maybeSingle(),
+    supabase.from("wallet_transactions").select("id, amount, reason, created_at").order("created_at", { ascending: false }).limit(50)
+  ]);
+  useWallet.setState({
+    balance: w?.balance ?? 0,
+    history: (txs ?? []).map((t) => ({ id: t.id as string, amount: t.amount as number, reason: t.reason as string, at: Date.parse(t.created_at as string) }))
+  });
+}
+
+export type SpendKind = "solo" | "local";
+
+/**
+ * Cobra una acción individual. Devuelve false si no alcanza el saldo (la UI manda a recargar).
+ * Con cuenta en Supabase el precio y el descuento los decide el servidor (`spend_credits`).
+ */
+export async function chargeCredits(amount: number, reason: string, kind: SpendKind = "solo"): Promise<boolean> {
+  if (!supabase) return useWallet.getState().spend(amount, reason);
+  const { data, error } = await supabase.rpc("spend_credits", { p_kind: kind, p_reason: reason });
+  if (error) return false;
+  useWallet.setState((s) => ({ balance: data as number, history: [tx(-amount, reason), ...s.history].slice(0, 100) }));
+  return true;
+}
+
+/** Regalo diario: en el servidor si hay cuenta; si no, local. Devuelve los créditos entregados. */
+export async function claimDailyBonus(): Promise<number> {
+  if (!supabase) return useWallet.getState().claimDaily();
+  const { data, error } = await supabase.rpc("claim_daily_bonus");
+  if (error || !data) return 0;
+  await refreshWallet();
+  return data as number;
+}

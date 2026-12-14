@@ -44,7 +44,7 @@
 .badge--violet { background: rgb(167 139 250 / 0.12); color: #ddd6fe; border-color: rgb(167 139 250 / 0.3); }
 .badge--warning { background: rgb(251 191 36 / 0.12); color: #fde68a; border-color: rgb(251 191 36 / 0.3); }
 
-.seg { display: inline-flex; padding: 4px; gap: 4px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 4px; gap: 4px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; }
 .seg button {
   border: 0; background: transparent; color: var(--text-2); font-weight: 600; font-size: 13px;
   padding: 8px 14px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;

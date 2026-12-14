@@ -1,3 +1,4 @@
+import { FunLoader } from "@/ui/mascot/FunLoader";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Activity, ArrowLeft, Bell, BellOff, Hand, Loader2, Search, CheckCircle2, ChevronRight, Clock, FlaskConical, HeartPulse, RotateCcw, ScanLine, Star, Stethoscope, Syringe, Trophy, Users, Volume2, VolumeX, Wifi, XCircle } from "lucide-react";
 import type { GameProps } from "@/core/games/types";
@@ -358,7 +359,7 @@ function Scene({
   const pulse: ScenePulse | null = last?.ref ? { id: last.id, ref: last.ref, tone: last.tone } : null;
   return (
     <div className={`gd-scene ${p.stability < 25 ? "is-critical" : ""}`}>
-      <Suspense fallback={<div className="gd-scene__loading">Preparando la sala</div>}>
+      <Suspense fallback={<div className="gd-scene__loading"><FunLoader label="Preparando la sala de emergencias…" delay={0} /></div>}>
         <ErScene
           c={c}
           stability={p.stability}

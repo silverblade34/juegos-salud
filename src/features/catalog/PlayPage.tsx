@@ -1,3 +1,5 @@
+import { FunLoader } from "@/ui/mascot/FunLoader";
+import { NotFound } from "@/ui/mascot/NotFound";
 import { Suspense, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -18,7 +20,7 @@ export default function PlayPage() {
   const game = getGame(gameId);
   const [session, setSession] = useState<{ players: LocalPlayer[]; options?: GameOptions } | null>(null);
 
-  if (!game?.Component) return null;
+  if (!game?.Component) return <NotFound title="Este juego no existe (todavía)" text="Revisa el link o elige otro juego del catálogo." />;
   const exit = () => nav(game.direct ? "/" : `/juego/${game.id}`);
   const mode: LocalMode = params.get("modo") === "solo" ? "solo" : "local";
 
@@ -27,8 +29,8 @@ export default function PlayPage() {
     const Setup = game.LocalSetup;
     const cost = mode === "solo" ? PRICES.soloSession : PRICES.localGroup;
     const pack = packId ? getPack(packId) : undefined;
-    const start = (players: LocalPlayer[], options?: GameOptions) => {
-      if (!chargeCredits(cost, `${game.title} · ${mode === "solo" ? (game.solo?.label ?? "Solo contra bots") : "Mismo dispositivo"}`)) {
+    const start = async (players: LocalPlayer[], options?: GameOptions) => {
+      if (!(await chargeCredits(cost, `${game.title} · ${mode === "solo" ? (game.solo?.label ?? "Solo contra bots") : "Mismo dispositivo"}`, mode === "solo" ? "solo" : "local"))) {
         nav("/creditos");
         return;
       }
@@ -52,7 +54,7 @@ export default function PlayPage() {
 
   const Game = game.Component;
   return (
-    <Suspense fallback={<div className="page-loading" />}>
+    <Suspense fallback={<FunLoader full />}>
       <Game packId={packId} localPlayers={session?.players} options={session?.options} onExit={exit} />
     </Suspense>
   );

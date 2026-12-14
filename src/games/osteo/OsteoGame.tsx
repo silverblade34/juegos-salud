@@ -114,12 +114,12 @@ function OsteoSolo({ onExit }: { onExit: () => void }) {
   const card = round?.card;
   const bone = card ? getBone(card.boneId)! : null;
 
-  const start = (k: PlayKind) => {
+  const start = async (k: PlayKind) => {
     const rng = new Rng(randomSeed());
     const cards: Card[] = k === "review" ? buildReview(pool, states, Date.now(), rng) : buildPractice(pool, states, PRACTICE_N, rng);
     if (!cards.length) return;
     // cada sesión de repaso o práctica cuesta créditos (se cobra al empezar, no al terminar)
-    if (!chargeCredits(PRICES.soloSession, `Osteo Cards · ${k === "review" ? "Repaso" : "Práctica rápida"}`)) {
+    if (!(await chargeCredits(PRICES.soloSession, `Osteo Cards · ${k === "review" ? "Repaso" : "Práctica rápida"}`))) {
       nav("/creditos");
       return;
     }

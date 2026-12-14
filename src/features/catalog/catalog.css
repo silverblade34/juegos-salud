@@ -1,12 +1,3 @@
-.home { padding: 20px 0 28px; display: flex; flex-direction: column; gap: 36px; }
-.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: 24px; padding: 20px 0 0; }
-.hero__copy { max-width: 640px; display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
-.hero h1 { font-size: clamp(32px, 5.2vw, 56px); }
-.hero__join { display: flex; gap: 8px; max-width: 420px; margin-top: 6px; }
-.hero__join .input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.18em; font-weight: 600; }
-.hero__art { width: 100%; max-width: 520px; justify-self: end; aspect-ratio: 16 / 10; object-fit: contain; filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.5)); pointer-events: none; }
-.hero::before { content: ""; position: absolute; right: 4%; top: 10%; width: 46%; aspect-ratio: 1; background: radial-gradient(circle, rgb(45 212 191 / 0.16), transparent 65%); pointer-events: none; }
-
 .catalog { display: flex; flex-direction: column; gap: 14px; }
 .catalog__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .catalog__head h2 { font-size: 24px; }
@@ -52,9 +43,6 @@ a.gcard:hover .gcard__go { color: var(--accent); transform: translate(2px, -2px)
 .gcard--sm .gcard__body { padding: 12px 14px 14px; }
 
 @media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; padding-top: 4px; }
-  .hero__art { display: none; }
-  .hero::before { display: none; }
   .grid--sm { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
   .grid--sm > * { scroll-snap-align: start; }
 }
