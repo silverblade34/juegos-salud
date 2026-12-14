@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { CameraControls, ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { CameraControls, ContactShadows, Environment, Lightformer, PerformanceMonitor, Stats } from "@react-three/drei";
 import * as THREE from "three";
 import { ArrowLeft, Search } from "lucide-react";
 import type { GuardiaCase, Region, Vitals } from "./cases";
@@ -9,6 +9,7 @@ import { HOW, signsOf, type Look, type Sign } from "./signs";
 import { HOME, REGION_BOX, SPOTS, viewOf, type V3 } from "./sceneSpots";
 import { Bed, Equipment, Lights, Monitor, Pulse, Room, ShadowSetter, type ScenePulse } from "./ErRoom";
 import { ErPatient, SignFx } from "./ErPatient";
+import { QUALITY, TIER_NAME, initialTier, showFps, type Tier } from "./quality";
 
 export type { ScenePulse };
 
@@ -86,12 +87,24 @@ export default function ErScene(props: ErSceneProps) {
   }, [focusSign, onFocus]);
 
   const critical = props.stability < 25;
+  // calidad adaptable: empieza según el equipo y baja/sube con los fps reales
+  const [cap] = useState(initialTier);
+  const [tier, setTier] = useState<Tier>(cap);
+  const q = QUALITY[tier];
+  const [fps] = useState(showFps);
   return (
-    <div ref={stage} className={`gd-stage ${focusSign ? "is-focused" : ""} ${wide ? "is-wide" : ""}`}>
-      <Canvas shadows="soft" camera={{ position: HOME.pos, fov: 38, near: 0.02, far: 40 }} dpr={[1, 2]} gl={{ antialias: true, toneMappingExposure: 1.05 }}>
+    <div ref={stage} className={`gd-stage ${focusSign ? "is-focused" : ""} ${wide ? "is-wide" : ""}`} data-calidad={TIER_NAME[tier]}>
+      <Canvas shadows="soft" camera={{ position: HOME.pos, fov: 38, near: 0.02, far: 40 }} dpr={q.dpr} gl={{ antialias: cap > 0, toneMappingExposure: 1.05, powerPreference: "high-performance" }}>
+        <PerformanceMonitor
+          flipflops={3}
+          onDecline={() => setTier((t) => Math.max(0, t - 1) as Tier)}
+          onIncline={() => setTier((t) => Math.min(cap, t + 1) as Tier)}
+          onFallback={() => setTier(0)}
+        />
+        {fps && <Stats className="gd-fps" />}
         <color attach="background" args={["#0d1828"]} />
         <fog attach="fog" args={["#0d1828", 6, 12]} />
-        <Lights critical={critical} />
+        <Lights critical={critical} shadowMap={q.shadowMap} />
         <Environment resolution={128}>
           <Lightformer intensity={2.2} position={[0, 4, 0]} rotation-x={Math.PI / 2} scale={[5, 2, 1]} />
           <Lightformer intensity={0.9} position={[-3, 1.5, 2]} rotation-y={Math.PI / 3} scale={[2, 2, 1]} color="#bae6fd" />
@@ -107,7 +120,7 @@ export default function ErScene(props: ErSceneProps) {
         </Arrival>
         <Monitor vitals={props.vitals} critical={critical} />
         <Pulse pulse={props.pulse} />
-        <ContactShadows position={[0, 0.002, 0]} opacity={0.55} scale={7} blur={2.6} far={2.2} resolution={1024} />
+        <ContactShadows key={q.contact} position={[0, 0.002, 0]} opacity={0.55} scale={7} blur={2.6} far={2.2} resolution={q.contact} />
         <ShadowSetter />
         <CameraRig focus={focusSign} wide={wide} />
         <PinProjector items={items} pins={pins} />

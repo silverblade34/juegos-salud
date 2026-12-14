@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useFrame, useLoader } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useKTX2, useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { GuardiaCase } from "./cases";
 import { MY } from "./sceneSpots";
@@ -19,6 +20,8 @@ export type AvatarId = "mujer-joven" | "mujer-mayor" | "varon-joven" | "varon-ma
 export const avatarFor = (c: GuardiaCase): AvatarId => (c.patient.sex === "F" ? (c.patient.age >= 45 ? "mujer-mayor" : "mujer-joven") : c.patient.age >= 45 ? "varon-mayor" : "varon-joven");
 
 const base = (id: AvatarId) => `/models/pacientes/${id}/`;
+/** Transcodificador Basis (copiado de three/examples/jsm/libs/basis): local, funciona sin conexión */
+const BASIS = "/basis/";
 
 /** Altura de referencia (coronilla → tobillo) para que todos los avatares ocupen lo mismo en la camilla */
 const BODY_LEN = 1.66;
@@ -155,7 +158,12 @@ function rotateWorld(bone: THREE.Object3D, delta: THREE.Quaternion) {
 
 export interface PatientRig {
   root: THREE.Group;
+  /** Malla del cuerpo (lleva los morphs) */
   mesh: THREE.SkinnedMesh;
+  /** Cuerpo, cabeza y pelo */
+  meshes: THREE.SkinnedMesh[];
+  /** Solo las mallas con piel (cuerpo y cabeza), para ubicar signos con raycasts */
+  skin: THREE.SkinnedMesh[];
   bone: (name: string) => THREE.Bone;
   /** Posición de mundo de un hueso */
   at: (name: string) => THREE.Vector3;
@@ -182,11 +190,18 @@ function addMorphs(mesh: THREE.SkinnedMesh) {
   const idx = (n: string) => names.indexOf(n);
   const chest = new Set([idx("Bip01_Spine1"), idx("Bip01_Spine2")]);
   const belly = new Set([idx("Bip01_Spine"), idx("Bip01_Pelvis")]);
-  // posiciones de reposo en el espacio de la geometría (cm, de pie, frente +Z)
-  const bind = mesh.bindMatrix;
-  const inv = mesh.bindMatrixInverse;
+  // geometría → mundo en la pose de reposo (cm, de pie, Y arriba, frente +Z). La geometría viene
+  // cuantizada (meshopt): la descuantización vive en las matrices inversas de los huesos, igual
+  // para todos en reposo, así que basta con la de la pelvis.
+  const pi = idx("Bip01_Pelvis");
+  const T = new THREE.Matrix4()
+    .copy(mesh.matrixWorld)
+    .multiply(mesh.bindMatrixInverse)
+    .multiply(mesh.skeleton.bones[pi].matrixWorld)
+    .multiply(mesh.skeleton.boneInverses[pi])
+    .multiply(mesh.bindMatrix);
+  const toGeo = new THREE.Matrix3().setFromMatrix4(T).invert();
   const p = new THREE.Vector3();
-  // bindMatrix · posición = mundo en la pose de reposo (Y arriba, frente +Z), igual que los huesos
   const boneAt = (n: string) => new THREE.Vector3().setFromMatrixPosition(mesh.skeleton.bones[idx(n)].matrixWorld);
   const pelvis = boneAt("Bip01_Pelvis");
   const spine2 = boneAt("Bip01_Spine2");
@@ -195,7 +210,7 @@ function addMorphs(mesh: THREE.SkinnedMesh) {
   const abd = new Float32Array(pos.count * 3);
   const preg = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
-    p.fromBufferAttribute(pos, i).applyMatrix4(bind);
+    p.fromBufferAttribute(pos, i).applyMatrix4(T);
     let wc = 0;
     let wb = 0;
     for (let k = 0; k < 4; k++) {
@@ -219,8 +234,8 @@ function addMorphs(mesh: THREE.SkinnedMesh) {
     }
   }
   const toLocal = (arr: Float32Array) => {
-    // los desplazamientos están en el espacio de bind: pásalos al de la geometría
-    const m = new THREE.Matrix3().setFromMatrix4(inv);
+    // los desplazamientos se calcularon en cm de mundo: pásalos al espacio de la geometría
+    const m = toGeo;
     const out = new Float32Array(arr.length);
     for (let i = 0; i < arr.length; i += 3) {
       p.set(arr[i], arr[i + 1], arr[i + 2]).applyMatrix3(m);
@@ -235,32 +250,36 @@ function addMorphs(mesh: THREE.SkinnedMesh) {
   g.userData.gdMorphs = true;
 }
 
+const TEX = (id: AvatarId) => [`${base(id)}body.ktx2`, `${base(id)}head.ktx2`, `${base(id)}body_n.ktx2`, `${base(id)}head_n.ktx2`, `${base(id)}hair.ktx2`];
+const MASKS = (id: AvatarId) => [`${base(id)}body_m.png`, `${base(id)}head_m.png`];
+const withMeshopt = (loader: GLTFLoader) => {
+  loader.setMeshoptDecoder(MeshoptDecoder);
+};
+
+/** Descarga por adelantado el avatar (p. ej. el del siguiente paciente) para que aparezca sin espera */
+export function preloadPatient(id: AvatarId) {
+  useLoader.preload(GLTFLoader, `${base(id)}model.glb`, withMeshopt);
+  for (const url of TEX(id)) useKTX2.preload(url, BASIS);
+  useTexture.preload(MASKS(id));
+}
+
 function usePatientModel(id: AvatarId, pregnant: boolean): PatientRig {
-  const fbx = useLoader(FBXLoader, `${base(id)}model.fbx`, (loader) => {
-    // el FBX referencia texturas .tga que no se publican: se reemplazan por las nuestras
-    const mgr = new THREE.LoadingManager();
-    mgr.setURLModifier((url) => (/\.tga$/i.test(url) ? "data:image/gif;base64,R0lGODlhAQABAAAAACw=" : url));
-    loader.manager = mgr;
-  });
-  const t = useTexture({
-    body: `${base(id)}body.webp`,
-    head: `${base(id)}head.webp`,
-    bodyN: `${base(id)}body_n.webp`,
-    headN: `${base(id)}head_n.webp`,
-    hair: `${base(id)}hair.webp`,
-    bodyM: `${base(id)}body_m.png`,
-    headM: `${base(id)}head_m.png`
-  });
+  const gltf = useLoader(GLTFLoader, `${base(id)}model.glb`, withMeshopt);
+  const [bodyT, headT, bodyN, headN, hairT] = useKTX2(TEX(id), BASIS) as THREE.Texture[];
+  const [bodyM, headM] = useTexture(MASKS(id));
+  const t = { body: bodyT, head: headT, bodyN, headN, hair: hairT, bodyM, headM };
 
   return useMemo(() => {
-    for (const k of ["body", "head", "hair"] as const) t[k].colorSpace = THREE.SRGBColorSpace;
-    for (const tex of Object.values(t)) tex.anisotropy = 8;
+    for (const tex of Object.values(t)) tex.anisotropy = 4;
     const root = new THREE.Group();
-    const model = cloneSkinned(fbx) as THREE.Group;
-    let mesh!: THREE.SkinnedMesh;
+    const model = cloneSkinned(gltf.scene) as THREE.Group;
+    // una malla por material (cuerpo, cabeza, pelo); comparten el esqueleto
+    const meshes: THREE.SkinnedMesh[] = [];
     model.traverse((o) => {
-      if ((o as THREE.SkinnedMesh).isSkinnedMesh) mesh = o as THREE.SkinnedMesh;
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) meshes.push(o as THREE.SkinnedMesh);
     });
+    const kind = (m: THREE.SkinnedMesh) => ((m.material as THREE.Material).name.match(/_(body|head|opacity)$/)?.[1] ?? "body") as "body" | "head" | "opacity";
+    const mesh = meshes.find((m) => kind(m) === "body")!;
     const uBody = tintUniforms(t.bodyM);
     const uHead = tintUniforms(t.headM);
     const body = new THREE.MeshStandardMaterial({ map: t.body, normalMap: t.bodyN, roughness: 0.82, metalness: 0 });
@@ -268,16 +287,19 @@ function usePatientModel(id: AvatarId, pregnant: boolean): PatientRig {
     const hair = new THREE.MeshStandardMaterial({ map: t.hair, roughness: 0.7, alphaTest: 0.4, side: THREE.DoubleSide });
     withTint(body, uBody, false);
     withTint(head, uHead, true);
-    const mats = (mesh.material as THREE.Material[]).map((m) => (/_head/.test(m.name) ? head : /_opacity/.test(m.name) ? hair : body));
-    mesh.material = mats;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
+    for (const m of meshes) {
+      const k = kind(m);
+      m.material = k === "head" ? head : k === "opacity" ? hair : body;
+      m.castShadow = true;
+      m.receiveShadow = k !== "opacity";
+      m.frustumCulled = false;
+    }
 
     const byName = new Map<string, THREE.Bone>();
     mesh.skeleton.bones.forEach((b) => byName.set(b.name, b));
     const bone = (n: string) => byName.get(`Bip01_${n}`)!;
     model.updateMatrixWorld(true);
+    mesh.skeleton.update();
     addMorphs(mesh);
     mesh.updateMorphTargets();
 
@@ -323,9 +345,12 @@ function usePatientModel(id: AvatarId, pregnant: boolean): PatientRig {
       rest.set(b, b.quaternion.clone());
       restScale.set(b, b.scale.clone());
     });
+    for (const m of meshes) m.computeBoundingSphere();
     return {
       root,
       mesh,
+      meshes,
+      skin: meshes.filter((m) => kind(m) !== "opacity"),
       bone,
       at: (n: string) => new THREE.Vector3().setFromMatrixPosition(bone(n).matrixWorld),
       rest,
@@ -335,7 +360,8 @@ function usePatientModel(id: AvatarId, pregnant: boolean): PatientRig {
       uHead,
       uBody
     };
-  }, [fbx, t, pregnant]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gltf, bodyT, headT, bodyN, headN, hairT, bodyM, headM, pregnant]);
 }
 
 export function RealPatient({ c, tint, breath, breathAmp, children }: { c: GuardiaCase; tint: SkinTint; breath: React.RefObject<number>; breathAmp: number; children?: ReactNode }) {
@@ -360,6 +386,21 @@ export function RealPatient({ c, tint, breath, breathAmp, children }: { c: Guard
     inf[0] = b * amp.current;
     inf[1] = b * amp.current * 0.6;
   });
+  // se muestra cuando sus shaders ya están compilados (en paralelo si la GPU lo permite):
+  // así no se congela el cuadro en que aparece
+  const { gl, camera, scene } = useThree();
+  useLayoutEffect(() => {
+    const model = rig.root.children[0];
+    let alive = true;
+    rig.root.visible = false;
+    const show = () => {
+      if (alive) rig.root.visible = true;
+    };
+    gl.compileAsync(model, camera, scene).then(show, show);
+    return () => {
+      alive = false;
+    };
+  }, [rig, gl, camera, scene]);
   useRigDebug(rig);
   return (
     <RigContext.Provider value={rig}>
@@ -377,7 +418,7 @@ export function useRigDebug(rig: PatientRig | null) {
     const names = ["Head", "Neck", "LEye", "REye", "MNose", "MJaw", "MUpperLip", "Spine2", "Spine1", "Spine", "Pelvis", "R_Clavicle", "R_UpperArm", "R_Forearm", "R_Hand", "R_Finger2", "R_Thigh", "R_Calf", "R_Foot", "R_Toe0", "L_UpperArm", "L_Hand", "L_Thigh", "L_Calf", "L_Foot"];
     const out: Record<string, number[]> = {};
     for (const n of names) out[n] = rig.at(n).toArray().map((x) => Math.round(x * 1000) / 1000);
-    const box = new THREE.Box3().setFromObject(rig.mesh);
+    const box = new THREE.Box3().setFromObject(rig.root);
     out.box = [...box.min.toArray(), ...box.max.toArray()].map((x) => Math.round(x * 1000) / 1000);
     (window as unknown as { __rig: unknown; __rigObj: unknown; __THREE: unknown }).__rig = out;
     (window as unknown as { __rigObj: unknown }).__rigObj = rig;

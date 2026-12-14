@@ -63,7 +63,9 @@ function useMats() {
     () => ({
       // relieves del cuello: piel neutra, se ven por la sombra que proyectan
       skin: new THREE.MeshStandardMaterial({ color: "#c98f72", roughness: 0.6 }),
-      sweat: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, transmission: 0.95, transparent: true, opacity: 0.75, clearcoat: 1, thickness: 0.003 }),
+      // sin transmisión: esa propiedad obliga a dibujar la escena dos veces por cuadro
+      // gota: casi invisible salvo por el reflejo (clearcoat), toma el tono de la piel de abajo
+      sweat: new THREE.MeshPhysicalMaterial({ color: "#e9c3ad", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.32, envMapIntensity: 2.5, depthWrite: false }),
       glove: new THREE.MeshStandardMaterial({ color: "#7c6ee6", roughness: 0.45 })
     }),
     []
@@ -139,7 +141,7 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 function surfaceAt(rig: PatientRig, x: number, z: number, near = 0.6): THREE.Vector3 | null {
   ray.set(new THREE.Vector3(x, MY + near, z), DOWN);
   ray.far = near + 0.3;
-  const hit = ray.intersectObject(rig.mesh, false)[0];
+  const hit = ray.intersectObjects(rig.skin, false)[0];
   return hit ? hit.point.clone() : null;
 }
 
@@ -196,7 +198,7 @@ function Fx({ rig, m, c, looks, focus, breath, hr }: { rig: PatientRig; m: Mats;
       // superficie real de la córnea: rayo desde delante del ojo hacia su centro
       ray.set(center.clone().addScaledVector(fwd, 0.05), fwd.clone().negate());
       ray.far = 0.05;
-      const hit = ray.intersectObject(rig.mesh, false)[0];
+      const hit = ray.intersectObjects(rig.skin, false)[0];
       return { center, cornea: hit ? hit.point.clone() : center.clone().addScaledVector(fwd, 0.0125) };
     };
     const at = (x: number, z: number) => surfaceAt(rig, x, z);
@@ -222,7 +224,7 @@ function Fx({ rig, m, c, looks, focus, breath, hr }: { rig: PatientRig; m: Mats;
     const side = (x: number, y: number) => {
       ray.set(new THREE.Vector3(x, y, 0.3), new THREE.Vector3(0, 0, -1));
       ray.far = 0.3;
-      return ray.intersectObject(rig.mesh, false)[0]?.point.clone() ?? null;
+      return ray.intersectObjects(rig.skin, false)[0]?.point.clone() ?? null;
     };
     const veinPts = [-0.06, -0.04, -0.02, 0.0, 0.018].map((dx, i) => side(neck.x + dx, neck.y + 0.068 - i * 0.007)).filter((p): p is THREE.Vector3 => !!p);
     return {

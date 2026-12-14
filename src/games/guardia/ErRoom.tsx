@@ -74,12 +74,22 @@ export const steel = new THREE.MeshStandardMaterial({ color: "#d4dbe5", roughnes
 export const darkSteel = new THREE.MeshStandardMaterial({ color: "#4b5563", roughness: 0.35, metalness: 0.7 });
 const plasticWhite = new THREE.MeshStandardMaterial({ color: "#e8edf3", roughness: 0.45 });
 const plasticGrey = new THREE.MeshStandardMaterial({ color: "#9aa6b5", roughness: 0.5 });
-export const clearPlastic = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.12, transmission: 0.7, transparent: true, opacity: 0.5, thickness: 0.01 });
+// plástico transparente sin `transmission` (evita una pasada extra de toda la escena en cada cuadro)
+export const clearPlastic = new THREE.MeshPhysicalMaterial({ color: "#eef6ff", roughness: 0.15, transparent: true, opacity: 0.38, clearcoat: 1, clearcoatRoughness: 0.1, depthWrite: false });
 
 /* --------------------------------------------------------------- luces */
 
-export function Lights({ critical }: { critical: boolean }) {
+export function Lights({ critical, shadowMap = 2048 }: { critical: boolean; shadowMap?: number }) {
   const alarm = useRef<THREE.PointLight>(null);
+  const key = useRef<THREE.DirectionalLight>(null);
+  // al cambiar el tamaño hay que descartar el mapa de sombras para que se cree de nuevo
+  useEffect(() => {
+    const l = key.current;
+    if (!l || !shadowMap) return;
+    l.shadow.mapSize.set(shadowMap, shadowMap);
+    l.shadow.map?.dispose();
+    l.shadow.map = null;
+  }, [shadowMap]);
   useFrame(({ clock }) => {
     if (alarm.current) alarm.current.intensity = critical ? 2.4 + Math.sin(clock.elapsedTime * 8) * 2.1 : 0;
   });
@@ -87,10 +97,10 @@ export function Lights({ critical }: { critical: boolean }) {
     <>
       <hemisphereLight args={["#e3eeff", "#0b1220", 0.55]} />
       <directionalLight
+        ref={key}
         position={[2.4, 5, 2.4]}
         intensity={1.6}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={shadowMap > 0}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-left={-3}

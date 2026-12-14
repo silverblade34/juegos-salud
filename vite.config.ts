@@ -62,11 +62,11 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,woff2,json,webp}"],
         // los pacientes 3D (~1.5 MB c/u) se cachean al usarse, no al instalar
-        globIgnores: ["models/**"],
+        globIgnores: ["models/**", "basis/**"],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\.(glb|gltf|fbx|ktx2|png|jpg|webp)$/.test(url.pathname),
+            urlPattern: ({ url }) => url.pathname.startsWith("/basis/") || /\.(glb|gltf|ktx2|png|jpg|webp)$/.test(url.pathname),
             handler: "CacheFirst",
             options: { cacheName: "assets-3d", expiration: { maxEntries: 200 } }
           }

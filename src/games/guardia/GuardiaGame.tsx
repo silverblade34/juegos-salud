@@ -112,6 +112,14 @@ export default function GuardiaGame({ room, localPlayers, options, onExit }: Gam
   useEffect(() => {
     setFocus(null);
   }, [state?.index]);
+  // descarga el avatar 3D del paciente actual y del siguiente mientras se lee el caso
+  const queue = state ? state.caseIds.slice(state.index, state.index + 2).join() : "";
+  useEffect(() => {
+    if (!queue) return;
+    import("./RealPatient").then(({ avatarFor, preloadPatient }) => {
+      for (const id of queue.split(",")) preloadPatient(avatarFor(getCase(id)));
+    });
+  }, [queue]);
   useEffect(() => {
     // al examinar una región, la cámara se acerca a su primer hallazgo
     const s = stateRef.current;
