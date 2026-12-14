@@ -11,6 +11,7 @@ const JoinPage = lazy(() => import("@/features/rooms/JoinPage"));
 const WalletPage = lazy(() => import("@/features/wallet/WalletPage"));
 const CoverStudio = import.meta.env.DEV ? lazy(() => import("@/features/catalog/dev/CoverStudio")) : null;
 const LandmarkPicker = import.meta.env.DEV ? lazy(() => import("@/games/osteo/dev/LandmarkPicker")) : null;
+const PatientLab = import.meta.env.DEV ? lazy(() => import("@/games/guardia/dev/PatientLab")) : null;
 const SpecimenGallery = import.meta.env.DEV ? lazy(() => import("@/features/histology/dev/SpecimenGallery")) : null;
 
 export function App() {
@@ -31,6 +32,7 @@ export function App() {
           {CoverStudio && <Route path="dev/portadas" element={<CoverStudio />} />}
           {SpecimenGallery && <Route path="dev/muestras" element={<SpecimenGallery />} />}
           {LandmarkPicker && <Route path="dev/huesos" element={<LandmarkPicker />} />}
+          {PatientLab && <Route path="dev/paciente" element={<PatientLab />} />}
         </Routes>
       </Suspense>
     </BrowserRouter>

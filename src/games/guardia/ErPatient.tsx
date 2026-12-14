@@ -1,20 +1,17 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { RealPatient, avatarFor, usePatientRig, type AvatarId, type PatientRig, type SkinTint } from "./RealPatient";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { GuardiaCase, Vitals } from "./cases";
 import type { Look } from "./signs";
-import { HEAD, HEAD_R, HIP, MY, SHOULDER, SPOTS, type V3 } from "./sceneSpots";
+import { MY, SPOTS, type V3 } from "./sceneSpots";
 import { clearPlastic, steel } from "./ErRoom";
 
 /**
- * Paciente modelado por código. Respira a su FR, cambia de color según perfusión,
- * oxigenación y fiebre, y muestra los signos del examen físico de su caso.
+ * Paciente de la guardia: cuerpo realista (RealPatient) que respira a su FR, cambia de
+ * color según perfusión, oxigenación y fiebre, y muestra los signos del examen físico.
  */
 
-const SKIN = new THREE.Color("#d9a383");
-const PALE = new THREE.Color("#d6cdc7");
-const CYAN = new THREE.Color("#9fb0cb");
-const FLUSH = new THREE.Color("#e8907a");
 const LIP = new THREE.Color("#b8625a");
 const LIP_BLUE = new THREE.Color("#5d6fa6");
 const LIP_DRY = new THREE.Color("#c9a196");
@@ -22,15 +19,6 @@ const LIP_DRY = new THREE.Color("#c9a196");
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-function rand(seed: number) {
-  let s = seed * 9301 + 49297;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-let gownTex: THREE.Texture | null = null;
 let blanketTex: THREE.Texture | null = null;
 function pattern(base: string, draw: (g: CanvasRenderingContext2D) => void, rep: number) {
   const cv = document.createElement("canvas");
@@ -45,24 +33,6 @@ function pattern(base: string, draw: (g: CanvasRenderingContext2D) => void, rep:
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
-}
-function gownTexture() {
-  return (gownTex ??= pattern(
-    "#8db6dc",
-    (g) => {
-      g.fillStyle = "#7099c4";
-      for (let y = 0; y < 128; y += 16)
-        for (let x = (y / 16) % 2 ? 8 : 0; x < 128; x += 16) {
-          g.beginPath();
-          g.moveTo(x, y - 3);
-          g.lineTo(x + 3, y);
-          g.lineTo(x, y + 3);
-          g.lineTo(x - 3, y);
-          g.fill();
-        }
-    },
-    3
-  ));
 }
 function blanketTexture() {
   return (blanketTex ??= pattern(
@@ -88,24 +58,18 @@ function blanketTexture() {
   ));
 }
 
-function useMats(female: boolean) {
-  return useMemo(() => {
-    const skin = new THREE.MeshPhysicalMaterial({ color: SKIN.clone(), roughness: 0.52, sheen: 0.5, sheenColor: new THREE.Color("#ff9a7a"), sheenRoughness: 0.5 });
-    return {
-      skin,
-      hand: skin.clone(),
-      lips: new THREE.MeshStandardMaterial({ color: LIP.clone(), roughness: 0.35 }),
-      gown: new THREE.MeshStandardMaterial({ map: gownTexture(), roughness: 0.85 }),
-      gownTrim: new THREE.MeshStandardMaterial({ color: "#dbeafe", roughness: 0.85 }),
-      hair: new THREE.MeshStandardMaterial({ color: female ? "#3b2416" : "#211a16", roughness: 0.75 }),
-      dark: new THREE.MeshStandardMaterial({ color: "#2a1a14", roughness: 0.6 }),
+function useMats() {
+  return useMemo(
+    () => ({
+      // relieves del cuello: piel neutra, se ven por la sombra que proyectan
+      skin: new THREE.MeshStandardMaterial({ color: "#c98f72", roughness: 0.6 }),
       sweat: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, transmission: 0.95, transparent: true, opacity: 0.75, clearcoat: 1, thickness: 0.003 }),
       glove: new THREE.MeshStandardMaterial({ color: "#7c6ee6", roughness: 0.45 })
-    };
-  }, [female]);
+    }),
+    []
+  );
 }
 type Mats = ReturnType<typeof useMats>;
-type Breath = React.RefObject<number>;
 
 export interface PatientProps {
   c: GuardiaCase;
@@ -117,236 +81,300 @@ export interface PatientProps {
   uncovered: boolean;
 }
 
-export function ErPatient({ c, stability, vitals, looks, focus, headExamined, uncovered }: PatientProps) {
-  const female = c.patient.sex === "F";
-  const pregnant = !!c.scene?.pregnant;
-  const m = useMats(female);
-  const chest = useRef<THREE.Group>(null);
-  const belly = useRef<THREE.Group>(null);
+export function ErPatient({ c, stability, vitals, looks, focus, uncovered }: PatientProps) {
   const breath = useRef(0);
 
-  const skinTarget = useMemo(() => {
-    const col = SKIN.clone();
-    col.lerp(PALE, clamp01((60 - stability) / 60) * 0.75);
-    if (looks.has("sweat")) col.lerp(PALE, 0.35);
-    col.lerp(CYAN, clamp01((94 - vitals.spo2) / 18) * 0.7);
-    col.lerp(FLUSH, clamp01((vitals.temp - 37.8) / 1.6) * 0.6);
-    return col;
+  // tintes clínicos: palidez por inestabilidad, cianosis por SpO2, rubor por fiebre
+  const tint = useMemo<SkinTint>(() => {
+    const pale = Math.min(0.85, clamp01((60 - stability) / 60) * 0.6 + (looks.has("sweat") ? 0.3 : 0));
+    const cyan = clamp01((94 - vitals.spo2) / 18);
+    const flush = clamp01((vitals.temp - 37.8) / 1.6);
+    const skin = new THREE.Color(1, 1, 1).lerp(new THREE.Color(0.8, 0.88, 1.12), cyan * 0.8).lerp(new THREE.Color(1.1, 0.9, 0.88), flush * 0.6);
+    const lip = LIP.clone().lerp(LIP_BLUE, clamp01((93 - vitals.spo2) / 15));
+    if (looks.has("dry-mucosa") || looks.has("pale-mucosa")) lip.lerp(LIP_DRY, 0.7);
+    if (looks.has("lips-swollen")) lip.lerp(new THREE.Color("#c4505f"), 0.5);
+    const lipAmt = Math.max(clamp01((93 - vitals.spo2) / 15), looks.has("dry-mucosa") || looks.has("pale-mucosa") || looks.has("lips-swollen") ? 0.75 : 0);
+    return {
+      skin,
+      pale,
+      lip,
+      lipAmt,
+      hand: looks.has("cyanosis") ? new THREE.Color(0.72, 0.8, 1.15) : new THREE.Color(1, 1, 1),
+      sclera: new THREE.Color("#e8c44f"),
+      scleraAmt: looks.has("jaundice") ? 0.85 : 0,
+      hives: looks.has("hives") ? 1 : 0,
+      mottled: looks.has("mottled") ? 1 : 0,
+      sweat: looks.has("sweat") || looks.has("tremor") ? 1 : 0
+    };
   }, [stability, vitals.spo2, vitals.temp, looks]);
-  const handTarget = useMemo(() => (looks.has("cyanosis") ? skinTarget.clone().lerp(CYAN, 0.75) : skinTarget), [skinTarget, looks]);
-  const lipTarget = useMemo(() => {
-    const col = LIP.clone().lerp(LIP_BLUE, clamp01((93 - vitals.spo2) / 15));
-    if (looks.has("dry-mucosa") || looks.has("pale-mucosa")) col.lerp(LIP_DRY, 0.7);
-    if (looks.has("lips-swollen")) col.lerp(new THREE.Color("#c4505f"), 0.5);
-    return col;
-  }, [vitals.spo2, looks]);
 
-  const amp = looks.has("lungs-kussmaul") ? 0.17 : looks.has("lungs-shallow") || vitals.rr < 8 ? 0.025 : vitals.rr > 28 ? 0.06 : 0.08;
+  const amp = looks.has("lungs-kussmaul") ? 2.2 : looks.has("lungs-shallow") || vitals.rr < 8 ? 0.35 : vitals.rr > 28 ? 0.8 : 1;
 
-  useFrame(({ clock }, dt) => {
-    const k = Math.min(1, dt * 2);
-    m.skin.color.lerp(skinTarget, k);
-    m.hand.color.lerp(handTarget, k);
-    m.lips.color.lerp(lipTarget, k);
-    const b = Math.max(0, Math.sin(clock.elapsedTime * Math.PI * 2 * (vitals.rr / 60)));
-    breath.current = b;
-    if (chest.current) chest.current.scale.y = 1 + b * amp;
-    if (belly.current) belly.current.scale.y = 1 + b * amp * 0.45;
+  useFrame(({ clock }) => {
+    breath.current = Math.max(0, Math.sin(clock.elapsedTime * Math.PI * 2 * (vitals.rr / 60)));
   });
 
   return (
     <group>
-      <Head m={m} female={female} looks={looks} focus={focus} open={headExamined} breath={breath} />
-      <Neck m={m} looks={looks} breath={breath} />
-      {/* tórax con bata: el origen está en el colchón para que respire hacia arriba */}
-      <group ref={chest} position={[-0.45, MY, 0]}>
-        {/* hombros / parte superior del torso que conecta con cuello y mangas */}
-        <mesh material={m.gown} position={[-0.12, 0.09, 0]} rotation-x={Math.PI / 2} scale={[0.78, 1, 0.44]}>
-          <capsuleGeometry args={[0.145, 0.2, 12, 32]} />
-        </mesh>
-        {/* caja torácica principal */}
-        <mesh material={m.gown} position={[0.02, 0.098, 0]} rotation-z={Math.PI / 2} scale={[0.48, 1, 1.04]}>
-          <capsuleGeometry args={[0.185, 0.16, 12, 40]} />
-        </mesh>
-        {/* escote en V de la bata: piel al ras del pecho + ribete del cuello */}
-        <mesh material={m.skin} position={[-0.185, 0.142, 0]} rotation-z={0.22} scale={[0.9, 0.2, 0.85]}>
-          <cylinderGeometry args={[0.055, 0.072, 0.04, 24]} />
-        </mesh>
-        {[-1, 1].map((s) => (
-          <mesh key={s} material={m.gownTrim} position={[-0.18, 0.152, s * 0.036]} rotation={[s * 0.25, s * 0.42, Math.PI / 2 + 0.18]}>
-            <capsuleGeometry args={[0.008, 0.095, 6, 12]} />
-          </mesh>
-        ))}
-      </group>
-      <group ref={belly} position={[-0.08, MY, 0]}>
-        {/* abdomen continuo entre tórax y pelvis */}
-        <mesh material={m.gown} position={[-0.03, 0.09, 0]} rotation-z={Math.PI / 2} scale={[0.47, 1, 0.96]}>
-          <capsuleGeometry args={[0.165, 0.24, 12, 40]} />
-        </mesh>
-        {pregnant && (
-          <mesh material={m.gown} position={[0.02, 0.125, 0]} scale={[1.08, 0.76, 0.94]}>
-            <sphereGeometry args={[0.185, 40, 28]} />
-          </mesh>
-        )}
-      </group>
-      {/* pelvis y falda de la bata */}
-      <mesh material={m.gown} position={[0.16, MY + 0.084, 0]} rotation-z={Math.PI / 2} scale={[0.46, 1, 1.02]}>
-        <capsuleGeometry args={[0.165, 0.14, 12, 32]} />
-      </mesh>
-      <Arm side={1} m={m} looks={looks} focus={focus} hr={vitals.hr} />
-      <Arm side={-1} m={m} looks={looks} focus={focus} hr={vitals.hr} />
-      <Leg side={1} m={m} looks={looks} focus={focus} />
-      <Leg side={-1} m={m} looks={looks} focus={focus} />
+      <Suspense fallback={null}>
+        <RealPatient c={c} tint={tint} breath={breath} breathAmp={amp}>
+          <PatientFx c={c} looks={looks} focus={focus} breath={breath} hr={vitals.hr} />
+        </RealPatient>
+      </Suspense>
       <Blanket uncovered={uncovered} />
     </group>
   );
 }
 
-/* ---------------------------------------------------------------- cabeza */
+/* ------------------------------------------------- signos sobre el cuerpo */
 
-/** Altura de la superficie de la cabeza sobre su centro para un punto (dx, dz) */
-const surf = (dx: number, dz: number, lift = 0) => Math.sqrt(Math.max(0, HEAD_R * HEAD_R - dx * dx - dz * dz)) + lift;
+/** Casos en los que el paciente está somnoliento: ojos cerrados y boca entreabierta */
+const DROWSY = new Set(["opioides", "sepsis"]);
+/** Color de iris de cada avatar (para pintar pupilas puntiformes o dilatadas encima) */
+const IRIS: Record<AvatarId, string> = { "mujer-joven": "#4a3322", "mujer-mayor": "#4b3b2a", "varon-joven": "#2b1d14", "varon-mayor": "#6f7756" };
 
-function Head({ m, female, looks, focus, open, breath }: { m: Mats; female: boolean; looks: Set<Look>; focus: Look | null; open: boolean; breath: Breath }) {
+const ray = new THREE.Raycaster();
+const DOWN = new THREE.Vector3(0, -1, 0);
+/** Punto de la piel bajo (x, z), visto desde arriba; null si no hay malla ahí */
+function surfaceAt(rig: PatientRig, x: number, z: number, near = 0.6): THREE.Vector3 | null {
+  ray.set(new THREE.Vector3(x, MY + near, z), DOWN);
+  ray.far = near + 0.3;
+  const hit = ray.intersectObject(rig.mesh, false)[0];
+  return hit ? hit.point.clone() : null;
+}
+
+/** Restaura la pose de reposo de un hueso y le aplica una rotación de mundo */
+function poseBone(rig: PatientRig, name: string, axis: THREE.Vector3, angle: number) {
+  const b = rig.bone(name);
+  b.quaternion.copy(rig.rest.get(b)!);
+  if (angle) {
+    const parent = b.parent!;
+    parent.updateWorldMatrix(true, false);
+    const pq = parent.getWorldQuaternion(new THREE.Quaternion());
+    const d = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+    b.quaternion.premultiply(pq).premultiply(d).premultiply(pq.invert());
+  }
+}
+const Z = new THREE.Vector3(0, 0, 1);
+const X = new THREE.Vector3(1, 0, 0);
+
+/** Mueve un hueso facial (en mundo) desde su posición de reposo */
+function shiftBone(rig: PatientRig, name: string, offset: THREE.Vector3 | null, toward?: string, k = 0) {
+  const b = rig.bone(name);
+  b.userData.p0 ??= b.position.clone();
+  b.position.copy(b.userData.p0);
+  b.updateMatrixWorld(true);
+  if (!offset && !toward) return;
+  const w = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+  if (toward) w.lerp(rig.at(toward), k);
+  if (offset) w.add(offset);
+  b.position.copy(b.parent!.worldToLocal(w));
+}
+
+function scaleBone(rig: PatientRig, name: string, s: number, along = 1) {
+  const b = rig.bone(name);
+  const r = rig.restScale.get(b)!;
+  b.scale.set(r.x * along, r.y * s, r.z * s);
+}
+
+function PatientFx({ c, looks, focus, breath, hr }: { c: GuardiaCase; looks: Set<Look>; focus: Look | null; breath: React.RefObject<number>; hr: number }) {
+  const rig = usePatientRig();
+  const m = useMats();
+  if (!rig) return null;
+  return <Fx rig={rig} m={m} c={c} looks={looks} focus={focus} breath={breath} hr={hr} />;
+}
+
+function Fx({ rig, m, c, looks, focus, breath, hr }: { rig: PatientRig; m: Mats; c: GuardiaCase; looks: Set<Look>; focus: Look | null; breath: React.RefObject<number>; hr: number }) {
+  const avatar = avatarFor(c);
+  // puntos de la piel calculados una vez sobre la pose de reposo
+  const pts = useMemo(() => {
+    rig.mesh.computeBoundingSphere();
+    // dirección de la mirada: eje X local del hueso del ojo (rig Biped de Rocketbox)
+    const fwd = new THREE.Vector3(1, 0, 0).applyQuaternion(rig.bone("LEye").getWorldQuaternion(new THREE.Quaternion()));
+    const eye = (s: "L" | "R") => {
+      const center = rig.at(`${s}Eye`);
+      // superficie real de la córnea: rayo desde delante del ojo hacia su centro
+      ray.set(center.clone().addScaledVector(fwd, 0.05), fwd.clone().negate());
+      ray.far = 0.05;
+      const hit = ray.intersectObject(rig.mesh, false)[0];
+      return { center, cornea: hit ? hit.point.clone() : center.clone().addScaledVector(fwd, 0.0125) };
+    };
+    const at = (x: number, z: number) => surfaceAt(rig, x, z);
+    const head = rig.at("Head");
+    const eyes = { L: eye("L"), R: eye("R") };
+    const ex = eyes.R.center.x;
+    const sweat = [
+      [ex - 0.05, 0.0],
+      [ex - 0.045, 0.035],
+      [ex - 0.055, -0.03],
+      [ex - 0.065, 0.015],
+      [ex + 0.04, 0.05],
+      [ex + 0.035, -0.052],
+      [ex + 0.065, 0.04]
+    ]
+      .map(([x, z]) => at(x, z))
+      .filter((p): p is THREE.Vector3 => !!p);
+    const elbowR = rig.at("R_Forearm");
+    const handR = rig.at("R_Hand");
+    const tip = rig.at("R_Finger21");
+    const neck = rig.at("Neck");
+    // yugular externa: cara lateral derecha del cuello (+Z), de la mandíbula a la clavícula
+    const side = (x: number, y: number) => {
+      ray.set(new THREE.Vector3(x, y, 0.3), new THREE.Vector3(0, 0, -1));
+      ray.far = 0.3;
+      return ray.intersectObject(rig.mesh, false)[0]?.point.clone() ?? null;
+    };
+    const veinPts = [-0.06, -0.04, -0.02, 0.0, 0.018].map((dx, i) => side(neck.x + dx, neck.y + 0.068 - i * 0.007)).filter((p): p is THREE.Vector3 => !!p);
+    return {
+      eyes,
+      sweat,
+      head,
+      elbow: at(elbowR.x + 0.01, elbowR.z),
+      iv: at(THREE.MathUtils.lerp(elbowR.x, handR.x, 0.45), THREE.MathUtils.lerp(elbowR.z, handR.z, 0.45)),
+      wrist: at(handR.x - 0.035, handR.z),
+      nail: at(tip.x + 0.012, tip.z),
+      knee: rig.at("R_Calf"),
+      neck,
+      veinPts,
+      trachea: at(neck.x + 0.005, 0.0),
+      scmA: [at(neck.x - 0.05, 0.045), at(neck.x + 0.05, 0.015)],
+      scmB: [at(neck.x - 0.05, -0.045), at(neck.x + 0.05, -0.015)]
+    };
+  }, [rig]);
+
+  const drowsy = DROWSY.has(c.id);
+  const pupilLook = looks.has("pupils-pinpoint") ? "pinpoint" : looks.has("pupils-dilated") ? "dilated" : "normal";
+  const examEyes = !!focus && (focus.startsWith("pupils") || focus === "pale-mucosa" || focus === "jaundice" || focus === "sunken-eyes");
+  const penlight = !!focus?.startsWith("pupils");
   const pupils = useRef<(THREE.Mesh | null)[]>([]);
   const light = useRef<THREE.Group>(null);
-  const nostrils = useRef<THREE.Group>(null);
-  const pupilLook = looks.has("pupils-pinpoint") ? "pinpoint" : looks.has("pupils-dilated") ? "dilated" : "normal";
-  const penlight = !!focus?.startsWith("pupils");
-  const sclera = looks.has("jaundice") ? "#e3c766" : "#f4f1ec";
-  const swollen = looks.has("lips-swollen");
-  const droop = looks.has("facial-droop");
-  const edema = looks.has("face-edema");
+  const blinkAt = useRef(2);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    const b = breath.current ?? 0;
+    // --- párpados: parpadeo natural; cerrados si está somnoliento (salvo que se examinen los ojos)
+    let lid = drowsy && !examEyes ? 0.96 : 0;
+    if (!lid) {
+      if (t > blinkAt.current + 0.16) blinkAt.current = t + 2.5 + Math.random() * 3.5;
+      const d = t - blinkAt.current;
+      if (d > 0 && d < 0.16) lid = Math.sin((d / 0.16) * Math.PI) * 0.95;
+    }
+    for (const s of ["L", "R"]) {
+      shiftBone(rig, `${s}EyeBlinkTop`, null, `${s}EyeBlinkBottom`, lid);
+      // se baja el párpado inferior al buscar palidez conjuntival
+      shiftBone(rig, `${s}EyeBlinkBottom`, focus === "pale-mucosa" ? new THREE.Vector3(0.004, -0.002, 0) : null);
+    }
+    // --- boca
+    poseBone(rig, "MJaw", Z, drowsy ? -0.12 : 0);
+    const swollen = looks.has("lips-swollen");
+    for (const n of ["MUpperLip", "MBottomLip", "RUpperlip", "LUpperlip", "RMouthBottom", "LMouthBottom"]) {
+      const bn = rig.bone(n);
+      bn.scale.setScalar(swollen ? 1.7 : 1);
+    }
+    shiftBone(rig, "MUpperLip", swollen ? new THREE.Vector3(0, 0.004, 0) : null);
+    shiftBone(rig, "MBottomLip", swollen ? new THREE.Vector3(0.002, 0.004, 0) : null);
+    // comisura derecha caída (ACV izquierdo)
+    shiftBone(rig, "RMouthCorner", looks.has("facial-droop") ? new THREE.Vector3(0.008, -0.004, 0.002) : null);
+    // aleteo nasal con cada inspiración
+    const nose = rig.bone("MNose");
+    const flare = looks.has("nasal-flaring") ? 1 + b * 0.35 : 1;
+    nose.scale.set(1, 1, flare);
+    // edema facial: mejillas y párpados más llenos
+    const edema = looks.has("face-edema");
+    for (const n of ["LCheek", "RCheek"]) {
+      rig.bone(n).scale.setScalar(edema ? 1.45 : 1);
+      shiftBone(rig, n, edema ? new THREE.Vector3(0, 0.004, 0) : null);
+    }
+
+    // --- brazos: prueba de Barré (el derecho cae) y temblor fino
+    let liftR = 0;
+    let liftL = 0;
+    if (focus === "arm-weak") {
+      const ph = (t % 4.5) / 4.5;
+      const up = ph < 0.2 ? ease(ph / 0.2) : ph < 0.8 ? 1 : 1 - ease((ph - 0.8) / 0.2);
+      const fall = ph < 0.25 ? 1 : ph < 0.6 ? 1 - ease((ph - 0.25) / 0.35) : 0;
+      liftR = up * 1.1 * fall + (ph > 0.2 && ph < 0.6 ? Math.sin(t * 30) * 0.015 : 0);
+      liftL = up * 1.1;
+    }
+    poseBone(rig, "R_UpperArm", Z, liftR);
+    poseBone(rig, "L_UpperArm", Z, liftL);
+    const tremor = looks.has("tremor");
+    for (const s of ["L", "R"]) poseBone(rig, `${s}_Hand`, X, tremor ? Math.sin(t * 55 + (s === "L" ? 1 : 0)) * 0.06 : 0);
+    // edema: antebrazos/manos y piernas más gruesos
+    const ed = looks.has("edema");
+    for (const s of ["L", "R"]) {
+      scaleBone(rig, `${s}_Calf`, ed ? 1.25 : 1);
+      scaleBone(rig, `${s}_Foot`, ed ? 1.12 : 1, ed ? 1.05 : 1);
+    }
+    // --- reflejo rotuliano exaltado
+    let kick = 0;
+    if (focus === "hyperreflexia") {
+      const tt = t % 1.8;
+      kick = tt > 0.17 && tt < 0.75 ? Math.sin(((tt - 0.17) / 0.58) * Math.PI) * 0.45 : 0;
+    }
+    poseBone(rig, "R_Calf", Z, kick);
+    rig.root.updateMatrixWorld(true);
+
+    // --- pupilas y linterna
     const side = Math.floor(t / 1.6) % 2 === 0 ? 1 : -1;
     const lit = penlight && t % 1.6 > 0.3;
     if (light.current) {
       light.current.visible = penlight;
-      light.current.position.z = side * 0.037;
+      const e = side > 0 ? pts.eyes.R.cornea : pts.eyes.L.cornea;
+      light.current.position.copy(e);
     }
-    const target = pupilLook === "pinpoint" ? 0.0016 : pupilLook === "dilated" ? 0.0088 : lit ? 0.0024 : 0.0048;
-    for (const pm of pupils.current) {
-      if (!pm) continue;
-      pm.scale.setScalar(THREE.MathUtils.lerp(pm.scale.x, target / 0.005, 0.12));
-    }
-    if (nostrils.current) nostrils.current.scale.setScalar(looks.has("nasal-flaring") ? 1 + breath.current * 0.9 : 1);
+    const target = pupilLook === "pinpoint" ? 0.0007 : pupilLook === "dilated" ? 0.0042 : lit ? 0.0011 : 0.0023;
+    for (const pm of pupils.current) if (pm) pm.scale.setScalar(THREE.MathUtils.lerp(pm.scale.x, target / 0.002, 0.15));
   });
 
-  const eyes = [-0.037, 0.037];
+  // al desmontar, devolver los huesos a su reposo
+  useEffect(
+    () => () => {
+      rig.mesh.skeleton.bones.forEach((b) => {
+        b.quaternion.copy(rig.rest.get(b)!);
+        b.scale.copy(rig.restScale.get(b)!);
+        if (b.userData.p0) b.position.copy(b.userData.p0);
+      });
+    },
+    [rig]
+  );
+
+  const showPupils = pupilLook !== "normal" || penlight;
+  const eyeList = [pts.eyes.R, pts.eyes.L];
   return (
-    <group position={HEAD} scale={edema ? [1, 1.02, 1.06] : 1}>
-      {/* cráneo ligeramente ovalado */}
-      <mesh material={m.skin} scale={[1.06, 0.98, 0.94]}>
-        <sphereGeometry args={[HEAD_R, 56, 40]} />
-      </mesh>
-      {/* mandíbula y mentón suaves */}
-      <mesh material={m.skin} position={[0.052, 0.012, 0]} scale={[0.92, 0.72, 0.96]}>
-        <sphereGeometry args={[0.056, 32, 24]} />
-      </mesh>
-      {/* pómulos sutiles */}
-      {[-1, 1].map((s) => (
-        <mesh key={`cheek${s}`} material={m.skin} position={[0.025, 0.032, s * 0.045]} scale={[1.1, 0.7, 0.8]}>
-          <sphereGeometry args={[0.036, 20, 14]} />
-        </mesh>
-      ))}
-      {/* cabello: casquete hacia la coronilla y la nuca */}
-      <mesh material={m.hair} position={[-0.004, 0, 0]} rotation-z={Math.PI / 2 + 0.58} scale={[1.09, 1.02, 0.98]}>
-        <sphereGeometry args={[HEAD_R, 48, 32, 0, Math.PI * 2, 0, Math.PI / 2 + 0.08]} />
-      </mesh>
-      {female && (
-        <>
-          <mesh material={m.hair} position={[-0.095, -0.045, 0]} scale={[1, 0.42, 1.1]}>
-            <sphereGeometry args={[0.115, 32, 20]} />
-          </mesh>
-          <mesh material={m.hair} position={[-0.125, -0.012, 0]} scale={[0.95, 0.9, 1]}>
-            <sphereGeometry args={[0.046, 20, 14]} />
-          </mesh>
-        </>
-      )}
-      {/* orejas con cavidad interna */}
-      {[-1, 1].map((s) => (
-        <group key={s} position={[0.0, -0.008, s * HEAD_R * 0.92]}>
-          <mesh material={m.skin} scale={[0.72, 1.05, 0.36]}>
-            <sphereGeometry args={[0.022, 20, 14]} />
-          </mesh>
-          <mesh position={[0.002, 0.002, s * 0.005]} scale={[0.48, 0.72, 0.25]}>
-            <sphereGeometry args={[0.016, 14, 10]} />
-            <meshStandardMaterial color="#b98366" roughness={0.65} />
-          </mesh>
-        </group>
-      ))}
-      {/* cejas */}
-      {eyes.map((z) => (
-        <mesh key={z} material={m.hair} position={[-0.038, surf(-0.038, z, 0.001), z]} rotation={[Math.PI / 2, 0, z > 0 ? 0.14 : -0.14]}>
-          <capsuleGeometry args={[female ? 0.0028 : 0.0038, 0.025, 4, 10]} />
-        </mesh>
-      ))}
-      {/* ojos */}
-      {eyes.map((z, i) => (
-        <group key={z} position={[-0.01, surf(-0.01, z) - 0.014, z]}>
-          {open ? (
-            <group key="open">
-              <mesh>
-                <sphereGeometry args={[0.0145, 24, 16]} />
-                <meshStandardMaterial color={sclera} roughness={0.2} />
-              </mesh>
-              <mesh position={[0, 0.0147, 0]} rotation-x={-Math.PI / 2}>
-                <circleGeometry args={[0.0088, 28]} />
-                <meshStandardMaterial color="#4a3121" roughness={0.3} />
+    <group>
+      {/* pupilas pintadas sobre el iris (miosis, midriasis o reacción a la luz) */}
+      {showPupils &&
+        eyeList.map((e, i) => {
+          const n = e.cornea.clone().sub(e.center).normalize();
+          const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+          return (
+            <group key={i} position={e.cornea.clone().addScaledVector(n, 0.0004)} quaternion={q}>
+              <mesh renderOrder={3}>
+                <circleGeometry args={[0.0052, 28]} />
+                <meshStandardMaterial color={IRIS[avatar]} roughness={0.25} polygonOffset polygonOffsetFactor={-2} />
               </mesh>
               <mesh
                 ref={(el) => {
                   pupils.current[i] = el;
                 }}
-                position={[0, 0.0149, 0]}
-                rotation-x={-Math.PI / 2}
+                position={[0, 0, 0.0002]}
+                renderOrder={4}
               >
-                <circleGeometry args={[0.0046, 24]} />
-                <meshBasicMaterial color="#050505" />
+                <circleGeometry args={[0.002, 24]} />
+                <meshBasicMaterial color="#030303" polygonOffset polygonOffsetFactor={-3} />
               </mesh>
-              {/* brillo corneal */}
-              <mesh position={[-0.0026, 0.015, 0.0026]} rotation-x={-Math.PI / 2}>
-                <circleGeometry args={[0.0016, 10]} />
-                <meshBasicMaterial color="#ffffff" />
-              </mesh>
-              {/* párpado superior e inferior */}
-              <mesh material={m.skin} rotation-z={1.12} scale={1.06}>
-                <sphereGeometry args={[0.0155, 20, 12, 0, Math.PI * 2, 0, 0.72]} />
-              </mesh>
-              <mesh material={m.skin} rotation-z={-2.05} scale={1.05}>
-                <sphereGeometry args={[0.0152, 20, 10, 0, Math.PI * 2, 0, 0.55]} />
-              </mesh>
-              {looks.has("pale-mucosa") && (
-                <mesh position={[0.013, 0.01, 0]} rotation-x={Math.PI / 2}>
-                  <capsuleGeometry args={[0.0028, 0.016, 4, 8]} />
-                  <meshStandardMaterial color="#ecd3cd" roughness={0.4} />
-                </mesh>
-              )}
-            </group>
-          ) : (
-            <group key="closed">
-              <mesh material={m.skin}>
-                <sphereGeometry args={[0.0155, 20, 14]} />
-              </mesh>
-              <mesh material={m.dark} position={[0.005, 0.0136, 0]} rotation-x={Math.PI / 2}>
-                <capsuleGeometry args={[0.0014, 0.019, 4, 8]} />
+              <mesh position={[-0.0016, 0.0016, 0.0004]} renderOrder={5}>
+                <circleGeometry args={[0.0007, 10]} />
+                <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
               </mesh>
             </group>
-          )}
-          {looks.has("sunken-eyes") && (
-            <mesh position={[0, 0.012, 0]} rotation-x={-Math.PI / 2}>
-              <ringGeometry args={[0.013, 0.025, 32]} />
-              <meshBasicMaterial color="#5d4550" transparent opacity={0.45} depthWrite={false} />
-            </mesh>
-          )}
-        </group>
-      ))}
+          );
+        })}
       {/* linterna de exploración pupilar */}
-      {/* linterna: llega desde la frente, apuntando al ojo que se explora */}
-      <group ref={light} position={[-0.008, 0.0, 0.037]} visible={false}>
-        <group position={[-0.06, 0.13, 0]} rotation-z={0.75}>
+      <group ref={light} visible={false}>
+        <group position={[-0.05, 0.12, 0]} rotation-z={0.75}>
           <mesh position={[0, 0.03, 0]}>
             <cylinderGeometry args={[0.0045, 0.0045, 0.06, 14]} />
             <primitive object={steel} attach="material" />
@@ -356,257 +384,165 @@ function Head({ m, female, looks, focus, open, breath }: { m: Mats; female: bool
             <meshBasicMaterial color="#fffbe6" toneMapped={false} />
           </mesh>
         </group>
-        <mesh position={[0, surf(-0.008, 0.037) + 0.005, 0]} rotation-x={-Math.PI / 2} renderOrder={6}>
+        <mesh position={[0, 0.004, 0]} rotation-x={-Math.PI / 2} renderOrder={6}>
           <circleGeometry args={[0.02, 28]} />
           <meshBasicMaterial color="#fff3b0" transparent opacity={0.12} depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} />
         </mesh>
         <pointLight position={[-0.02, 0.06, 0]} intensity={0.25} distance={0.25} color="#fff4d6" />
       </group>
-      {/* nariz: puente + punta */}
-      <mesh material={m.skin} position={[0.022, surf(0.022, 0, 0.003), 0]} rotation-z={-1.32} scale={[0.85, 1, 0.72]}>
-        <capsuleGeometry args={[0.0085, 0.028, 8, 14]} />
-      </mesh>
-      <mesh material={m.skin} position={[0.042, surf(0.042, 0, 0.006), 0]} scale={[1.05, 0.9, 0.95]}>
-        <sphereGeometry args={[0.0115, 18, 14]} />
-      </mesh>
-      <group ref={nostrils} position={[0.051, surf(0.051, 0, 0.003), 0]}>
-        {[-0.0065, 0.0065].map((z) => (
-          <mesh key={z} material={m.dark} position={[0, 0, z]} scale={[1, 0.55, 0.8]}>
-            <sphereGeometry args={[0.0035, 10, 8]} />
+      {/* ojos hundidos: sombra en las órbitas */}
+      {looks.has("sunken-eyes") &&
+        eyeList.map((e, i) => (
+          <mesh key={i} position={e.cornea.clone().add(new THREE.Vector3(0, 0.004, 0))} rotation-x={-Math.PI / 2} renderOrder={2}>
+            <ringGeometry args={[0.012, 0.024, 32]} />
+            <meshBasicMaterial color="#4a3440" transparent opacity={0.32} depthWrite={false} />
           </mesh>
         ))}
-      </group>
-      {/* boca: el grupo se inclina con la superficie de la cara */}
-      <group position={[0.068, surf(0.068, 0) - 0.002, 0]} rotation-z={-0.75}>
-        <group rotation-y={droop ? 0.32 : 0} position={[0, droop ? -0.001 : 0, 0]} scale={swollen ? [1.6, 1.9, 1.12] : 1}>
-          <mesh material={m.lips} position={[-0.0035, 0.0015, 0]} rotation-x={Math.PI / 2}>
-            <capsuleGeometry args={[0.0042, 0.022, 6, 12]} />
+      {/* conjuntiva pálida al bajar el párpado */}
+      {looks.has("pale-mucosa") &&
+        focus === "pale-mucosa" &&
+        eyeList.map((e, i) => (
+          <mesh key={i} position={e.cornea.clone().add(new THREE.Vector3(0.011, -0.002, 0))} rotation-x={Math.PI / 2}>
+            <capsuleGeometry args={[0.0022, 0.014, 4, 8]} />
+            <meshStandardMaterial color="#ecd3cd" roughness={0.4} />
           </mesh>
-          <mesh material={m.lips} position={[0.0048, 0.0012, 0]} rotation-x={Math.PI / 2}>
-            <capsuleGeometry args={[0.0048, 0.019, 6, 12]} />
+        ))}
+      {/* gotas de sudor en frente y mejillas */}
+      {(looks.has("sweat") || looks.has("tremor")) &&
+        pts.sweat.map((p, i) => (
+          <mesh key={i} material={m.sweat} position={p.clone().add(new THREE.Vector3(0, 0.001, 0))} scale={[1, 0.5, 1]}>
+            <sphereGeometry args={[0.0032, 10, 8]} />
           </mesh>
-          <mesh material={m.dark} position={[0.0005, 0.0032, 0]} rotation-x={Math.PI / 2}>
-            <capsuleGeometry args={[0.0011, 0.026, 4, 8]} />
+        ))}
+      <NeckFx m={m} looks={looks} breath={breath} pts={pts} />
+      {/* marcas de punción en el pliegue del codo */}
+      {looks.has("puncture") && pts.elbow && (
+        <group position={pts.elbow}>
+          {[
+            [0, 0],
+            [0.01, 0.005],
+            [-0.008, -0.004],
+            [0.017, -0.003]
+          ].map(([x, z]) => (
+            <mesh key={`${x}${z}`} position={[x, 0.0005, z]}>
+              <sphereGeometry args={[0.0018, 8, 6]} />
+              <meshStandardMaterial color="#6b1010" />
+            </mesh>
+          ))}
+          <mesh scale={[1.5, 0.18, 1]}>
+            <sphereGeometry args={[0.016, 16, 10]} />
+            <meshStandardMaterial color="#6b5a8a" transparent opacity={0.4} depthWrite={false} />
           </mesh>
         </group>
-      </group>
-      {edema &&
-        [-1, 1].map((s) => (
-          <mesh key={s} material={m.skin} position={[0.04, surf(0.04, 0.055) - 0.014, s * 0.056]}>
-            <sphereGeometry args={[0.033, 20, 14]} />
+      )}
+      {/* sitio de la vía: catéter con apósito y enrojecimiento si hay reacción */}
+      {pts.iv && (looks.has("iv-redness") || c.id === "reaccion-transfusional") && (
+        <group position={pts.iv}>
+          <mesh scale={[1.25, 0.12, 0.9]}>
+            <sphereGeometry args={[0.016, 16, 10]} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.5} transparent opacity={0.85} />
           </mesh>
-        ))}
-      {looks.has("sweat") &&
-        [
-          [-0.055, -0.03],
-          [-0.048, 0.022],
-          [-0.062, 0.046],
-          [-0.04, -0.055],
-          [-0.066, 0.0],
-          [0.03, 0.06],
-          [0.025, -0.062]
-        ].map(([dx, dz]) => (
-          <mesh key={`${dx}${dz}`} material={m.sweat} position={[dx, surf(dx, dz, 0.0015), dz]} scale={[1, 0.55, 1]}>
-            <sphereGeometry args={[0.0038, 10, 8]} />
-          </mesh>
-        ))}
+          {looks.has("iv-redness") && (
+            <mesh scale={[1.9, 0.14, 1.3]} position={[0, -0.001, 0]}>
+              <sphereGeometry args={[0.02, 20, 12]} />
+              <meshStandardMaterial color="#e2524d" emissive="#b91c1c" emissiveIntensity={0.35} transparent opacity={0.55} depthWrite={false} />
+            </mesh>
+          )}
+        </group>
+      )}
+      {focus === "cap-refill" && pts.nail && <CapRefill m={m} at={pts.nail} />}
+      {focus === "pulses" && pts.wrist && <PulseCheck m={m} hr={hr} at={pts.wrist} />}
+      {focus === "hyperreflexia" && <ReflexHammer knee={pts.knee} />}
     </group>
   );
 }
 
-/* ---------------------------------------------------------------- cuello */
+type FxPoints = {
+  neck: THREE.Vector3;
+  veinPts: THREE.Vector3[];
+  trachea: THREE.Vector3 | null;
+  scmA: (THREE.Vector3 | null)[];
+  scmB: (THREE.Vector3 | null)[];
+};
 
-function Neck({ m, looks, breath }: { m: Mats; looks: Set<Look>; breath: Breath }) {
+function NeckFx({ m, looks, breath, pts }: { m: Mats; looks: Set<Look>; breath: React.RefObject<number>; pts: FxPoints }) {
   const cords = useRef<THREE.Group>(null);
   const vein = useRef<THREE.MeshStandardMaterial>(null);
   const jvd = looks.has("neck-jvd");
   useFrame(({ clock }) => {
-    if (cords.current) cords.current.scale.setScalar(1 + breath.current * 0.35);
+    if (cords.current) cords.current.scale.setScalar(1 + (breath.current ?? 0) * 0.4);
     if (vein.current) vein.current.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock.elapsedTime * 6)) * 0.4;
   });
   const veinGeo = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.8, 0.886, 0.042), new THREE.Vector3(-0.735, 0.904, 0.047), new THREE.Vector3(-0.67, 0.893, 0.05)]);
-    return new THREE.TubeGeometry(curve, 24, 0.0065, 8, false);
-  }, []);
+    if (pts.veinPts.length < 2) return null;
+    const curve = new THREE.CatmullRomCurve3(pts.veinPts.map((p) => p.clone().add(new THREE.Vector3(0, 0, -0.001))));
+    return new THREE.TubeGeometry(curve, 24, 0.0038, 8, false);
+  }, [pts]);
+  const cord = (a: THREE.Vector3 | null, b: THREE.Vector3 | null, key: string) => {
+    if (!a || !b) return null;
+    const mid = a.clone().add(b).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.002, 0));
+    const dir = b.clone().sub(a);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    return (
+      <mesh key={key} position={mid} quaternion={q} material={m.skin}>
+        <capsuleGeometry args={[0.0075, dir.length(), 6, 12]} />
+      </mesh>
+    );
+  };
   return (
     <group>
-      <mesh material={m.skin} position={[-0.73, 0.865, 0]} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.048, 0.053, 0.17, 28]} />
-      </mesh>
-      {/* tráquea: se desvía a la derecha (+Z) en el neumotórax a tensión */}
-      <mesh material={m.skin} position={[-0.735, 0.906, jvd ? 0.024 : 0]} rotation-z={Math.PI / 2}>
-        <capsuleGeometry args={[0.012, 0.07, 6, 12]} />
-      </mesh>
-      {jvd && (
+      {jvd && veinGeo && (
         <mesh geometry={veinGeo}>
-          <meshStandardMaterial ref={vein} color="#6f66a6" emissive="#4c1d95" emissiveIntensity={0.2} roughness={0.4} />
+          <meshStandardMaterial ref={vein} color="#8a6f8c" emissive="#4c1d95" emissiveIntensity={0.2} roughness={0.5} />
         </mesh>
       )}
-      {looks.has("neck-accessory") && (
-        <group ref={cords} position={[-0.735, 0.9, 0]}>
-          {[-1, 1].map((s) => (
-            <mesh key={s} material={m.skin} position={[0, 0, s * 0.03]} rotation={[0, s * 0.35, Math.PI / 2]}>
-              <capsuleGeometry args={[0.0085, 0.11, 6, 12]} />
-            </mesh>
-          ))}
-        </group>
-      )}
-    </group>
-  );
-}
-
-/* ----------------------------------------------------------------- brazos */
-
-function Bumps({ seed, from, to, r, count, color, size = 0.011, spread = 1.2, opacity = 0.85, material }: { seed: number; from: number; to: number; r: number; count: number; color?: string; size?: number; spread?: number; opacity?: number; material?: THREE.Material }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const im = ref.current;
-    if (!im) return;
-    const rnd = rand(seed);
-    const o = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-      const x = from + rnd() * (to - from);
-      const th = (rnd() * 2 - 1) * spread;
-      o.position.set(x, Math.cos(th) * r, Math.sin(th) * r);
-      o.rotation.set(th, 0, 0);
-      const s = 0.6 + rnd() * 0.8;
-      o.scale.set(s * 1.3, s * 0.35, s);
-      o.updateMatrix();
-      im.setMatrixAt(i, o.matrix);
-    }
-    im.instanceMatrix.needsUpdate = true;
-  }, [seed, from, to, r, count, spread]);
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]} material={material}>
-      <sphereGeometry args={[size, 10, 8]} />
-      {!material && <meshStandardMaterial color={color} transparent opacity={opacity} roughness={0.6} depthWrite={false} />}
-    </instancedMesh>
-  );
-}
-
-function Arm({ side, m, looks, focus, hr }: { side: 1 | -1; m: Mats; looks: Set<Look>; focus: Look | null; hr: number }) {
-  const g = useRef<THREE.Group>(null);
-  const hand = useRef<THREE.Group>(null);
-  const right = side === 1;
-  const edema = looks.has("edema");
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (g.current) {
-      let lift = 0;
-      if (focus === "arm-weak") {
-        // prueba de Barré: el brazo sano se mantiene, el parético cae
-        const ph = (t % 4.5) / 4.5;
-        const up = ph < 0.2 ? ease(ph / 0.2) : ph < 0.8 ? 1 : 1 - ease((ph - 0.8) / 0.2);
-        if (right) {
-          const fall = ph < 0.25 ? 1 : ph < 0.6 ? 1 - ease((ph - 0.25) / 0.35) : 0;
-          lift = up * 0.9 * fall + (ph > 0.2 && ph < 0.6 ? Math.sin(t * 30) * 0.015 : 0);
-        } else lift = up * 0.9;
-      }
-      g.current.rotation.z = THREE.MathUtils.lerp(g.current.rotation.z, lift, 0.14);
-    }
-    if (hand.current) {
-      const tr = looks.has("tremor");
-      hand.current.rotation.x = tr ? Math.sin(t * 55) * 0.07 : 0;
-      hand.current.rotation.z = tr ? Math.sin(t * 43) * 0.04 : 0;
-    }
-  });
-  return (
-    <group ref={g} position={[SHOULDER[0], SHOULDER[1], SHOULDER[2] * side]}>
-      {/* deltoides / manga conectada suavemente al tórax */}
-      <mesh material={m.gown} position={[0.02, 0.01, -side * 0.035]} scale={[1.15, 0.9, 1.05]}>
-        <sphereGeometry args={[0.06, 28, 20]} />
-      </mesh>
-      <mesh material={m.gown} position={[0.075, 0.004, -side * 0.015]} rotation={[0, side * 0.08, Math.PI / 2]} scale={[0.92, 1, 1.02]}>
-        <capsuleGeometry args={[0.052, 0.09, 8, 24]} />
-      </mesh>
-      <mesh material={m.skin} position={[0.175, 0, 0]} rotation-z={Math.PI / 2}>
-        <capsuleGeometry args={[0.039, 0.19, 8, 24]} />
-      </mesh>
-      <mesh material={m.skin} position={[0.42, -0.004, 0]} rotation-z={Math.PI / 2} scale={edema ? [1.2, 1, 1.2] : 1}>
-        <capsuleGeometry args={[0.032, 0.22, 8, 24]} />
-      </mesh>
-      {/* muñeca continua sin hueco */}
-      <mesh material={m.skin} position={[0.545, -0.006, 0]} rotation-z={Math.PI / 2} scale={edema ? [1.15, 1, 1.15] : [0.75, 1, 0.92]}>
-        <capsuleGeometry args={[0.025, 0.05, 8, 16]} />
-      </mesh>
-      <group ref={hand} position={[0.565, -0.007, 0]} scale={edema ? 1.15 : 1}>
-        <Hand m={m} side={side} />
-        {right && focus === "cap-refill" && <CapRefill m={m} />}
-      </group>
-      {right && focus === "pulses" && <PulseCheck m={m} hr={hr} />}
-      {looks.has("hives") && (
-        <>
-          <Bumps seed={side > 0 ? 3 : 7} from={0.05} to={0.27} r={0.039} count={16} color="#e0645f" />
-          <Bumps seed={side > 0 ? 5 : 9} from={0.3} to={0.53} r={0.034} count={16} color="#e0645f" />
-        </>
-      )}
-      {looks.has("sweat") && <Bumps seed={side > 0 ? 11 : 13} from={0.3} to={0.53} r={0.0355} count={10} size={0.0035} material={m.sweat} spread={1.0} />}
-      {right && looks.has("puncture") && (
-        <group position={[0.29, 0.037, 0]}>
-          {[
-            [0, 0],
-            [0.012, 0.006],
-            [-0.009, -0.004],
-            [0.02, -0.003]
-          ].map(([x, z]) => (
-            <mesh key={`${x}${z}`} position={[x, 0.001, z]}>
-              <sphereGeometry args={[0.0028, 8, 6]} />
-              <meshStandardMaterial color="#6b1010" />
-            </mesh>
-          ))}
-          <mesh scale={[1.5, 0.22, 1]}>
-            <sphereGeometry args={[0.018, 16, 10]} />
-            <meshStandardMaterial color="#6b5a8a" transparent opacity={0.45} depthWrite={false} />
+      {/* tráquea desviada a la derecha (+Z) en el neumotórax a tensión: se ve "por transparencia" */}
+      {jvd && pts.trachea && (
+        <group position={pts.trachea.clone().add(new THREE.Vector3(0, -0.02, 0))}>
+          <mesh position={[0, 0, 0.022]} rotation-z={Math.PI / 2} renderOrder={8}>
+            <cylinderGeometry args={[0.01, 0.01, 0.075, 16, 1, true]} />
+            <meshBasicMaterial color="#7dd3fc" transparent opacity={0.45} depthTest={false} depthWrite={false} side={THREE.DoubleSide} />
+          </mesh>
+          {/* línea media de referencia */}
+          <mesh position={[0, 0.012, 0]} rotation-z={Math.PI / 2} renderOrder={8}>
+            <cylinderGeometry args={[0.0012, 0.0012, 0.09, 6]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.6} depthTest={false} depthWrite={false} />
           </mesh>
         </group>
       )}
-      {right && looks.has("iv-redness") && (
-        <mesh position={[0.4, 0.028, 0]} scale={[1.7, 0.25, 1.3]}>
-          <sphereGeometry args={[0.022, 20, 12]} />
-          <meshStandardMaterial color="#e2524d" emissive="#b91c1c" emissiveIntensity={0.35} transparent opacity={0.6} depthWrite={false} />
-        </mesh>
+      {looks.has("neck-accessory") && (
+        <group ref={cords}>
+          {cord(pts.scmA[0], pts.scmA[1], "a")}
+          {cord(pts.scmB[0], pts.scmB[1], "b")}
+        </group>
       )}
     </group>
   );
 }
 
-function Hand({ m, side }: { m: Mats; side: 1 | -1 }) {
-  const fingers: { z: number; x: number; len: number; r: number; splay: number }[] = [
-    { z: -0.017, x: 0.052, len: 0.036, r: 0.0066, splay: -0.06 },
-    { z: -0.0055, x: 0.056, len: 0.042, r: 0.0068, splay: -0.015 },
-    { z: 0.006, x: 0.054, len: 0.038, r: 0.0066, splay: 0.02 },
-    { z: 0.017, x: 0.048, len: 0.029, r: 0.0058, splay: 0.07 }
-  ];
+/** Martillo de reflejos golpeando bajo la rótula */
+function ReflexHammer({ knee }: { knee: THREE.Vector3 }) {
+  const hammer = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime % 1.8;
+    if (hammer.current) hammer.current.position.y = knee.y + (t < 0.15 ? 0.2 - (t / 0.15) * 0.09 : 0.11 + Math.min(1, (t - 0.15) / 0.5) * 0.09);
+  });
   return (
-    <group>
-      {/* palma más estilizada y conectada a la muñeca */}
-      <mesh material={m.hand} position={[0.024, 0, 0]} scale={[1.15, 0.44, 0.78]}>
-        <sphereGeometry args={[0.034, 24, 16]} />
+    <group ref={hammer} position={[knee.x + 0.04, knee.y + 0.2, knee.z]}>
+      <mesh rotation-x={Math.PI / 2}>
+        <cylinderGeometry args={[0.013, 0.013, 0.05, 20]} />
+        <meshStandardMaterial color="#e11d48" roughness={0.5} />
       </mesh>
-      {fingers.map((f) => (
-        <mesh
-          key={f.z}
-          material={m.hand}
-          position={[f.x, -0.004, f.z * side]}
-          rotation={[0, f.splay * side, Math.PI / 2 - 0.16]}
-        >
-          <capsuleGeometry args={[f.r, f.len, 6, 12]} />
-        </mesh>
-      ))}
-      {/* pulgar relajado junto a la palma */}
-      <mesh
-        material={m.hand}
-        position={[0.024, -0.003, -side * 0.026]}
-        rotation={[0, -side * 0.4, Math.PI / 2 - 0.14]}
-      >
-        <capsuleGeometry args={[0.0074, 0.026, 6, 12]} />
+      <mesh position={[0, 0.06, 0.04]} rotation-x={-0.6}>
+        <cylinderGeometry args={[0.004, 0.004, 0.15, 10]} />
+        <primitive object={steel} attach="material" />
       </mesh>
     </group>
   );
 }
 
 /** Llenado capilar: se presiona la uña y se ve cuánto tarda en recuperar el color */
-function CapRefill({ m }: { m: Mats }) {
+function CapRefill({ m, at }: { m: Mats; at: THREE.Vector3 }) {
   const press = useRef<THREE.Mesh>(null);
   const blanch = useRef<THREE.MeshBasicMaterial>(null);
   const refill = 4;
@@ -614,102 +550,42 @@ function CapRefill({ m }: { m: Mats }) {
     const T = 1.6 + refill + 1;
     const t = clock.elapsedTime % T;
     const down = t < 1.6 ? Math.min(1, t / 0.3) * (t > 1.3 ? (1.6 - t) / 0.3 : 1) : 0;
-    if (press.current) press.current.position.y = 0.036 - down * 0.02;
+    if (press.current) press.current.position.y = 0.03 - down * 0.02;
     if (blanch.current) blanch.current.opacity = t < 1.6 ? Math.min(1, t / 0.3) * 0.95 : Math.max(0, 0.95 * (1 - (t - 1.6) / refill));
   });
   return (
-    <group position={[0.08, -0.006, -0.0055]}>
-      <mesh position={[0, 0.0088, 0]} rotation-x={-Math.PI / 2} renderOrder={5}>
-        <circleGeometry args={[0.0072, 20]} />
+    <group position={at}>
+      <mesh position={[0, 0.0012, 0]} rotation-x={-Math.PI / 2} renderOrder={5}>
+        <circleGeometry args={[0.0062, 20]} />
         <meshBasicMaterial ref={blanch} color="#fff6f0" transparent opacity={0} depthWrite={false} />
       </mesh>
-      <mesh ref={press} material={m.glove} position={[0, 0.036, 0]} scale={[1, 0.8, 1]}>
-        <sphereGeometry args={[0.011, 16, 12]} />
+      <mesh ref={press} material={m.glove} position={[0, 0.03, 0]} scale={[1, 0.8, 1]}>
+        <sphereGeometry args={[0.01, 16, 12]} />
       </mesh>
     </group>
   );
 }
 
 /** Dos dedos sobre el pulso radial y una onda en cada latido */
-function PulseCheck({ m, hr }: { m: Mats; hr: number }) {
+function PulseCheck({ m, hr, at }: { m: Mats; hr: number; at: THREE.Vector3 }) {
   const ring = useRef<THREE.Mesh>(null);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(({ clock }) => {
-    const ph = (clock.elapsedTime * hr) / 60 % 1;
+    const ph = ((clock.elapsedTime * hr) / 60) % 1;
     if (ring.current) ring.current.scale.setScalar(0.5 + ph * 1.6);
     if (mat.current) mat.current.opacity = 0.8 * (1 - ph);
   });
   return (
-    <group position={[0.54, 0.03, 0.012]}>
+    <group position={at}>
       {[-0.012, 0.012].map((x) => (
-        <mesh key={x} material={m.glove} position={[x, 0.012, 0]} rotation-x={Math.PI / 2}>
-          <capsuleGeometry args={[0.009, 0.03, 4, 10]} />
+        <mesh key={x} material={m.glove} position={[x, 0.01, 0]} rotation-x={Math.PI / 2}>
+          <capsuleGeometry args={[0.008, 0.028, 4, 10]} />
         </mesh>
       ))}
-      <mesh ref={ring} position={[0, 0.004, 0]} rotation-x={-Math.PI / 2} renderOrder={6}>
-        <ringGeometry args={[0.018, 0.022, 32]} />
+      <mesh ref={ring} position={[0, 0.002, 0]} rotation-x={-Math.PI / 2} renderOrder={6}>
+        <ringGeometry args={[0.016, 0.02, 32]} />
         <meshBasicMaterial ref={mat} color="#f43f5e" transparent depthWrite={false} depthTest={false} />
       </mesh>
-    </group>
-  );
-}
-
-/* ---------------------------------------------------------------- piernas */
-
-function Leg({ side, m, looks, focus }: { side: 1 | -1; m: Mats; looks: Set<Look>; focus: Look | null }) {
-  const shin = useRef<THREE.Group>(null);
-  const hammer = useRef<THREE.Group>(null);
-  const right = side === 1;
-  const edema = looks.has("edema");
-  const reflex = right && focus === "hyperreflexia";
-  useFrame(({ clock }) => {
-    if (!shin.current) return;
-    let kick = 0;
-    if (reflex) {
-      const t = clock.elapsedTime % 1.8;
-      if (hammer.current) hammer.current.position.y = t < 0.15 ? 0.16 - (t / 0.15) * 0.085 : 0.075 + Math.min(1, (t - 0.15) / 0.5) * 0.085;
-      kick = t > 0.17 && t < 0.75 ? Math.sin(((t - 0.17) / 0.58) * Math.PI) * 0.4 : 0;
-    }
-    shin.current.rotation.z = kick;
-  });
-  return (
-    <group position={[HIP[0], HIP[1], HIP[2] * side]}>
-      <mesh material={m.skin} position={[0.15, 0, 0]} rotation-z={Math.PI / 2}>
-        <capsuleGeometry args={[0.064, 0.19, 8, 24]} />
-      </mesh>
-      <group ref={shin} position={[0.3, -0.006, 0]}>
-        <mesh material={m.skin} position={[0.18, -0.006, 0]} rotation-z={Math.PI / 2} scale={edema ? [1.28, 1, 1.28] : 1}>
-          <capsuleGeometry args={[0.045, 0.28, 8, 24]} />
-        </mesh>
-        {/* rodilla suave */}
-        <mesh material={m.skin} position={[0.0, 0.006, 0]} scale={[1.1, 0.78, 0.96]}>
-          <sphereGeometry args={[0.05, 24, 16]} />
-        </mesh>
-        <group position={[0.39, -0.008, 0]} scale={edema ? 1.18 : 1}>
-          <mesh material={m.skin} position={[-0.01, 0, 0]} scale={[1, 0.9, 0.9]}>
-            <sphereGeometry args={[0.038, 20, 14]} />
-          </mesh>
-          <mesh material={m.skin} position={[0.016, 0.046, 0]} rotation-z={-0.18} scale={[0.68, 1, 1.05]}>
-            <capsuleGeometry args={[0.032, 0.07, 8, 16]} />
-          </mesh>
-        </group>
-        {looks.has("hives") && <Bumps seed={side > 0 ? 21 : 23} from={0.04} to={0.34} r={0.046} count={14} color="#e0645f" />}
-        {looks.has("mottled") && <Bumps seed={side > 0 ? 31 : 37} from={-0.05} to={0.08} r={0.052} count={16} size={0.02} spread={1.1} color="#8a5a90" opacity={0.55} />}
-      </group>
-      {looks.has("hives") && <Bumps seed={side > 0 ? 41 : 43} from={0.04} to={0.27} r={0.065} count={14} color="#e0645f" />}
-      {looks.has("mottled") && <Bumps seed={side > 0 ? 51 : 53} from={0.2} to={0.3} r={0.064} count={10} size={0.02} spread={1.1} color="#8a5a90" opacity={0.5} />}
-      {reflex && (
-        <group ref={hammer} position={[0.3, 0.16, 0.0]}>
-          <mesh rotation-x={Math.PI / 2}>
-            <cylinderGeometry args={[0.013, 0.013, 0.05, 20]} />
-            <meshStandardMaterial color="#e11d48" roughness={0.5} />
-          </mesh>
-          <mesh position={[0, 0.06, 0.04]} rotation-x={-0.6}>
-            <cylinderGeometry args={[0.004, 0.004, 0.15, 10]} />
-            <primitive object={steel} attach="material" />
-          </mesh>
-        </group>
-      )}
     </group>
   );
 }
@@ -720,30 +596,30 @@ function Leg({ side, m, looks, focus }: { side: 1 | -1; m: Mats; looks: Set<Look
 function Blanket({ uncovered }: { uncovered: boolean }) {
   const g = useRef<THREE.Group>(null);
   const roll = useRef<THREE.Mesh>(null);
-  const START = 0.34;
-  const END = 1.02;
+  // cubre desde la mitad del muslo hasta más allá de los pies (que apuntan hacia arriba)
+  const START = 0.06;
+  const END = 0.96;
   const geo = useMemo(() => {
     const L = END - START;
     const W = 1.0;
-    const geo = new THREE.PlaneGeometry(L, W, 70, 50);
+    const geo = new THREE.PlaneGeometry(L, W, 90, 50);
     geo.rotateX(-Math.PI / 2);
     const p = geo.attributes.position;
+    // perfil a lo largo: muslos, piernas y el bulto de los pies (que apuntan hacia arriba)
+    const legTop = (gx: number) =>
+      gx < 0.3 ? 0.235 - (gx / 0.3) * 0.02 : gx < 0.6 ? 0.215 - ((gx - 0.3) / 0.3) * 0.03 : gx < 0.76 ? 0.185 + ease(clamp01((gx - 0.6) / 0.14)) * 0.17 : 0.355 - ease(clamp01((gx - 0.8) / 0.16)) * 0.31;
     for (let i = 0; i < p.count; i++) {
       const lx = p.getX(i) - L / 2; // local: [-L, 0], el origen está en los pies
       const gx = END + lx;
       let z = p.getZ(i);
-      const top = gx < 0.48 ? 0.145 : gx < 0.84 ? 0.145 - ((gx - 0.48) / 0.36) * 0.04 : 0.105 + clamp01((gx - 0.84) / 0.05) * 0.085;
-      let h = 0;
-      for (const lz of [-HIP[2], HIP[2]]) {
-        const d = Math.abs(z - lz) / 0.135;
-        if (d < 1) h = Math.max(h, top * Math.pow(Math.cos((d * Math.PI) / 2), 0.7));
-      }
+      // un solo bulto suave sobre ambas piernas que cae hacia los costados
+      const h = legTop(gx) * (1 - ease(clamp01((Math.abs(z) - 0.15) / 0.2)));
       let y = Math.max(h, 0.014);
       const over = Math.abs(z) - 0.4;
       if (over > 0) {
         y = 0.014 - over * 1.2;
         z = Math.sign(z) * (0.405 + over * 0.12);
-      } else if (over > -0.04) y = Math.min(y, 0.014 + (-over / 0.04) * (y - 0.014));
+      } else if (over > -0.06) y = Math.min(y, 0.014 + (-over / 0.06) * (y - 0.014));
       p.setXYZ(i, lx, y, z);
     }
     geo.computeVertexNormals();
