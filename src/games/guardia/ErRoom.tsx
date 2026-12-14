@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { GuardiaCase, Region, Vitals } from "./cases";
-import { HEAD, MY, REGION_SPOT, SPOTS, type V3 } from "./sceneSpots";
+import { HEAD, MY, REGION_SPOT, SPOTS, spotOf as liveSpot, type V3 } from "./sceneSpots";
 
 /* ----------------------------------------------------------- texturas */
 
@@ -791,22 +791,33 @@ function Mask({ neb }: { neb: boolean }) {
       ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.35 * (1 - t);
     });
   });
-  const at: V3 = [HEAD[0] + 0.05, 1.0, 0];
+  // sobre nariz y boca del avatar cargado (medidos en su piel), sin tapar los ojos
+  const nose = liveSpot("nose");
+  const mouth = liveSpot("mouth");
+  const at: V3 = [(nose[0] + mouth[0]) / 2 + 0.006, Math.max(nose[1], mouth[1]) - 0.022, 0];
   const tube = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(at[0] + 0.03, at[1] + 0.02, 0.03), new THREE.Vector3(-0.9, 0.95, 0.32), new THREE.Vector3(-1.3, 1.0, -0.6), new THREE.Vector3(-2.05, 1.33, -1.62)]);
-    return new THREE.TubeGeometry(curve, 48, 0.006, 6, false);
+    // sale por arriba de la mascarilla, pasa sobre la frente y va a la toma de la pared
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(at[0] + 0.012, at[1] + 0.04, 0),
+      new THREE.Vector3(at[0] - 0.02, at[1] + 0.1, 0.01),
+      new THREE.Vector3(at[0] - 0.22, at[1] + 0.08, -0.08),
+      new THREE.Vector3(-1.3, 1.0, -0.6),
+      new THREE.Vector3(-2.05, 1.33, -1.62)
+    ]);
+    return new THREE.TubeGeometry(curve, 64, 0.006, 6, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [at[0], at[1]]);
   return (
     <group>
       <group position={at}>
-        <mesh scale={[0.85, 0.6, 0.85]}>
+        {/* cúpula que cubre nariz y boca (abierta hacia la cara) */}
+        <mesh scale={[0.62, 0.55, 0.72]} renderOrder={5}>
           <sphereGeometry args={[0.07, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshPhysicalMaterial color={neb ? "#bfdbfe" : "#bbf7d0"} transparent opacity={0.5} roughness={0.08} side={THREE.DoubleSide} />
+          <meshPhysicalMaterial color={neb ? "#bfdbfe" : "#bbf7d0"} transparent opacity={0.38} roughness={0.08} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
-        {/* elástico alrededor de la cabeza */}
-        <mesh position={[-0.05, -0.02, 0]} rotation-z={0.5}>
-          <torusGeometry args={[0.105, 0.003, 6, 40]} />
+        {/* elástico: baja por las mejillas y rodea la nuca (oculto bajo la cabeza) */}
+        <mesh position={[0, -0.095, 0]} rotation-y={Math.PI / 2} scale={[0.82, 1, 1]}>
+          <torusGeometry args={[0.1, 0.0025, 6, 48]} />
           <meshStandardMaterial color="#86efac" />
         </mesh>
         {neb && (

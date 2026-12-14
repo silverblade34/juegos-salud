@@ -27,6 +27,8 @@ const BASIS = "/basis/";
 const BODY_LEN = 1.66;
 /** Coronilla del paciente en la escena (cabeza hacia -X) */
 const CROWN_X = -0.985;
+/** Inclinación hacia delante (de pie) de brazo, antebrazo y mano: los apoya sobre el colchón sin hundirlos */
+const ARM_Z: [number, number, number] = (globalThis as { __armZ?: [number, number, number] }).__armZ ?? [0.2, 0.21, 0.08];
 
 /* ------------------------------------------------------------ tintes */
 
@@ -106,7 +108,7 @@ float gdNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 
   vec3 sk = mix(c, vec3(L) * vec3(1.05, 1.01, 0.98) * 1.08, uPale) * uSkin;
   ${
     head
-      ? "sk = mix(sk, uLip * (0.55 + L * 0.9), mk.g * uLipAmt);"
+      ? "sk = mix(sk, uLip * (0.55 + L * 0.9), smoothstep(0.35, 0.85, mk.g) * uLipAmt);"
       : "sk = mix(sk, sk * uHand, mk.g);"
   }
   // habones: manchas rojas elevadas; moteado: red violácea
@@ -310,9 +312,9 @@ function usePatientModel(id: AvatarId, pregnant: boolean): PatientRig {
       ["R", -1]
     ] as const) {
       // brazos a los lados, apoyados en el colchón (de pie, -Z = hacia la espalda)
-      aim(bone(`${s}_UpperArm`), bone(`${s}_Forearm`), D(0.1 * sx, -1, 0.02));
-      aim(bone(`${s}_Forearm`), bone(`${s}_Hand`), D(0.04 * sx, -1, 0.1));
-      aim(bone(`${s}_Hand`), bone(`${s}_Finger2`), D(0.0, -1, 0.02));
+      aim(bone(`${s}_UpperArm`), bone(`${s}_Forearm`), D(0.1 * sx, -1, ARM_Z[0]));
+      aim(bone(`${s}_Forearm`), bone(`${s}_Hand`), D(0.04 * sx, -1, ARM_Z[1]));
+      aim(bone(`${s}_Hand`), bone(`${s}_Finger2`), D(0.0, -1, ARM_Z[2]));
       aim(bone(`${s}_Thigh`), bone(`${s}_Calf`), D(0.05 * sx, -1, 0));
       aim(bone(`${s}_Calf`), bone(`${s}_Foot`), D(0.02 * sx, -1, 0));
       // dedos ligeramente flexionados, mano relajada

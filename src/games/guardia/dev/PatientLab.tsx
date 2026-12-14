@@ -46,7 +46,7 @@ export default function PatientLab() {
             stability={stability}
             vitals={vitalsAt(c, stability, 0)}
             exams={[]}
-            treatments={[]}
+            treatments={q.get("trat")?.split(",") ?? []}
             explored={all ? REGIONS.map((r) => r.id) : []}
             pulse={null}
             canExplore={!all}

@@ -68,7 +68,7 @@
 /* acciones */
 .gd-actions { padding: 10px; display: grid; gap: 10px; }
 .gd-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); }
-.gd-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 0; border-radius: 9px; background: none; color: var(--text-2); font: 600 13.5px/1 var(--font-body); cursor: pointer; }
+.gd-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px; min-width: 0; text-align: center; line-height: 1.12; min-height: 38px; border: 0; border-radius: 9px; background: none; color: var(--text-2); font: 600 13.5px/1.12 var(--font-body); cursor: pointer; }
 .gd-tabs button small { font-size: 11px; color: var(--text-3); }
 .gd-tabs button[aria-selected="true"] { background: var(--surface-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
 .gd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; max-height: 340px; overflow: auto; padding: 2px; }
@@ -193,7 +193,7 @@
 .gd-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; font: 600 12px/1 var(--font-body); color: #fde68a; background: rgb(250 204 21 / 0.1); border: 1px solid rgb(250 204 21 / 0.35); cursor: pointer; }
 .gd-chip:hover { background: rgb(250 204 21 / 0.2); }
 @media (max-width: 560px) { .gd-focus { left: 8px; right: 8px; bottom: 8px; padding: 10px 12px; } .gd-focus__how { display: none; } }
-.gd-stage.is-wide .gd-focus { left: auto; right: 12px; top: 12px; bottom: 12px; width: min(270px, 44%); align-content: start; overflow-y: auto; }
+.gd-stage.is-wide .gd-focus { left: auto; right: 12px; top: 12px; bottom: auto; width: min(290px, 40%); max-height: calc(100% - 24px); align-content: start; overflow-y: auto; }
 .gd-stage.is-wide.is-focused::after { background: radial-gradient(ellipse at 30% 45%, transparent 40%, rgb(2 6 15 / 0.55) 100%); }
 
 /* ficha del paciente compacta (columna derecha) */

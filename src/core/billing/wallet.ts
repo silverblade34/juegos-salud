@@ -109,10 +109,13 @@ export const useWallet = create<WalletState>()(
     }),
     {
       name: "saludplay.wallet.v1",
-      version: 2,
+      version: 3,
       // v1 -> v2: billeteras de desarrollo existentes suben al saldo inicial de prueba
+      // v2 -> v3: llegan las cuentas; los saldos de prueba (500) se borran y cada cuenta
+      //           empieza con su regalo de bienvenida
       migrate: (persisted, version) => {
         const s = persisted as Partial<WalletState>;
+        if (version < 3) return { ...s, balance: 0, history: [], lastDaily: null, welcomed: [] } as unknown as WalletState;
         if (version < 2) {
           const balance = s.balance ?? 0;
           const topUp = Math.max(0, DEV_STARTING_CREDITS - balance);

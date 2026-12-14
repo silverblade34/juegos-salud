@@ -6,7 +6,7 @@ import { ArrowLeft, Search } from "lucide-react";
 import type { GuardiaCase, Region, Vitals } from "./cases";
 import { REGIONS } from "./cases";
 import { HOW, signsOf, type Look, type Sign } from "./signs";
-import { HOME, REGION_BOX, SPOTS, viewOf, type V3 } from "./sceneSpots";
+import { HOME, REGION_BOX, spotOf, viewOf, type V3 } from "./sceneSpots";
 import { Bed, Equipment, Lights, Monitor, Pulse, Room, ShadowSetter, type ScenePulse } from "./ErRoom";
 import { ErPatient, SignFx } from "./ErPatient";
 import { QUALITY, TIER_NAME, initialTier, showFps, type Tier } from "./quality";
@@ -70,7 +70,7 @@ export default function ErScene(props: ErSceneProps) {
       const b = REGION_BOX[r.id];
       return { key: `r:${r.id}`, pos: [b.pos[0], b.pos[1] + b.size[1] / 2 + 0.08, b.pos[2] + 0.06] as V3 };
     }),
-    ...signPins.map((s) => ({ key: `s:${s.id}`, pos: SPOTS[s.spot] }))
+    ...signPins.map((s) => ({ key: `s:${s.id}`, pos: spotOf(s.spot) }))
   ];
 
   useEffect(() => {
@@ -114,7 +114,7 @@ export default function ErScene(props: ErSceneProps) {
         <Arrival arriving={!!arriving}>
           <Bed />
           <ErPatient c={c} stability={props.stability} vitals={props.vitals} looks={looks} focus={focusSign?.look ?? null} headExamined={explored.includes("cabeza")} uncovered={uncovered} />
-          <SignFx looks={looks} focus={focusSign?.look ?? null} focusSpot={focusSign ? SPOTS[focusSign.spot] : null} vitals={props.vitals} uncovered={uncovered} />
+          <SignFx looks={looks} focus={focusSign?.look ?? null} focusSpot={focusSign ? spotOf(focusSign.spot) : null} vitals={props.vitals} uncovered={uncovered} />
           {regionPins.length > 0 && <RegionZones regions={regionPins.map((r) => r.id)} hover={hover} setHover={setHover} onRegion={props.onRegion} />}
           <Equipment c={c} exams={props.exams} treatments={props.treatments} />
         </Arrival>

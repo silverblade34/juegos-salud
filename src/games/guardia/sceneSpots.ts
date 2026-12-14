@@ -26,7 +26,7 @@ export const SPOTS: Record<SpotId, V3> = {
   lungL: [-0.52, 0.95, -0.09],
   lungR: [-0.45, 0.95, 0.09],
   abdomen: [-0.25, 0.935, 0],
-  fossaR: [-0.12, 0.92, 0.08],
+  fossaR: [-0.2, 0.93, 0.075],
   uterus: [-0.25, 0.975, 0],
   perineum: [0.0, 0.8, 0],
   flank: [-0.3, 0.84, 0.17],
@@ -68,8 +68,19 @@ const VIEW: Partial<Record<SpotId, V3>> = {
   urineBag: [0.18, 0.12, 0.5]
 };
 
+/**
+ * Puntos medidos sobre el avatar cargado (cada paciente tiene otras proporciones).
+ * Los fija el paciente al cargar; si falta alguno se usa el de SPOTS.
+ */
+const live: Partial<Record<SpotId, V3>> = {};
+export function setLiveSpots(p: Partial<Record<SpotId, V3 | null | undefined>>) {
+  for (const k of Object.keys(live) as SpotId[]) delete live[k];
+  for (const [k, v] of Object.entries(p) as [SpotId, V3 | null | undefined][]) if (v) live[k] = v;
+}
+export const spotOf = (spot: SpotId): V3 => live[spot] ?? SPOTS[spot];
+
 export function viewOf(spot: SpotId): { pos: V3; target: V3 } {
-  const t = SPOTS[spot];
+  const t = spotOf(spot);
   const o = VIEW[spot] ?? [0.25, 0.45, 0.5];
   return { pos: [t[0] + o[0], t[1] + o[1], t[2] + o[2]], target: t };
 }

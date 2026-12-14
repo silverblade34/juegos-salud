@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { GuardiaCase, Vitals } from "./cases";
 import type { Look } from "./signs";
-import { MY, SPOTS, type V3 } from "./sceneSpots";
+import { MY, SPOTS, setLiveSpots, spotOf, type V3 } from "./sceneSpots";
 import { clearPlastic, steel } from "./ErRoom";
 
 /**
@@ -226,6 +226,22 @@ function Fx({ rig, m, c, looks, focus, breath, hr }: { rig: PatientRig; m: Mats;
       ray.far = 0.3;
       return ray.intersectObjects(rig.skin, false)[0]?.point.clone() ?? null;
     };
+    const v3 = (p: THREE.Vector3 | null | undefined): V3 | null => (p ? [p.x, p.y, p.z] : null);
+    const lift = (p: THREE.Vector3 | null) => (p ? p.clone().setY(p.y + 0.005) : null);
+    const wristP = at(handR.x - 0.035, handR.z);
+    // la cámara y las herramientas apuntan a la anatomía real de este avatar
+    setLiveSpots({
+      wrist: v3(wristP),
+      hand: v3(at(tip.x - 0.03, tip.z)),
+      elbowR: v3(at(elbowR.x + 0.01, elbowR.z)),
+      ivSite: v3(at(THREE.MathUtils.lerp(elbowR.x, handR.x, 0.45), THREE.MathUtils.lerp(elbowR.z, handR.z, 0.45))),
+      armR: v3(lift(at(elbowR.x, elbowR.z))),
+      fossaR: v3(at(rig.at("Pelvis").x - 0.035, 0.075)),
+      abdomen: v3(at(rig.at("Spine").x, 0)),
+      knee: v3(rig.at("R_Calf")),
+      nose: v3(at(rig.at("MNose").x, 0)),
+      mouth: v3(at(rig.at("MUpperLip").x + 0.012, 0))
+    });
     const veinPts = [-0.06, -0.04, -0.02, 0.0, 0.018].map((dx, i) => side(neck.x + dx, neck.y + 0.068 - i * 0.007)).filter((p): p is THREE.Vector3 => !!p);
     return {
       eyes,
@@ -233,7 +249,7 @@ function Fx({ rig, m, c, looks, focus, breath, hr }: { rig: PatientRig; m: Mats;
       head,
       elbow: at(elbowR.x + 0.01, elbowR.z),
       iv: at(THREE.MathUtils.lerp(elbowR.x, handR.x, 0.45), THREE.MathUtils.lerp(elbowR.z, handR.z, 0.45)),
-      wrist: at(handR.x - 0.035, handR.z),
+      wrist: wristP,
       nail: at(tip.x + 0.012, tip.z),
       knee: rig.at("R_Calf"),
       neck,
@@ -666,7 +682,7 @@ export function SignFx({ looks, focus, focusSpot, vitals, uncovered }: { looks: 
       {chest && focusSpot && <Stethoscope at={focusSpot} look={focus!} rr={vitals.rr} hr={vitals.hr} />}
       {focus?.startsWith("lungs") && <Lungs look={focus} rr={vitals.rr} />}
       {focus?.startsWith("heart") && <Heart irregular={focus === "heart-irregular"} hr={vitals.hr} />}
-      {(focus === "abd-palpate" || focus === "abd-rebound") && <Palpation rebound={focus === "abd-rebound"} at={focus === "abd-rebound" ? SPOTS.fossaR : SPOTS.abdomen} />}
+      {(focus === "abd-palpate" || focus === "abd-rebound") && <Palpation rebound={focus === "abd-rebound"} at={focus === "abd-rebound" ? spotOf("fossaR") : spotOf("abdomen")} />}
       {(focus === "uterus-term" || focus === "uterus-boggy") && <Uterus boggy={focus === "uterus-boggy"} />}
       {looks.has("bleeding") && <BloodPool big={uncovered} />}
       {focus === "lumbar" && <Kidneys />}
