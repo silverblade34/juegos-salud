@@ -128,6 +128,8 @@ const SENSITIVITY: Record<Magnification, number> = { 10: 40, 40: 95, 100: 150 };
 const PARFOCAL_SHIFT: Record<Magnification, number> = { 10: 0, 40: 0.025, 100: 0.045 };
 /** Desenfoque progresivo: cerca del foco es lineal y lejos se satura suave, así cada giro se nota */
 const blurFor = (stage: number, target: number, mag: Magnification) => 14 * Math.tanh((Math.abs(stage - (target + PARFOCAL_SHIFT[mag])) * SENSITIVITY[mag]) / 14);
+/** Margen de enfoque aceptado como "nítido" (en unidades de blurFor) */
+const FOCUS_TOLERANCE = 0.9;
 /** Nitidez 0..100 que se muestra en vivo en el ocular */
 const sharpnessOf = (blur: number) => Math.round(100 * Math.max(0, 1 - blur / 14) ** 1.4);
 
@@ -179,8 +181,10 @@ export default function MicroscopeGame({ onExit }: GameProps) {
   const current = mode === "atlas" ? { specimenId: atlasId, seed: atlasSeed, focus: 0.55, label: "" } : round?.slides[slide];
   const specimenId = playing && current ? current.specimenId : null;
   const fieldSeed = current?.seed ?? 0;
-  const blur = specimenId && current ? blurFor(stage, current.focus, mag) : 0;
-  const inFocus = blur < 0.9;
+  const rawBlur = specimenId && current ? blurFor(stage, current.focus, mag) : 0;
+  const inFocus = rawBlur < FOCUS_TOLERANCE;
+  // Dentro de la tolerancia la imagen se dibuja realmente nítida (sin desenfoque residual)
+  const blur = Math.max(0, rawBlur - FOCUS_TOLERANCE);
   const sharpness = sharpnessOf(blur);
   const sp = specimenId ? getSpecimen(specimenId) : null;
   const total = rounds.length;
