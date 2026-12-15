@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ambulance, ArrowLeft, BookOpen, Bot, CheckCircle2, ChevronRight, ClipboardList, Coins, Crown, Dices, Flag, Presentation, Receipt, RotateCcw, Siren, Trophy, Volume2, VolumeX, Wifi, XCircle } from "lucide-react";
+import { Ambulance, ArrowLeft, Bot, CheckCircle2, ChevronRight, CircleHelp, Crown, Dices, HelpCircle, Disc3, Flag, HeartPulse, RotateCcw, ShieldCheck, Star, TriangleAlert, Trophy, Volume2, VolumeX, Wifi, XCircle } from "lucide-react";
 import type { GameProps } from "@/core/games/types";
 import { getPack, PACKS } from "@/core/content/packs";
 import type { Pack } from "@/core/content/schema";
@@ -7,70 +7,45 @@ import { randomSeed } from "@/core/rng";
 import { isMuted, setMuted, sfx } from "@/core/audio/sfx";
 import { Button } from "@/ui/Button";
 import { Modal } from "@/ui/Modal";
+import { Mascot, type MascotMood } from "@/ui/mascot/Mascot";
 import { OptionList } from "@/ui/OptionList";
 import { Die } from "./Die";
-import {
-  actorId,
-  baseRentOf,
-  botIntent,
-  BOARD_SIZE,
-  CARDS,
-  createState,
-  GROUPS,
-  netWorth,
-  priceOf,
-  reduce,
-  rentOf,
-  RULES,
-  standings,
-  TILES,
-  upgradeCostOf,
-  type MAction,
-  type MIntent,
-  type MPlayer,
-  type MState,
-  type TileKind
-} from "./engine";
+import { Character, CHARACTERS, type Mood } from "./Character";
+import { actorId, botIntent, createState, GROUP_COLORS, LAST, reduce, RULES, standings, TILES, WHEEL, type MAction, type MIntent, type MPlayer, type MState, type Reaction, type TileKind } from "./engine";
 import "./medipolis.css";
 
 /* ---------------------------------------------------------- geometría */
 
-/** Recorrido del anillo de 7×7: empieza abajo a la izquierda y sube */
+const GRID = 8;
+/** Recorrido del anillo de 8×8: empieza abajo a la izquierda, sube y da la vuelta */
 const PATH: [row: number, col: number][] = [];
-for (let r = 7; r >= 1; r--) PATH.push([r, 1]);
-for (let c = 2; c <= 7; c++) PATH.push([1, c]);
-for (let r = 2; r <= 7; r++) PATH.push([r, 7]);
-for (let c = 6; c >= 2; c--) PATH.push([7, c]);
+for (let r = GRID; r >= 1; r--) PATH.push([r, 1]);
+for (let c = 2; c <= GRID; c++) PATH.push([1, c]);
+for (let r = 2; r <= GRID; r++) PATH.push([r, GRID]);
+for (let c = GRID - 1; c >= 2; c--) PATH.push([GRID, c]);
 
-const TILE_ICON: Record<Exclude<TileKind, "prop">, typeof Flag> = {
+const TILE_ICON: Record<TileKind, typeof Flag> = {
   start: Flag,
-  card: ClipboardList,
-  tax: Receipt,
-  guard: Siren,
-  library: BookOpen,
-  toGuard: Ambulance,
-  congress: Presentation
+  question: CircleHelp,
+  bonus: Star,
+  rest: ShieldCheck,
+  ambulance: Ambulance,
+  complication: TriangleAlert,
+  goal: HeartPulse
 };
 
 const DEFAULT_SKILL = 0.65;
+const STEP_MS = 230;
+const DIE_MS = 1300;
+const WHEEL_MS = 4000;
 
-const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
-
-function Token({ player, className = "" }: { player: Pick<MPlayer, "name" | "color" | "bot">; className?: string }) {
-  return (
-    <span className={`mp-token ${className}`} style={{ ["--c" as string]: player.color }}>
-      {player.bot ? <Bot size={14} /> : initial(player.name)}
-    </span>
-  );
-}
-
-/** Mueve las fichas casilla por casilla hasta la posición real (por el camino más corto) */
-function useAnimatedPositions(state: MState | null) {
-  const [shown, setShown] = useState<number[]>([]);
+/** Mueve las fichas casilla por casilla hasta la posición real */
+function useAnimatedPositions(state: MState | null, paused: boolean) {
+  const [shown, setShown] = useState<number[]>(() => state?.players.map((p) => p.pos) ?? []);
   const target = state?.players.map((p) => p.pos) ?? [];
   const key = target.join(",");
   useEffect(() => {
-    if (!state) return;
+    if (!state || paused) return;
     const id = window.setInterval(() => {
       setShown((prev) => {
         let moved = false;
@@ -78,18 +53,53 @@ function useAnimatedPositions(state: MState | null) {
           const v = prev[i] ?? t;
           if (v === t) return v;
           moved = true;
-          const fwd = (t - v + BOARD_SIZE) % BOARD_SIZE;
-          return (v + (fwd <= BOARD_SIZE / 2 ? 1 : -1) + BOARD_SIZE) % BOARD_SIZE;
+          return v + Math.sign(t - v);
         });
         if (moved) sfx.hop();
         else clearInterval(id);
-        return next;
+        return moved ? next : prev;
       });
-    }, 210);
+    }, STEP_MS);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, paused]);
   return shown.length === target.length ? shown : target;
+}
+
+/** true mientras el dado está girando (tras cada tirada); se calcula en el mismo render */
+function useRolling(nonce: number | undefined) {
+  const [settled, setSettled] = useState(nonce);
+  useEffect(() => {
+    if (nonce === settled) return;
+    const t = setTimeout(() => setSettled(nonce), DIE_MS);
+    return () => clearTimeout(t);
+  }, [nonce, settled]);
+  return nonce !== settled;
+}
+
+/** `on` pasa a true solo tras `ms` de estar pedido (para ver a la ficha caer antes del modal) */
+function useSettled(on: boolean, ms: number) {
+  const [settled, setSettled] = useState(on);
+  useEffect(() => {
+    if (!on) return setSettled(false);
+    const t = setTimeout(() => setSettled(true), ms);
+    return () => clearTimeout(t);
+  }, [on, ms]);
+  return on && settled;
+}
+
+/** Muestra la reacción (globo + gesto) cuando la ficha ya terminó de moverse */
+function useReaction(r: Reaction | null, wait: boolean) {
+  const [shown, setShown] = useState<Reaction | null>(null);
+  const last = useRef(r?.id);
+  useEffect(() => {
+    if (!r || wait || r.id === last.current) return;
+    last.current = r.id;
+    setShown(r);
+    const t = setTimeout(() => setShown((x) => (x?.id === r.id ? null : x)), 2200);
+    return () => clearTimeout(t);
+  }, [r, wait]);
+  return shown;
 }
 
 /* ================================================================ juego */
@@ -104,6 +114,9 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
     return createState({ seed: randomSeed(), pack, players: localPlayers ?? [], maxRounds: rounds });
   });
   const [muted, setMutedState] = useState(isMuted());
+  // Pulsito explica el juego al entrar (si la partida recién empieza)
+  const [help, setHelp] = useState(() => !room || !(room.lastState() as MState | undefined)?.die);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -136,22 +149,35 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
     [room, pack]
   );
 
-  const shown = useAnimatedPositions(state);
-  const animating = state ? shown.some((v, i) => v !== state.players[i].pos) : false;
+  const rolling = useRolling(state?.die?.nonce);
+  const shown = useAnimatedPositions(state, rolling);
+  const animating = rolling || (state ? shown.some((v, i) => v !== state.players[i].pos) : false);
+  const reaction = useReaction(state?.reaction ?? null, animating);
+  const modalReady = useSettled(!!state && !animating && state.pending.kind !== "roll", 700);
 
   // --- bots (solo en este dispositivo) ----------------------------------------
   useEffect(() => {
-    if (room || !state || animating) return;
+    if (room || !state || animating || help) return;
     const intent = botIntent(state, pack, skill);
     if (!intent) return;
     const p = state.pending;
-    const delay = p.kind === "roll" ? 700 : p.kind === "question" ? (p.chosen === undefined ? 1700 : 1500) : 1300;
+    const delay = p.kind === "roll" ? 800 : p.kind === "question" ? (p.chosen === undefined ? 1800 : 1700) : p.kind === "wheel" ? (p.slot === undefined ? 1100 : WHEEL_MS + 1200) : 1300;
     const t = setTimeout(() => {
       if (intent.type === "roll") sfx.roll();
       dispatch(intent, true);
     }, delay);
     return () => clearTimeout(t);
-  }, [state, animating, room, pack, skill, dispatch]);
+  }, [state, animating, room, pack, skill, dispatch, help]);
+
+  // en pantallas angostas el tablero se desliza: sigue a la ficha del turno
+  const followPos = state ? (shown[state.current] ?? state.players[state.current].pos) : 0;
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (!box || box.scrollWidth <= box.clientWidth + 4) return;
+    const [, c] = PATH[followPos];
+    const x = ((c - 0.5) / GRID) * box.scrollWidth - box.clientWidth / 2;
+    box.scrollTo({ left: Math.max(0, x), behavior: "smooth" });
+  }, [followPos, state?.current]);
 
   // --- efectos de sonido -----------------------------------------------------
   const pendingKey = state ? `${state.pending.kind}-${"chosen" in state.pending ? state.pending.chosen : ""}-${state.current}` : "";
@@ -159,9 +185,12 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
     if (!state) return;
     const p = state.pending;
     if (p.kind === "question" && p.chosen !== undefined) (p.correct ? sfx.ok : sfx.bad)();
-    if (p.kind === "over") sfx.win();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingKey]);
+  const over = state?.pending.kind === "over";
+  useEffect(() => {
+    if (over && !animating) sfx.win();
+  }, [over, animating]);
 
   if (!state) {
     return (
@@ -174,7 +203,8 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
   const current = state.players[state.current];
   const canAct = room ? current.id === room.me.id : !current.bot;
   const p = state.pending;
-  const showModal = !animating && p.kind !== "roll";
+  const showModal = modalReady;
+  const canRoll = canAct && p.kind === "roll" && !animating;
   const lastEvent = state.log[0];
 
   const toggleMute = () => {
@@ -182,11 +212,19 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
     setMutedState(!muted);
   };
 
+  const roll = () => {
+    if (!canRoll) return;
+    sfx.roll();
+    dispatch({ type: "roll" });
+  };
+
   const playAgain = () => {
     const fresh = createState({ seed: randomSeed(), pack, players: state.players.map((pl) => ({ id: pl.id, name: pl.name, bot: pl.bot })), maxRounds: state.maxRounds });
     if (room) room.isHost && room.publishState(fresh);
     else setState(fresh);
   };
+
+  const moodOf = (pl: MPlayer): Mood => (over && pl.id === (p as { winnerId: string }).winnerId ? "happy" : reaction?.playerId === pl.id ? reaction.mood : "neutral");
 
   return (
     <div className="mp">
@@ -207,85 +245,127 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
             <Wifi size={14} /> Sala {room.code}
           </span>
         )}
+        <Button variant="ghost" size="sm" iconOnly icon={<HelpCircle size={18} />} onClick={() => setHelp(true)} aria-label="Cómo se juega" />
         <Button variant="ghost" size="sm" iconOnly icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />} onClick={toggleMute} aria-label="Sonido" />
       </header>
 
       <main className="mp__layout container">
-        <div className="mp__board">
-          {PATH.map(([r, c], i) => (
-            <BoardTile key={i} index={i} state={state} occupied={shown.includes(i)} style={{ gridRow: r, gridColumn: c }} />
-          ))}
+        <div className="mp-scroll" ref={scrollRef}>
+        <div className="mp-stage">
+          <div className="mp-board">
+            {PATH.map(([r, c], i) => (
+              <BoardTile key={i} index={i} state={state} occupied={shown.includes(i)} style={{ gridRow: r, gridColumn: c }} />
+            ))}
 
-          <div className="mp__center">
-            <div className="mp__brand">
-              <span className="eyebrow">Construye tu red hospitalaria</span>
-              <h2>MediPolis</h2>
-            </div>
-            <div className="mp__dice">
-              <Die value={state.dice?.a ?? 3} nonce={state.dice?.nonce ?? 0} />
-              <Die value={state.dice?.b ?? 4} nonce={state.dice?.nonce ?? 0} />
-            </div>
-            <div className="mp__turn">
-              <Token player={current} />
-              <div>
-                <span className="subtle">Turno de</span>
-                <strong>{current.name}</strong>
+            <div className="mp-center">
+              <div className="mp-center__brand">
+                <h2>MediPolis</h2>
+                <span>Carrera hacia el alta</span>
+              </div>
+              <div className="mp-center__decks">
+                <div className="mp-deck mp-deck--q">
+                  <CircleHelp />
+                  <span>Pregunta</span>
+                </div>
+                <div className="mp-deck mp-deck--w">
+                  <Disc3 />
+                  <span>Ruleta</span>
+                </div>
               </div>
             </div>
-            <Button
-              variant="primary"
-              size="lg"
-              icon={current.bot ? <Bot size={20} /> : <Dices size={20} />}
-              disabled={!canAct || p.kind !== "roll" || animating}
-              onClick={() => {
-                sfx.roll();
-                dispatch({ type: "roll" });
-              }}
-            >
-              {current.bot ? `${current.name} está jugando` : canAct ? "Tirar dados" : `Esperando a ${current.name}`}
-            </Button>
-            {lastEvent && <p className={`mp__event log--${lastEvent.tone}`}>{lastEvent.text}</p>}
+
+            <div className="mp-pawns" aria-hidden>
+              {state.players.map((pl, i) => {
+                const pos = shown[i] ?? pl.pos;
+                const [r, c] = PATH[pos];
+                const same = state.players.map((_, j) => j).filter((j) => (shown[j] ?? state.players[j].pos) === pos);
+                const k = same.indexOf(i);
+                const n = same.length;
+                const dx = n > 1 ? (k - (n - 1) / 2) * (30 / GRID) : 0;
+                const dy = n > 2 && k % 2 ? 1.6 : 0;
+                const mood = moodOf(pl);
+                const react = reaction?.playerId === pl.id ? reaction : null;
+                return (
+                  <div
+                    key={pl.id}
+                    className={`mp-pawn ${i === state.current && !over ? "is-current" : ""} ${n > 1 ? "is-crowded" : ""}`}
+                    style={{ ["--c" as string]: pl.color, left: `${((c - 0.5) / GRID) * 100 + dx}%`, top: `${((r - 0.16) / GRID) * 100 + dy}%`, zIndex: r * 10 + k }}
+                  >
+                    <div className="mp-pawn__shadow" />
+                    <div className="mp-pawn__stand">
+                      <div className={`mp-pawn__bubble ${react ? "is-on" : ""}`}>{react?.text}</div>
+                      <div className="mp-pawn__bob">
+                        <div key={`${pos}-${react?.id ?? 0}`} className={`mp-pawn__jump ${react ? `is-${react.mood}` : "is-hop"}`}>
+                          <Character char={pl.char} mood={mood} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="mp__pawns" aria-hidden>
-            {state.players.map((pl, i) => {
-              if (pl.out) return null;
-              const pos = shown[i] ?? pl.pos;
-              const [r, c] = PATH[pos];
-              const same = state.players.map((_, j) => j).filter((j) => !state.players[j].out && (shown[j] ?? state.players[j].pos) === pos);
-              const k = same.indexOf(i);
-              const off = same.length > 1 ? (k - (same.length - 1) / 2) * 14 : 0;
-              return (
-                <div key={pl.id} className={`mp-pawn ${i === state.current ? "is-current" : ""}`} style={{ left: `calc(${((c - 0.5) / 7) * 100}% + ${off}px)`, top: `calc(${((r - 0.5) / 7) * 100}% + ${off / 2}px)` }}>
-                  <Token player={pl} />
-                </div>
-              );
-            })}
+          <div className="mp-tray">
+            <div className="mp-tray__turn" style={{ ["--c" as string]: current.color }}>
+              <Character char={current.char} className="mp-mini" />
+              <span>
+                Turno de <strong>{current.name}</strong>
+              </span>
+            </div>
+            <button className={`mp-tray__die ${rolling ? "is-rolling" : ""}`} onClick={roll} disabled={!canRoll} aria-label="Tirar el dado">
+              <Die value={state.die?.v ?? 6} nonce={state.die?.nonce ?? 0} />
+            </button>
+            <Button variant="primary" size="lg" icon={current.bot ? <Bot size={20} /> : <Dices size={20} />} disabled={!canRoll} onClick={roll}>
+              {current.bot ? `${current.name} está jugando` : canAct ? "Tirar el dado" : `Esperando a ${current.name}`}
+            </Button>
+            <div className={`mp-tray__event log--${lastEvent.tone}`}>
+              <Mascot mood={narratorMood(lastEvent.tone, rolling)} size={34} title="" />
+              <p>{rolling ? "¡Rodando…!" : lastEvent.text}</p>
+            </div>
           </div>
+        </div>
         </div>
 
         <aside className="mp__side">
-          <section className="panel panel--pad stack">
-            <h3>Jugadores</h3>
+          <section className="mp-box">
+            <h3>Carrera</h3>
             {state.players.map((pl, i) => (
-              <PlayerRow key={pl.id} state={state} player={pl} current={i === state.current} me={room?.me.id === pl.id} />
+              <PlayerRow key={pl.id} player={pl} pos={shown[i] ?? pl.pos} current={i === state.current && !over} me={room?.me.id === pl.id} />
             ))}
           </section>
-          <section className="panel panel--pad stack">
-            <h3>Alas del hospital</h3>
-            <p className="subtle mp__hint">Cada ala pregunta sobre un tema del pack. Completa un ala para duplicar el alquiler y poder equiparla.</p>
-            <ul className="mp-wings">
-              {GROUPS.map((g, gi) => (
-                <li key={gi} style={{ ["--g" as string]: g.color }}>
-                  <span className="mp-wings__dot" />
-                  <strong>{g.wing}</strong>
-                  <span className="subtle">{state.topics[gi]}</span>
+          <section className="mp-box">
+            <h3>Casillas</h3>
+            <ul className="mp-legend">
+              {GROUP_COLORS.map((g, gi) => (
+                <li key={gi} style={{ ["--g" as string]: g }}>
+                  <span className="mp-legend__chip">
+                    <CircleHelp size={13} />
+                  </span>
+                  <span>{state.topics[gi]}</span>
                 </li>
               ))}
+              <li className="mp-legend__k mp-legend__k--bonus">
+                <span className="mp-legend__chip"><Star size={13} /></span>
+                <span>Pregunta de oro: si aciertas avanzas {RULES.bonusAdvance}, si fallas no pasa nada</span>
+              </li>
+              <li className="mp-legend__k mp-legend__k--complication">
+                <span className="mp-legend__chip"><TriangleAlert size={13} /></span>
+                <span>Complicación: giras la ruleta sin pregunta</span>
+              </li>
+              <li className="mp-legend__k mp-legend__k--ambulance">
+                <span className="mp-legend__chip"><Ambulance size={13} /></span>
+                <span>Ambulancia: avanzas {RULES.ambulanceAdvance} casillas</span>
+              </li>
+              <li className="mp-legend__k mp-legend__k--rest">
+                <span className="mp-legend__chip"><ShieldCheck size={13} /></span>
+                <span>Refugio: zona segura</span>
+              </li>
             </ul>
+            <p className="subtle mp__hint">Al retroceder no se activa la casilla donde caes.</p>
           </section>
-          <section className="panel panel--pad stack mp__log">
-            <h3>Historial</h3>
+          <section className="mp-box mp__log">
+            <h3>Bitácora</h3>
             <ol>
               {state.log.slice(0, 14).map((l) => (
                 <li key={l.id} className={`log--${l.tone}`}>
@@ -297,8 +377,53 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
         </aside>
       </main>
 
-      {showModal && <TurnModal state={state} pack={pack} canAct={canAct} dispatch={dispatch} onPlayAgain={playAgain} onExit={onExit} isHost={!room || room.isHost} />}
+      {help && <HowTo onClose={() => setHelp(false)} />}
+      {showModal && !help && <TurnModal state={state} pack={pack} canAct={canAct} dispatch={dispatch} onPlayAgain={playAgain} onExit={onExit} isHost={!room || room.isHost} />}
     </div>
+  );
+}
+
+const narratorMood = (tone: string, rolling: boolean): MascotMood => (rolling ? "run" : tone === "good" || tone === "gold" ? "happy" : tone === "bad" ? "think" : "idle");
+
+/* ------------------------------------------------- Pulsito explica el juego */
+
+const HOWTO: { mood: MascotMood; title: string; text: string; icon: typeof Flag }[] = [
+  { mood: "wave", title: "¡Hola! Soy Pulsito", text: "Vamos a correr por el hospital. Gana quien llegue primero al Alta médica.", icon: HeartPulse },
+  { mood: "run", title: "Tira el dado", text: "Avanza y responde la pregunta de la casilla donde caes.", icon: Dices },
+  { mood: "happy", title: "¿Acertaste? Te quedas", text: "Si fallas, giras la ruleta: puedes retroceder, perder un turno… o salvarte.", icon: Disc3 },
+  { mood: "think", title: "Casillas especiales", text: "Estrella: avanzas 2 si aciertas. Ambulancia: avanzas 3. Alerta: giras la ruleta. Escudo: zona segura.", icon: Star }
+];
+
+function HowTo({ onClose }: { onClose: () => void }) {
+  const [i, setI] = useState(0);
+  const step = HOWTO[i];
+  const last = i === HOWTO.length - 1;
+  const Icon = step.icon;
+  return (
+    <Modal accent="#f4606f" onClose={onClose}>
+      <div className="mp-howto">
+        <div className="mp-howto__stage">
+          <div key={i} className="mp-howto__bubble">
+            <Icon size={16} /> {step.title}
+          </div>
+          <Mascot mood={step.mood} size={140} title="" />
+        </div>
+        <p key={`t${i}`} className="mp-howto__text">{step.text}</p>
+        <div className="mp-howto__dots" aria-hidden>
+          {HOWTO.map((_, k) => (
+            <i key={k} className={k === i ? "is-on" : ""} />
+          ))}
+        </div>
+        <div className="mp-howto__actions">
+          <Button variant="ghost" onClick={onClose}>
+            Saltar
+          </Button>
+          <Button variant="primary" size="lg" icon={last ? <Dices size={18} /> : <ChevronRight size={18} />} onClick={() => (last ? onClose() : setI(i + 1))}>
+            {last ? "¡A jugar!" : "Siguiente"}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 
@@ -306,59 +431,36 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
 
 function BoardTile({ index, state, occupied, style }: { index: number; state: MState; occupied: boolean; style: React.CSSProperties }) {
   const t = TILES[index];
-  if (t.kind !== "prop") {
-    const Icon = TILE_ICON[t.kind];
-    return (
-      <div className={`mp-tile mp-tile--${t.kind} ${occupied ? "is-occupied" : ""}`} style={style}>
-        <Icon size={18} strokeWidth={2.2} />
-        <span className="mp-tile__name">{t.name}</span>
-      </div>
-    );
-  }
-  const g = GROUPS[t.group!];
-  const o = state.owned[index];
-  const owner = o ? state.players.find((p) => p.id === o.owner) : undefined;
+  const Icon = TILE_ICON[t.kind];
+  const color = t.group !== undefined ? GROUP_COLORS[t.group] : undefined;
+  const label = t.kind === "question" ? state.topics[t.group!] : t.name;
   return (
-    <div className={`mp-tile mp-tile--prop ${occupied ? "is-occupied" : ""} ${owner ? "is-owned" : ""}`} style={{ ...style, ["--g" as string]: g.color, ["--o" as string]: owner?.color ?? "transparent" }} title={`${t.name} · ${g.wing} · ${state.topics[t.group!]}`}>
-      <span className="mp-tile__band" />
-      <span className="mp-tile__name">{t.name}</span>
-      {owner ? (
-        <span className="mp-tile__owner">
-          {initial(owner.name)}
-          {o!.level > 0 && <i>{"★".repeat(o!.level)}</i>}
-        </span>
-      ) : (
-        <span className="mp-tile__price">
-          <Coins size={10} /> {priceOf(index)}
-        </span>
-      )}
+    <div className={`mp-tile mp-tile--${t.kind} ${occupied ? "is-occupied" : ""}`} style={{ ...style, ["--g" as string]: color }} title={label}>
+      <span className="mp-tile__num">{index}</span>
+      <Icon className="mp-tile__icon" strokeWidth={2.3} />
+      <span className="mp-tile__name">{label}</span>
     </div>
   );
 }
 
-function PlayerRow({ state, player, current, me }: { state: MState; player: MPlayer; current: boolean; me: boolean }) {
-  const props = Object.entries(state.owned).filter(([, o]) => o.owner === player.id);
+function PlayerRow({ player, pos, current, me }: { player: MPlayer; pos: number; current: boolean; me: boolean }) {
   return (
-    <div className={`mp-player ${current ? "is-current" : ""} ${player.out ? "is-out" : ""}`}>
-      <Token player={player} />
+    <div className={`mp-player ${current ? "is-current" : ""}`} style={{ ["--c" as string]: player.color }}>
+      <Character char={player.char} className="mp-mini" />
       <div className="mp-player__info">
         <strong>
           {player.name}
           {me && <span className="subtle"> (tú)</span>}
-          {player.guard > 0 && <span className="mp-player__tag">de guardia</span>}
-          {player.out && <span className="mp-player__tag">en bancarrota</span>}
+          {player.bot && <Bot size={13} className="mp-player__bot" />}
+          {player.skip > 0 && <span className="mp-player__tag">pierde turno</span>}
         </strong>
-        <span className="subtle">
-          {props.length} {props.length === 1 ? "servicio" : "servicios"} · {player.correct}/{player.answered} aciertos
+        <span className="mp-player__bar">
+          <i style={{ width: `${(pos / LAST) * 100}%` }} />
         </span>
-        <div className="mp-player__props">
-          {props.map(([t]) => (
-            <i key={t} style={{ background: GROUPS[TILES[+t].group!].color }} title={TILES[+t].name} />
-          ))}
-        </div>
       </div>
-      <span className="mp-player__cash">
-        <Coins size={13} /> {player.cash}
+      <span className="mp-player__pos">
+        {pos}/{LAST}
+        <small>{player.correct}/{player.answered} ✓</small>
       </span>
     </div>
   );
@@ -393,114 +495,63 @@ function TurnModal({
       </Button>
     );
 
-  if (p.kind === "buy" || p.kind === "upgrade") {
-    const t = TILES[p.tile];
-    const g = GROUPS[t.group!];
-    const buy = p.kind === "buy";
-    const cost = buy ? priceOf(p.tile) : upgradeCostOf(p.tile);
-    const level = state.owned[p.tile]?.level ?? 0;
-    return (
-      <Modal accent={g.color}>
-        <div className="stack">
-          <Head player={me} tag={`${g.wing} · ${state.topics[t.group!]}`} />
-          <div className="mp-deed" style={{ ["--g" as string]: g.color }}>
-            <span className="mp-deed__band">{t.name}</span>
-            <dl>
-              <div><dt>{buy ? "Precio" : `Equipar a nivel ${level + 1}`}</dt><dd>{cost}</dd></div>
-              <div><dt>Alquiler actual</dt><dd>{buy ? baseRentOf(p.tile) : rentOf(state, p.tile)}</dd></div>
-              <div><dt>Tu saldo</dt><dd>{me.cash}</dd></div>
-            </dl>
-          </div>
-          <p className="muted">
-            {buy
-              ? `Para comprar ${t.name} responde bien una pregunta de ${state.topics[t.group!]}.`
-              : `Tienes toda el ala de ${g.wing}. Responde bien para equipar ${t.name} y subir su alquiler.`}
-          </p>
-          {canAct ? (
-            <div className="row">
-              <Button variant="primary" icon={<Coins size={18} />} onClick={() => dispatch({ type: "accept" })}>
-                {buy ? `Comprar por ${cost}` : `Equipar por ${cost}`}
-              </Button>
-              <Button variant="ghost" onClick={() => dispatch({ type: "decline" })}>
-                Pasar
-              </Button>
-            </div>
-          ) : (
-            waitNote
-          )}
-        </div>
-      </Modal>
-    );
-  }
-
   if (p.kind === "question") {
     const q = pack.questions[p.qIndex];
     if (q.type !== "mcq") return null;
     const options = p.order.map((i) => q.options[i]);
     const correctShown = p.order.indexOf(q.answer);
-    const t = p.tile !== undefined ? TILES[p.tile] : null;
-    const owner = p.tile !== undefined ? state.players.find((x) => x.id === state.owned[p.tile!]?.owner) : undefined;
-    const rent = p.tile !== undefined ? rentOf(state, p.tile) : 0;
-    const tag =
-      p.purpose === "buy" ? `Comprar ${t?.name}` : p.purpose === "upgrade" ? `Equipar ${t?.name}` : p.purpose === "rent" ? `Servicio de ${owner?.name}` : `Pregunta bonus · +${p.reward}`;
+    const tile = TILES[me.pos];
+    const accent = p.purpose === "bonus" ? "#c9a400" : p.purpose === "second" ? "#3d8bd6" : tile.group !== undefined ? GROUP_COLORS[tile.group] : "var(--accent)";
+    const tag = p.purpose === "bonus" ? "Pregunta de oro" : p.purpose === "second" ? "Segunda oportunidad" : `Casilla ${me.pos}`;
     const stakes =
-      p.purpose === "rent" ? `Si aciertas pagas ${Math.ceil(rent / 2)} en vez de ${rent}.` : p.purpose === "bonus" ? `Si aciertas cobras ${p.reward}.` : p.purpose === "buy" ? `Si aciertas compras por ${priceOf(p.tile!)}.` : `Si aciertas equipas por ${upgradeCostOf(p.tile!)}.`;
+      p.purpose === "tile"
+        ? "Si aciertas te quedas aquí. Si fallas, giras la ruleta de complicaciones."
+        : p.purpose === "bonus"
+          ? `Si aciertas avanzas ${RULES.bonusAdvance} casillas. Si fallas no pasa nada.`
+          : `Si aciertas te quedas. Si fallas, retrocedes ${RULES.secondChanceBack} casillas.`;
     const outcome =
       p.chosen === undefined
         ? ""
-        : p.purpose === "rent"
-          ? `Pagas ${p.correct ? Math.ceil(rent / 2) : rent} a ${owner?.name}.`
+        : p.purpose === "tile"
+          ? p.correct ? "Te quedas en tu casilla." : "Ahora toca girar la ruleta."
           : p.purpose === "bonus"
-            ? p.correct ? `Cobras ${p.reward}.` : ""
-            : p.correct ? (p.purpose === "buy" ? `${t?.name} es tuyo.` : `${t?.name} sube de nivel.`) : "Esta vez no.";
+            ? p.correct ? `Avanzas ${RULES.bonusAdvance}.` : "Sigues donde estás."
+            : p.correct ? "Te quedas en tu casilla." : `Retrocedes ${RULES.secondChanceBack}.`;
     return (
-      <Modal accent={t ? GROUPS[t.group!].color : "var(--warning)"}>
+      <Modal accent={accent}>
         <div className="stack">
-          <Head player={me} tag={`${tag} · ${q.topic}`} />
+          <Head player={me} tag={`${tag} · ${q.topic}`} mood={p.chosen === undefined ? "neutral" : p.correct ? "happy" : "sad"} />
           <h3 className="mp__q">{q.prompt}</h3>
           {p.chosen === undefined && <p className="subtle">{stakes}</p>}
           <OptionList options={options} chosen={p.chosen ?? null} correct={p.chosen !== undefined ? correctShown : null} onChoose={(i) => dispatch({ type: "answer", index: i })} disabled={!canAct} />
           {p.chosen !== undefined && <Feedback ok={!!p.correct} text={q.explanation} extra={outcome} />}
-          {p.chosen !== undefined ? cont() : waitNote}
+          {p.chosen !== undefined ? cont(p.purpose === "tile" && !p.correct ? "Girar la ruleta" : "Continuar") : waitNote}
         </div>
       </Modal>
     );
   }
 
-  if (p.kind === "card") {
-    const c = CARDS[p.card];
-    return (
-      <Modal accent="var(--accent)">
-        <div className="stack mp__centered">
-          <Head player={me} tag="Caso clínico" />
-          <div className="mp-card">
-            <ClipboardList size={26} />
-            <p>{c.text}</p>
-          </div>
-          {cont(c.fx === "quiz" ? "Ver la pregunta" : "Continuar")}
-          {waitNote}
-        </div>
-      </Modal>
-    );
-  }
+  if (p.kind === "wheel") return <WheelModal state={state} canAct={canAct} dispatch={dispatch} waitNote={waitNote} />;
 
   if (p.kind === "over") {
     const ranking = standings(state);
-    const w = ranking[0];
+    const w = state.players.find((x) => x.id === p.winnerId) ?? ranking[0];
     return (
       <Modal accent="var(--warning)">
         <div className="stack mp__centered">
-          <Trophy size={40} color="var(--warning)" />
-          <h2>{w.name} gana</h2>
-          <p className="muted">{p.reason === "bankrupt" ? "Es el último en pie." : `Mayor patrimonio tras ${state.maxRounds} rondas.`}</p>
+          <Character char={w.char} mood="happy" className="mp-winner" />
+          <h2>
+            <Trophy size={26} color="var(--warning)" /> {w.name} gana
+          </h2>
+          <p className="muted">{p.reason === "goal" ? `${CHARACTERS[w.char].full} llegó primero al Alta médica.` : `Llegó más lejos tras ${state.maxRounds} rondas.`}</p>
           <ol className="mp-rank">
-            {ranking.map((pl, i) => (
-              <li key={pl.id} className={pl.out ? "is-out" : ""}>
+            {[w, ...ranking.filter((x) => x.id !== w.id)].map((pl, i) => (
+              <li key={pl.id}>
                 <span className="mp-rank__pos">{i === 0 ? <Crown size={16} /> : i + 1}</span>
-                <Token player={pl} />
+                <Character char={pl.char} className="mp-mini" />
                 <strong>{pl.name}</strong>
                 <span className="subtle">{pl.correct}/{pl.answered} aciertos</span>
-                <span className="mp-rank__worth">{pl.out ? "Bancarrota" : netWorth(state, pl)}</span>
+                <span className="mp-rank__worth">{pl.pos === LAST ? "Alta" : `Casilla ${pl.pos}`}</span>
               </li>
             ))}
           </ol>
@@ -519,10 +570,98 @@ function TurnModal({
   return null;
 }
 
-function Head({ player, tag }: { player: MPlayer; tag: string }) {
+/* ------------------------------------------------------------- ruleta */
+
+const SLICE = 360 / WHEEL.length;
+const WHEEL_BG = `conic-gradient(${WHEEL.map((w, i) => `${w.color} ${i * SLICE}deg ${(i + 1) * SLICE}deg`).join(",")})`;
+
+function WheelModal({ state, canAct, dispatch, waitNote }: { state: MState; canAct: boolean; dispatch: (a: MIntent) => void; waitNote: React.ReactNode }) {
+  const p = state.pending as Extract<MState["pending"], { kind: "wheel" }>;
+  const me = state.players[state.current];
+  const [rot, setRot] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (p.slot === undefined) {
+      setDone(false);
+      return;
+    }
+    // el puntero está arriba: llevar el centro del gajo `slot` a 0°
+    const target = 360 - (p.slot * SLICE + SLICE / 2);
+    setRot((r) => Math.ceil(r / 360) * 360 + 360 * 6 + target);
+    let alive = true;
+    let d = 30;
+    let t = 0;
+    const tick = () => {
+      if (!alive || t > WHEEL_MS - 400) return;
+      sfx.tick();
+      t += d;
+      d *= 1.08;
+      setTimeout(tick, d);
+    };
+    tick();
+    const end = setTimeout(() => {
+      setDone(true);
+      const w = WHEEL[p.slot!];
+      (w.fx === "safe" || w.fx === "second" ? sfx.ok : sfx.bad)();
+    }, WHEEL_MS);
+    return () => {
+      alive = false;
+      clearTimeout(end);
+    };
+  }, [p.slot, p.spin]);
+
+  const w = p.slot !== undefined ? WHEEL[p.slot] : null;
+  const fromComplication = TILES[me.pos].kind === "complication";
+  return (
+    <Modal accent="#e07a1f">
+      <div className="stack mp__centered">
+        <Head player={me} tag={fromComplication ? "Complicación" : "Ruleta de complicaciones"} mood={done && w ? (w.fx === "safe" ? "happy" : "sad") : "neutral"} />
+        <div className="mp-wheel">
+          <span className="mp-wheel__ptr" />
+          <div className="mp-wheel__disc" style={{ background: WHEEL_BG, transform: `rotate(${rot}deg)`, transitionDuration: p.slot !== undefined ? `${WHEEL_MS}ms` : "0ms" }}>
+            {WHEEL.map((x, i) => (
+              <b key={i} className={done && i === p.slot ? "is-hit" : ""} style={{ transform: `rotate(${i * SLICE + SLICE / 2 - 90}deg)` }} data-flip={i * SLICE + SLICE / 2 > 180 || undefined}>
+                <span>{x.short}</span>
+              </b>
+            ))}
+          </div>
+          <span className="mp-wheel__hub" />
+        </div>
+        {p.slot === undefined ? (
+          canAct ? (
+            <Button variant="primary" size="lg" icon={<Disc3 size={20} />} onClick={() => dispatch({ type: "spin" })}>
+              Girar la ruleta
+            </Button>
+          ) : (
+            waitNote
+          )
+        ) : done && w ? (
+          <>
+            <div className={`mp-wheel__result ${w.fx === "safe" || w.fx === "second" ? "is-good" : ""}`} style={{ ["--w" as string]: w.color }}>
+              <strong>{w.label}</strong>
+              {w.fx === "diceBack" && <span>Salió {p.back}: retrocedes {p.back} casillas.</span>}
+            </div>
+            {canAct ? (
+              <Button variant="primary" icon={<ChevronRight size={18} />} onClick={() => dispatch({ type: "continue" })}>
+                {w.fx === "second" ? "Ver la pregunta" : "Continuar"}
+              </Button>
+            ) : (
+              waitNote
+            )}
+          </>
+        ) : (
+          <p className="subtle">Girando…</p>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+function Head({ player, tag, mood = "neutral" }: { player: MPlayer; tag: string; mood?: Mood }) {
   return (
     <div className="mp__mhead">
-      <Token player={player} className="mp-token--lg" />
+      <Character char={player.char} mood={mood} className="mp-avatar" />
       <div>
         <span className="eyebrow">{tag}</span>
         <p className="muted">Turno de {player.name}</p>
@@ -541,3 +680,4 @@ function Feedback({ ok, text, extra }: { ok: boolean; text: string; extra?: stri
     </div>
   );
 }
+

@@ -10,9 +10,9 @@ export const GAMES: GameDefinition[] = [
   {
     id: "medipolis",
     title: "MediPolis",
-    tagline: "Tablero de propiedades del hospital",
+    tagline: "Carrera de preguntas por el hospital",
     description:
-      "Compra servicios del hospital respondiendo bien, completa alas para cobrar el doble y equipa tus servicios. Si caes en el de un rival, acierta para pagar la mitad. Cada ala pregunta sobre un tema del pack que elijas, para cualquier carrera. Juega solo contra bots, en el mismo dispositivo o en una sala online.",
+      "Tira el dado y responde la pregunta de la casilla donde caes: si aciertas te quedas, si fallas giras la ruleta de complicaciones (retroceder, perder turno, volver al refugio…). Gana quien llega primero al Alta médica. Cada color de casilla pregunta sobre un tema del pack que elijas, para cualquier carrera. Juega solo contra bots, en el mismo dispositivo o en una sala online.",
     modes: ["solo", "group"],
     minPlayers: 1,
     roomMinPlayers: 2,

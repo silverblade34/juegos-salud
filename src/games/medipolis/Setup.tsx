@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Bot, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import type { LocalSetupProps } from "@/core/games/types";
 import { useRoomIdentity } from "@/core/identity/roomIdentity";
 import { PRICES } from "@/core/billing/pricing";
 import { Button } from "@/ui/Button";
 import { Segmented } from "@/ui/Segmented";
 import { PLAYER_COLORS, RULES } from "./engine";
+import { Character, CHARACTERS } from "./Character";
 import "./medipolis.css";
 
 const BOT_NAMES = ["Dra. Vega", "Dr. Ríos", "Lic. Paz"];
@@ -31,9 +32,9 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
     <div className="stack" style={{ ["--gap" as string]: "18px" }}>
       {solo ? (
         <>
-          <label className="field">
-            <span>Tu nombre</span>
-            <input className="input" value={names[0]} maxLength={16} onChange={(e) => setNames((p) => [e.target.value, ...p.slice(1)])} />
+          <label className="mp-setup__slot" style={{ ["--c" as string]: PLAYER_COLORS[0] }}>
+            <Character char={0} />
+            <input className="input" value={names[0]} maxLength={16} aria-label="Tu nombre" onChange={(e) => setNames((p) => [e.target.value, ...p.slice(1)])} />
           </label>
           <div className="field">
             <span>Rivales controlados por la máquina</span>
@@ -46,7 +47,7 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
           <div className="mp-setup__bots">
             {Array.from({ length: n }, (_, i) => (
               <span key={i} className="mp-chip" style={{ ["--c" as string]: PLAYER_COLORS[i + 1] }}>
-                <Bot size={14} /> {BOT_NAMES[i]}
+                <Character char={i + 1} /> {BOT_NAMES[i]} · {CHARACTERS[i + 1].name}
               </span>
             ))}
           </div>
@@ -60,7 +61,7 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
           <div className="mp-setup__grid">
             {Array.from({ length: n }, (_, i) => (
               <label key={i} className="mp-setup__slot" style={{ ["--c" as string]: PLAYER_COLORS[i] }}>
-                <span className="mp-token">{(names[i] || "?").trim().charAt(0).toUpperCase() || "?"}</span>
+                <Character char={i} />
                 <input className="input" value={names[i]} maxLength={16} aria-label={`Nombre del jugador ${i + 1}`} onChange={(e) => setNames((p) => p.map((x, j) => (j === i ? e.target.value : x)))} />
               </label>
             ))}
@@ -69,7 +70,7 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
       )}
       <div className="field">
         <span>Duración</span>
-        <Segmented value={rounds} onChange={setRounds} options={[8, 12, 16].map((v) => ({ value: v, label: `${v} rondas` }))} />
+        <Segmented value={rounds} onChange={setRounds} options={[12, 16, 20].map((v) => ({ value: v, label: `Máx. ${v} rondas` }))} />
       </div>
       <Button variant="primary" size="lg" icon={<Play size={18} />} onClick={start}>
         Empezar partida · {solo ? PRICES.soloSession : PRICES.localGroup} crédito

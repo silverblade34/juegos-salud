@@ -154,25 +154,6 @@ export default function HomePage() {
         <HeroStage />
       </section>
 
-      <section className="steps container" aria-label="Cómo funciona">
-        {[
-          { mood: "wave" as const, n: 1, title: "Entra con Google", text: `Tu cuenta nace con ${PRICES.welcomeCredits} créditos de regalo.`, icon: <Gift size={16} /> },
-          { mood: "think" as const, n: 2, title: "Elige tu juego", text: "Guardia, microscopio, huesos o tablero.", icon: <Gamepad2 size={16} /> },
-          { mood: "happy" as const, n: 3, title: "Solo o con tu grupo", text: "Comparte el código y entran desde su celular.", icon: <Users size={16} /> }
-        ].map((s) => (
-          <article key={s.n} className="step">
-            <Mascot mood={s.mood} size={64} title="" />
-            <div>
-              <span className="step__n">
-                {s.icon} Paso {s.n}
-              </span>
-              <h3>{s.title}</h3>
-              <p className="muted">{s.text}</p>
-            </div>
-          </article>
-        ))}
-      </section>
-
       <section className="catalog container" id="juegos">
         <header className="catalog__head">
           <div>

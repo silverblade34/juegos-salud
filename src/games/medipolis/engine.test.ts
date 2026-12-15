@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PACKS } from "@/core/content/packs";
-import { actorId, botIntent, createState, netWorth, reduce, rentOf, RULES, TILES, type MAction, type MState } from "./engine";
+import { actorId, botIntent, createState, LAST, reduce, refugeBehind, TILES, WHEEL, type MAction, type MState } from "./engine";
 
 const pack = PACKS.find((p) => p.id === "anatomia-general")!;
 const bots = [
@@ -10,7 +10,7 @@ const bots = [
 ];
 
 /** Juega una partida completa solo con bots (azar con semilla para que sea reproducible) */
-function autoplay(seed: number, maxRounds = 12, skill = 0.6) {
+function autoplay(seed: number, maxRounds = 16, skill = 0.6) {
   let r = seed;
   const random = () => ((r = (r * 16807) % 2147483647) / 2147483647);
   let s: MState = createState({ seed, pack, players: bots, maxRounds });
@@ -19,28 +19,39 @@ function autoplay(seed: number, maxRounds = 12, skill = 0.6) {
     const intent = botIntent(s, pack, skill, random)!;
     const next = reduce(s, { ...intent, by: actorId(s) } as MAction, pack);
     expect(next).not.toBe(s); // toda acción de bot debe ser válida
+    for (const p of next.players) {
+      expect(p.pos).toBeGreaterThanOrEqual(0);
+      expect(p.pos).toBeLessThanOrEqual(LAST);
+    }
     s = next;
   }
   return { s, steps };
 }
 
-describe("MediPolis", () => {
-  it("asigna un tema del pack a cada ala", () => {
-    const s = createState({ seed: 1, pack, players: bots });
-    const topics = new Set(pack.questions.map((q) => q.topic));
-    expect(s.topics).toHaveLength(8);
-    for (const t of s.topics) expect(topics.has(t)).toBe(true);
+/** Estado con Ana parada en `pos` frente a una pregunta de casilla */
+function onQuestion(pos: number) {
+  let s = createState({ seed: 5, pack, players: [{ id: "a", name: "Ana" }, { id: "b", name: "Beto" }] });
+  s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, pos } : p)) };
+  s = { ...s, pending: { kind: "question", purpose: "tile", topic: null, qIndex: 0, order: [0, 1, 2, 3] } };
+  const q = pack.questions[0];
+  const right = q.type === "mcq" ? q.answer : 0;
+  return { s, right };
+}
+
+describe("MediPolis (carrera)", () => {
+  it("el tablero empieza en Ingreso y termina en el Alta", () => {
+    expect(TILES[0].kind).toBe("start");
+    expect(TILES[LAST].kind).toBe("goal");
+    expect(TILES.filter((t) => t.kind === "question").length).toBeGreaterThan(12);
   });
 
-  it("siempre termina con un ganador y sin saldos negativos", () => {
+  it("siempre termina con un ganador", () => {
     for (let seed = 1; seed <= 40; seed++) {
       const { s } = autoplay(seed);
       expect(s.pending.kind).toBe("over");
-      for (const p of s.players) expect(p.cash).toBeGreaterThanOrEqual(0);
-      if (s.pending.kind === "over") {
+      if (s.pending.kind === "over" && s.pending.reason === "goal") {
         const winner = s.players.find((p) => p.id === (s.pending as { winnerId: string }).winnerId)!;
-        expect(winner.out).toBe(false);
-        for (const p of s.players) if (!p.out) expect(netWorth(s, winner)).toBeGreaterThanOrEqual(netWorth(s, p));
+        expect(winner.pos).toBe(LAST);
       }
     }
   });
@@ -54,27 +65,42 @@ describe("MediPolis", () => {
     expect(reduce(s, { type: "roll", by: "b" }, pack)).toBe(s);
   });
 
-  it("comprar exige acertar la pregunta", () => {
-    let s = createState({ seed: 5, pack, players: [{ id: "a", name: "Ana" }, { id: "b", name: "Beto" }] });
-    // fuerza a Ana sobre la primera propiedad con una oferta pendiente
-    s = { ...s, pending: { kind: "buy", tile: 1 }, players: s.players.map((p, i) => (i === 0 ? { ...p, pos: 1 } : p)) };
-    s = reduce(s, { type: "accept", by: "a" }, pack);
-    expect(s.pending.kind).toBe("question");
-    const q = s.pending.kind === "question" ? s.pending : null!;
-    const correct = pack.questions[q.qIndex];
-    const right = correct.type === "mcq" ? q.order.indexOf(correct.answer) : 0;
-    const wrongState = reduce(reduce(s, { type: "answer", by: "a", index: (right + 1) % q.order.length }, pack), { type: "continue", by: "a" }, pack);
-    expect(wrongState.owned[1]).toBeUndefined();
-    const rightState = reduce(reduce(s, { type: "answer", by: "a", index: right }, pack), { type: "continue", by: "a" }, pack);
-    expect(rightState.owned[1]?.owner).toBe("a");
-    expect(rightState.players[0].cash).toBe(RULES.startCash - 60);
+  it("acertar deja al jugador en su casilla y pasa el turno", () => {
+    const { s, right } = onQuestion(5);
+    const after = reduce(reduce(s, { type: "answer", by: "a", index: right }, pack), { type: "continue", by: "a" }, pack);
+    expect(after.players[0].pos).toBe(5);
+    expect(after.pending.kind).toBe("roll");
+    expect(actorId(after)).toBe("b");
   });
 
-  it("el alquiler se duplica al completar un ala", () => {
-    const s = createState({ seed: 9, pack, players: bots });
-    const one = { ...s, owned: { 1: { owner: "a", level: 0 } } };
-    const both = { ...s, owned: { 1: { owner: "a", level: 0 }, 2: { owner: "a", level: 0 } } };
-    expect(rentOf(both, 1)).toBe(rentOf(one, 1) * 2);
-    expect(TILES[1].group).toBe(TILES[2].group);
+  it("fallar abre la ruleta y cada gajo aplica su efecto", () => {
+    const { s, right } = onQuestion(12);
+    const wrong = reduce(reduce(s, { type: "answer", by: "a", index: (right + 1) % 4 }, pack), { type: "continue", by: "a" }, pack);
+    expect(wrong.pending.kind).toBe("wheel");
+    expect(actorId(wrong)).toBe("a");
+
+    WHEEL.forEach((w, slot) => {
+      const spun: MState = { ...wrong, pending: { kind: "wheel", spin: 1, slot, back: 3 } };
+      const out = reduce(spun, { type: "continue", by: "a" }, pack);
+      const me = out.players[0];
+      if (w.fx === "back") expect(me.pos).toBe(12 - w.v!);
+      if (w.fx === "diceBack") expect(me.pos).toBe(9);
+      if (w.fx === "skip") expect(me.skip).toBe(1);
+      if (w.fx === "refuge") expect(me.pos).toBe(refugeBehind(12));
+      if (w.fx === "swapLast") expect([me.pos, out.players[1].pos]).toEqual([0, 12]);
+      if (w.fx === "safe") expect(me.pos).toBe(12);
+      if (w.fx === "second") {
+        expect(out.pending.kind).toBe("question");
+        expect(actorId(out)).toBe("a");
+      } else expect(actorId(out)).toBe("b");
+    });
+  });
+
+  it("quien pierde turno se lo salta en la siguiente ronda", () => {
+    const s = createState({ seed: 11, pack, players: [{ id: "a", name: "Ana" }, { id: "b", name: "Beto" }] });
+    const skipB: MState = { ...s, players: s.players.map((p, i) => (i === 1 ? { ...p, skip: 1 } : p)), pending: { kind: "wheel", spin: 1, slot: WHEEL.findIndex((w) => w.fx === "safe") } };
+    const out = reduce(skipB, { type: "continue", by: "a" }, pack);
+    expect(actorId(out)).toBe("a");
+    expect(out.players[1].skip).toBe(0);
   });
 });
