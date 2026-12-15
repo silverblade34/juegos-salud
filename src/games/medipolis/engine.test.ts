@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PACKS } from "@/core/content/packs";
-import { activeWheel, actorId, botIntent, createState, LAST, reduce, refugeBehind, TILES, WHEEL, type MAction, type MState } from "./engine";
+import { activeWheel, actorId, botIntent, createState, LAST, reduce, refugeBehind, TILES, tilesFor, WHEEL, type MAction, type MState } from "./engine";
 
 const pack = PACKS.find((p) => p.id === "anatomia-general")!;
 const bots = [
@@ -19,9 +19,10 @@ function autoplay(seed: number, maxRounds = 16, skill = 0.6) {
     const intent = botIntent(s, pack, skill, random)!;
     const next = reduce(s, { ...intent, by: actorId(s) } as MAction, pack);
     expect(next).not.toBe(s); // toda acción de bot debe ser válida
+    const last = tilesFor(next.boardSize).length - 1;
     for (const p of next.players) {
       expect(p.pos).toBeGreaterThanOrEqual(0);
-      expect(p.pos).toBeLessThanOrEqual(LAST);
+      expect(p.pos).toBeLessThanOrEqual(last);
     }
     s = next;
   }
@@ -30,7 +31,7 @@ function autoplay(seed: number, maxRounds = 16, skill = 0.6) {
 
 /** Estado con Ana parada en `pos` frente a una pregunta de casilla */
 function onQuestion(pos: number) {
-  let s = createState({ seed: 5, pack, players: [{ id: "a", name: "Ana" }, { id: "b", name: "Beto" }] });
+  let s = createState({ seed: 5, pack, players: [{ id: "a", name: "Ana" }, { id: "b", name: "Beto" }], boardSize: "medium" });
   s = { ...s, players: s.players.map((p, i) => (i === 0 ? { ...p, pos } : p)) };
   s = { ...s, pending: { kind: "question", purpose: "tile", topic: null, qIndex: 0, order: [0, 1, 2, 3] } };
   const q = pack.questions[0];
@@ -51,7 +52,7 @@ describe("MediPolis (carrera)", () => {
       expect(s.pending.kind).toBe("over");
       if (s.pending.kind === "over" && s.pending.reason === "goal") {
         const winner = s.players.find((p) => p.id === (s.pending as { winnerId: string }).winnerId)!;
-        expect(winner.pos).toBe(LAST);
+        expect(winner.pos).toBe(tilesFor(s.boardSize).length - 1);
       }
     }
   });

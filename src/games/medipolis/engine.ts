@@ -26,7 +26,6 @@ export interface Tile {
 
 export const GROUP_COLORS = ["#3d8bd6", "#8f5bd0", "#e07a1f", "#2e9e5b", "#d6455d", "#c9a400"] as const;
 
-const LAYOUT = "SQQQBQQRQQCQQBAQQQCQBRQQCQQF";
 const NAMES: Record<string, [TileKind, string]> = {
   S: ["start", "Ingreso"],
   Q: ["question", "Pregunta"],
@@ -37,13 +36,33 @@ const NAMES: Record<string, [TileKind, string]> = {
   F: ["goal", "Alta médica"]
 };
 
-export const TILES: Tile[] = (() => {
+export type BoardSize = "small" | "medium" | "large";
+export type QuestionDifficulty = "easy" | "medium" | "hard";
+
+const BOARD_CONFIGS: Record<BoardSize, { grid: number; layout: string }> = {
+  small: { grid: 7, layout: "SQQQBQRQQCQQBAQQCQBRQQCF" },
+  medium: { grid: 8, layout: "SQQQBQQRQQCQQBAQQQCQBRQQCQQF" },
+  large: { grid: 10, layout: "SQQQBQQRQQCQQBAQQQQCQQBRQQCQQBQQCQRF" }
+};
+
+function buildTiles(layout: string): Tile[] {
   let g = 0;
-  return [...LAYOUT].map((ch) => {
+  return [...layout].map((ch) => {
     const [kind, name] = NAMES[ch];
     return kind === "question" ? { kind, name, group: g++ % GROUP_COLORS.length } : { kind, name };
   });
-})();
+}
+
+const TILE_CACHE: Record<BoardSize, Tile[]> = {
+  small: buildTiles(BOARD_CONFIGS.small.layout),
+  medium: buildTiles(BOARD_CONFIGS.medium.layout),
+  large: buildTiles(BOARD_CONFIGS.large.layout)
+};
+
+export const tilesFor = (size: BoardSize = "large") => TILE_CACHE[size] ?? TILE_CACHE.large;
+export const gridFor = (size: BoardSize = "large") => (BOARD_CONFIGS[size] ?? BOARD_CONFIGS.large).grid;
+
+export const TILES: Tile[] = TILE_CACHE.medium;
 
 export const BOARD_SIZE = TILES.length;
 export const LAST = BOARD_SIZE - 1;
@@ -111,6 +130,8 @@ export interface Reaction {
 export interface MState {
   rng: number;
   packId: string;
+  boardSize: BoardSize;
+  difficulty: QuestionDifficulty;
   /** Tema del pack asignado a cada color de casilla */
   topics: string[];
   players: MPlayer[];
@@ -138,7 +159,14 @@ export const PLAYER_COLORS = ["#f4606f", "#8f7ad0", "#c065d8", "#3d8bd6"];
 
 const mcqIndexes = (pack: Pack) => pack.questions.flatMap((q, i) => (q.type === "mcq" ? [i] : []));
 
-export function createState(opts: { seed: number; pack: Pack; players: { id: string; name: string; bot?: boolean; char?: number }[]; maxRounds?: number }): MState {
+export function createState(opts: {
+  seed: number;
+  pack: Pack;
+  players: { id: string; name: string; bot?: boolean; char?: number }[];
+  maxRounds?: number;
+  boardSize?: BoardSize;
+  difficulty?: QuestionDifficulty;
+}): MState {
   const rng = new Rng(opts.seed);
   const allTopics = [...new Set(mcqIndexes(opts.pack).map((i) => opts.pack.questions[i].topic))];
   const shuffled = rng.shuffle(allTopics);
@@ -146,6 +174,8 @@ export function createState(opts: { seed: number; pack: Pack; players: { id: str
   return {
     rng: rng.state,
     packId: opts.pack.id,
+    boardSize: opts.boardSize ?? "large",
+    difficulty: opts.difficulty ?? "hard",
     topics,
     players: opts.players.map((p, i) => ({ id: p.id, name: p.name, bot: p.bot, color: PLAYER_COLORS[i % PLAYER_COLORS.length], char: p.char ?? i % PLAYER_COLORS.length, pos: 0, skip: 0, correct: 0, answered: 0 })),
     current: 0,
@@ -170,8 +200,8 @@ export const actorId = (s: MState) => s.players[s.current]?.id;
 export const standings = (s: MState) => [...s.players].sort((a, b) => b.pos - a.pos || b.correct - a.correct || a.answered - b.answered);
 
 /** Refugio (o Ingreso) más cercano detrás de `pos` */
-export const refugeBehind = (pos: number) => {
-  for (let i = pos - 1; i > 0; i--) if (TILES[i].kind === "rest") return i;
+export const refugeBehind = (pos: number, tiles: Tile[] = TILES) => {
+  for (let i = pos - 1; i > 0; i--) if (tiles[i]?.kind === "rest") return i;
   return 0;
 };
 
@@ -182,6 +212,8 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
   if (action.by !== actorId(state)) return state;
 
   const s: MState = structuredClone(state);
+  const tiles = tilesFor(s.boardSize ?? "medium");
+  const lastIdx = tiles.length - 1;
   const rng = new Rng(s.rng);
   const me = s.players[s.current];
   const log = (tone: LogEntry["tone"], text: string) => {
@@ -220,19 +252,32 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
 
   /** Mueve sin activar la casilla de llegada. Devuelve true si llegó a la meta. */
   const moveBy = (p: MPlayer, n: number) => {
-    p.pos = Math.max(0, Math.min(LAST, p.pos + n));
-    return p.pos === LAST;
+    p.pos = Math.max(0, Math.min(lastIdx, p.pos + n));
+    return p.pos === lastIdx;
   };
 
   const drawQuestion = (topic: string | null) => {
     const all = mcqIndexes(pack);
+    const byDiff = (pool: number[]) => {
+      if (s.difficulty === "hard") {
+        const hard = pool.filter((i) => pack.questions[i].difficulty >= 2);
+        return hard.length ? hard : pool;
+      }
+      if (s.difficulty === "easy") {
+        const easy = pool.filter((i) => pack.questions[i].difficulty <= 1);
+        return easy.length ? easy : pool;
+      }
+      return pool;
+    };
     const fresh = (pool: number[]) => pool.filter((i) => !s.recent.includes(i));
     const byTopic = topic ? all.filter((i) => pack.questions[i].topic === topic) : all;
-    let pool = fresh(byTopic);
+    let pool = fresh(byDiff(byTopic));
+    if (!pool.length) pool = fresh(byDiff(all));
     if (!pool.length) pool = fresh(all);
     if (!pool.length) {
       s.recent = [];
-      pool = byTopic.length ? byTopic : all;
+      const diffTopic = byDiff(byTopic);
+      pool = diffTopic.length ? diffTopic : byDiff(all);
     }
     const qIndex = rng.pick(pool);
     s.recent = [qIndex, ...s.recent].slice(0, Math.max(1, Math.floor(all.length * 0.7)));
@@ -250,7 +295,7 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
   };
 
   const landOn = () => {
-    const t = TILES[me.pos];
+    const t = tiles[me.pos];
     switch (t.kind) {
       case "question":
         react(me, "neutral", "¡Pregunta!");
@@ -356,10 +401,10 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
             log("bad", `${me.name} perderá su próximo turno.`);
             break;
           case "refuge": {
-            const to = refugeBehind(me.pos);
+            const to = refugeBehind(me.pos, tiles);
             me.pos = to;
             react(me, "sad", "Al refugio…");
-            log("bad", `${me.name} vuelve a ${TILES[to].name} (casilla ${to}).`);
+            log("bad", `${me.name} vuelve a ${tiles[to].name} (casilla ${to}).`);
             break;
           }
           case "swapLast": {
@@ -379,7 +424,7 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
           case "second":
             react(me, "neutral", "¡Otra más!");
             log("info", `${me.name} tiene una segunda oportunidad.`);
-            ask("second", TILES[me.pos].group !== undefined ? s.topics[TILES[me.pos].group!] : null);
+            ask("second", tiles[me.pos].group !== undefined ? s.topics[tiles[me.pos].group!] : null);
             s.rng = rng.state;
             return s;
           case "safe":

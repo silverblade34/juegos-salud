@@ -9,9 +9,11 @@ import { getPack } from "@/core/content/packs";
 import { openRoom, roomUrl } from "@/core/rooms/api";
 import type { RoomClient, RoomSnapshot } from "@/core/rooms/roomClient";
 import { isOnlineBackend } from "@/core/backend";
+import { Character, CHARACTERS } from "@/games/medipolis/Character";
 import { Button } from "@/ui/Button";
 import { Logo } from "@/app/AppShell";
 import { NameDialog } from "./NameDialog";
+import "@/games/medipolis/medipolis.css";
 import "./rooms.css";
 
 const EMPTY: RoomSnapshot = { meta: null, members: [], isHost: false, connected: false };
@@ -25,13 +27,14 @@ export default function RoomPage() {
 
   useEffect(() => {
     if (!profile.name) return;
-    const c = openRoom(code, { id: profile.id, name: profile.name });
+    const c = openRoom(code, { id: profile.id, name: profile.name, char: profile.char });
     setClient(c);
     void c.start();
     return () => {
       c.stop();
       setClient(null);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, profile.id, profile.name]);
 
   const snap = useSyncExternalStore(
@@ -128,9 +131,10 @@ export default function RoomPage() {
           </div>
           {full && <p className="error">La sala está llena.</p>}
           <ul className="members">
-            {snap.members.map((m) => (
+            {snap.members.map((m, idx) => (
               <li key={m.id}>
                 <span className={`presence ${m.online ? "is-on" : ""}`} aria-label={m.online ? "Conectado" : "Desconectado"} />
+                <Character char={m.char ?? idx} className="mp-mini" />
                 <strong>{m.name}</strong>
                 {m.id === profile.id && <span className="subtle">tú</span>}
                 <span className="spacer" />
@@ -145,6 +149,28 @@ export default function RoomPage() {
               </li>
             ))}
           </ul>
+          <div className="field">
+            <span>Tu avatar · {CHARACTERS[profile.char]?.full ?? CHARACTERS[0].full}</span>
+            <div className="mp-avatars mp-avatars--mini" role="radiogroup" aria-label="Elige tu avatar">
+              {CHARACTERS.map((c, idx) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={profile.char === idx}
+                  className={`mp-avatar-btn ${profile.char === idx ? "is-active" : ""}`}
+                  style={{ ["--c" as string]: c.color }}
+                  onClick={() => {
+                    profile.setChar(idx);
+                    client.setChar(idx);
+                  }}
+                  title={c.full}
+                >
+                  <Character char={idx} mood={profile.char === idx ? "happy" : "neutral"} />
+                </button>
+              ))}
+            </div>
+          </div>
           {snap.isHost ? (
             <Button variant="primary" size="lg" icon={<Play size={18} />} disabled={!minOk} onClick={() => client.updateMeta({ status: "playing" })}>
               {minOk ? "Empezar partida" : minPlayers === 2 ? "Esperando a tu rival" : `Esperando jugadores (mínimo ${minPlayers})`}

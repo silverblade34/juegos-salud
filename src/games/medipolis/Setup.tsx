@@ -5,7 +5,7 @@ import { useRoomIdentity } from "@/core/identity/roomIdentity";
 import { PRICES } from "@/core/billing/pricing";
 import { Button } from "@/ui/Button";
 import { Segmented } from "@/ui/Segmented";
-import { PLAYER_COLORS, RULES } from "./engine";
+import { PLAYER_COLORS, RULES, type BoardSize, type QuestionDifficulty } from "./engine";
 import { Character, CHARACTERS } from "./Character";
 import "./medipolis.css";
 
@@ -20,6 +20,8 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
   const [chars, setChars] = useState<number[]>([0, 1, 2, 3]);
   const [rounds, setRounds] = useState<number>(RULES.defaultRounds);
   const [level, setLevel] = useState<1 | 2 | 3>(2);
+  const [boardSize, setBoardSize] = useState<BoardSize>("large");
+  const [difficulty, setDifficulty] = useState<QuestionDifficulty>("hard");
   const solo = mode === "solo";
 
   // en modo solo, los bots eligen avatares distintos al del jugador
@@ -30,7 +32,7 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
       ? [{ id: "local-0", name: names[0].trim() || "Tú" }, ...Array.from({ length: n }, (_, i) => ({ id: `bot-${i}`, name: BOT_NAMES[i], bot: true }))]
       : Array.from({ length: n }, (_, i) => ({ id: `local-${i}`, name: names[i].trim() || `Jugador ${i + 1}` }));
     const chosenChars = solo ? [chars[0], ...botChars.slice(0, n)] : chars.slice(0, n);
-    onStart(players, { rounds, botSkill: BOT_SKILL[level], chars: chosenChars.join(",") });
+    onStart(players, { rounds, botSkill: BOT_SKILL[level], boardSize, difficulty, chars: chosenChars.join(",") });
   };
 
   return (
@@ -114,6 +116,30 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
           </div>
         </>
       )}
+      <div className="field">
+        <span>Tamaño del tablero</span>
+        <Segmented<BoardSize>
+          value={boardSize}
+          onChange={setBoardSize}
+          options={[
+            { value: "small", label: "Pequeño (24)" },
+            { value: "medium", label: "Mediano (28)" },
+            { value: "large", label: "Grande (36)" }
+          ]}
+        />
+      </div>
+      <div className="field">
+        <span>Dificultad de preguntas</span>
+        <Segmented<QuestionDifficulty>
+          value={difficulty}
+          onChange={setDifficulty}
+          options={[
+            { value: "easy", label: "Fácil" },
+            { value: "medium", label: "Media" },
+            { value: "hard", label: "Difícil" }
+          ]}
+        />
+      </div>
       <div className="field">
         <span>Duración</span>
         <Segmented value={rounds} onChange={setRounds} options={[12, 16, 20].map((v) => ({ value: v, label: `Máx. ${v} rondas` }))} />

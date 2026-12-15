@@ -4,6 +4,7 @@ import { PRICES } from "@/core/billing/pricing";
 import { BroadcastTransport } from "./broadcastTransport";
 import { RoomClient } from "./roomClient";
 import { SupabaseTransport } from "./supabaseTransport";
+import type { GameOptions } from "@/core/games/types";
 import type { MemberInfo, RoomMeta } from "./types";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin O/0/I/1 para evitar confusiones
@@ -17,7 +18,7 @@ export const roomUrl = (code: string) => `${location.origin}/sala/${code}`;
 
 export type CreateRoomResult = { ok: true; code: string; usedFree: boolean } | { ok: false; reason: "no-credits" | "error"; message: string };
 
-export async function createRoom(opts: { gameId: string; gameTitle: string; packId?: string; maxPlayers: number; host: MemberInfo }): Promise<CreateRoomResult> {
+export async function createRoom(opts: { gameId: string; gameTitle: string; packId?: string; options?: GameOptions; maxPlayers: number; host: MemberInfo }): Promise<CreateRoomResult> {
   if (supabase) {
     // El servidor cobra créditos y crea la sala en una sola transacción (ver supabase/migrations).
     const { data, error } = await supabase.rpc("create_room", {
@@ -41,13 +42,14 @@ export async function createRoom(opts: { gameId: string; gameTitle: string; pack
   return { ok: true, code, usedFree: pay.usedFree };
 }
 
-function seedMeta(code: string, opts: { gameId: string; packId?: string; maxPlayers: number; host: MemberInfo }) {
+function seedMeta(code: string, opts: { gameId: string; packId?: string; options?: GameOptions; maxPlayers: number; host: MemberInfo }) {
   const now = Date.now();
   const meta: RoomMeta = {
     code,
     hostId: opts.host.id,
     gameId: opts.gameId,
     packId: opts.packId,
+    options: opts.options,
     status: "lobby",
     members: [opts.host],
     maxPlayers: opts.maxPlayers,

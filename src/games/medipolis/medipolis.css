@@ -117,8 +117,8 @@
 
 .mp-pawns { position: absolute; inset: 14px; z-index: 7; transform-style: preserve-3d; pointer-events: none; }
 .mp-pawn {
-  position: absolute; width: 12.5%; aspect-ratio: 100 / 110; transform: translate(-50%, -100%); transform-style: preserve-3d;
-  transition: left 0.22s ease-in-out, top 0.22s ease-in-out, width 0.3s;
+  position: absolute; width: 10%; aspect-ratio: 100 / 110; transform: translate(-50%, -100%); transform-style: preserve-3d;
+  transition: left 0.28s ease-out, top 0.28s ease-out, width 0.3s;
 }
 .mp-pawn.is-crowded { width: 9%; }
 .mp-pawn__shadow { position: absolute; left: 14%; right: 14%; bottom: -9%; height: 20%; border-radius: 50%; background: radial-gradient(rgb(0 0 0 / 0.7), transparent 70%); }

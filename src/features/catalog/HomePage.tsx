@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Gamepad2, Gift, Smartphone, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Gamepad2, Smartphone, Sparkles, Users } from "lucide-react";
 import { GAMES } from "@/core/games/registry";
 import { CAREERS } from "@/core/content/careers";
 import { useProfile } from "@/core/identity/profile";
 import type { GameMode } from "@/core/games/types";
 import { useSession } from "@/core/auth/session";
 import { useWallet } from "@/core/billing/wallet";
-import { PRICES } from "@/core/billing/pricing";
-import { openLogin } from "@/features/account/loginPrompt";
 import { Button } from "@/ui/Button";
 import { Segmented } from "@/ui/Segmented";
 import { Mascot, type MascotMood } from "@/ui/mascot/Mascot";
@@ -112,7 +110,7 @@ export default function HomePage() {
             celular.
           </p>
 
-          {status === "signed-in" ? (
+          {status === "signed-in" && (
             <div className="hero__hello">
               <Mascot mood="happy" size={44} title="" />
               <div>
@@ -122,15 +120,6 @@ export default function HomePage() {
                 </span>
               </div>
             </div>
-          ) : (
-            <button className="hero__gift" onClick={() => openLogin()}>
-              <Gift size={20} />
-              <span>
-                <strong>Entra con Google y recibe {PRICES.welcomeCredits} créditos</strong>
-                <small>+{PRICES.dailyBonus} de regalo cada día que vuelves</small>
-              </span>
-              <ArrowRight size={18} />
-            </button>
           )}
 
           <div className="hero__ctas">

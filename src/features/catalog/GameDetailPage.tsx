@@ -14,6 +14,7 @@ import { useSession } from "@/core/auth/session";
 import { LoginModal } from "@/features/account/Login";
 import { Button } from "@/ui/Button";
 import { CostTag } from "@/ui/CostTag";
+import { Segmented } from "@/ui/Segmented";
 import { NameDialog } from "@/features/rooms/NameDialog";
 import { GameCoverArt } from "./GameCard";
 import "./catalog.css";
@@ -40,6 +41,8 @@ export default function GameDetailPage() {
   const packs = useMemo(() => (career ? PACKS.filter((p) => p.careers.includes(career)) : PACKS), [career]);
   const [chosenPack, setPackId] = useState<string | undefined>(() => (gameId === "medipolis" ? "hematologia-basica" : undefined));
   const packId = chosenPack && packs.some((p) => p.id === chosenPack) ? chosenPack : packs[0]?.id;
+  const [boardSize, setBoardSize] = useState<"small" | "medium" | "large">("large");
+  const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("hard");
   const [askName, setAskName] = useState(false);
   const [busy, setBusy] = useState(false);
   const signedIn = useSession((s) => s.status === "signed-in");
@@ -71,7 +74,14 @@ export default function GameDetailPage() {
     }
     setBusy(true);
     setError(null);
-    const res = await createRoom({ gameId: game.id, gameTitle: game.title, packId, maxPlayers: game.maxPlayers, host: { id: profile.id, name } });
+    const res = await createRoom({
+      gameId: game.id,
+      gameTitle: game.title,
+      packId,
+      options: game.id === "medipolis" ? { boardSize, difficulty } : undefined,
+      maxPlayers: game.maxPlayers,
+      host: { id: profile.id, name, char: profile.char }
+    });
     setBusy(false);
     if (res.ok) nav(`/sala/${res.code}`);
     else setError(res.message);
@@ -158,6 +168,34 @@ export default function GameDetailPage() {
                     <CostTag cost={roomCost} label="Gratis esta semana" />
                   </div>
                   <p className="muted">Comparte el link y cada uno juega desde su celular. Paga solo quien crea la sala; revanchas incluidas por {PRICES.roomDurationHours} h.</p>
+                  {game.id === "medipolis" && (
+                    <div className="stack" style={{ ["--gap" as string]: "10px", marginBottom: 4 }}>
+                      <div className="field">
+                        <span>Tamaño del tablero</span>
+                        <Segmented
+                          value={boardSize}
+                          onChange={setBoardSize}
+                          options={[
+                            { value: "small", label: "Pequeño (24)" },
+                            { value: "medium", label: "Mediano (28)" },
+                            { value: "large", label: "Grande (36)" }
+                          ]}
+                        />
+                      </div>
+                      <div className="field">
+                        <span>Dificultad de preguntas</span>
+                        <Segmented
+                          value={difficulty}
+                          onChange={setDifficulty}
+                          options={[
+                            { value: "easy", label: "Fácil" },
+                            { value: "medium", label: "Media" },
+                            { value: "hard", label: "Difícil" }
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  )}
                   {balance >= roomCost ? (
                     <Button variant="primary" block disabled={busy} onClick={() => (!signedIn ? setLogin(true) : profile.name ? doCreateRoom() : setAskName(true))}>
                       {busy ? "Creando sala" : "Crear sala y compartir link"}

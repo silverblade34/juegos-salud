@@ -1,6 +1,9 @@
+import type { GameOptions } from "@/core/games/types";
+
 export interface MemberInfo {
   id: string;
   name: string;
+  char?: number;
 }
 
 export interface RoomMember extends MemberInfo {
@@ -16,6 +19,7 @@ export interface RoomMeta {
   hostId: string;
   gameId: string;
   packId?: string;
+  options?: GameOptions;
   status: RoomStatus;
   members: MemberInfo[];
   maxPlayers: number;
@@ -27,6 +31,7 @@ export interface RoomMeta {
  *  acciones y el anfitrión responde con el estado completo versionado. */
 export type RoomMessage =
   | { t: "sync-request"; from: MemberInfo }
+  | { t: "set-char"; id: string; char: number }
   | { t: "meta"; meta: RoomMeta }
   | { t: "state"; v: number; state: unknown }
   | { t: "action"; from: string; action: unknown };
@@ -46,6 +51,7 @@ export interface RoomSession {
   me: MemberInfo;
   isHost: boolean;
   members: RoomMember[];
+  readonly options?: GameOptions;
   publishState(state: unknown): void;
   sendAction(action: unknown): void;
   onState(cb: (state: unknown) => void): () => void;

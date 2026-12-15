@@ -2,16 +2,21 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Coins, Gift, Sparkles } from "lucide-react";
 import { signInAsGuest, useSession } from "@/core/auth/session";
+import { useProfile } from "@/core/identity/profile";
 import { PRICES } from "@/core/billing/pricing";
+import { Character, CHARACTERS } from "@/games/medipolis/Character";
 import { Mascot } from "@/ui/mascot/Mascot";
 import { FunLoader } from "@/ui/mascot/FunLoader";
 import { Button } from "@/ui/Button";
 import { Modal } from "@/ui/Modal";
+import "@/games/medipolis/medipolis.css";
 import "./account.css";
 
-/** Tarjeta de acceso: apodo como invitado (con 30 créditos) */
+/** Tarjeta de acceso: apodo + avatar como invitado (con 30 créditos) */
 export function LoginPanel({ title = "Entra para jugar", reason }: { title?: string; reason?: string }) {
   const [nick, setNick] = useState("");
+  const char = useProfile((s) => s.char);
+  const setChar = useProfile((s) => s.setChar);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const guest = async (e: React.FormEvent) => {
@@ -62,6 +67,25 @@ export function LoginPanel({ title = "Entra para jugar", reason }: { title?: str
           placeholder="Escribe tu apodo (ej. Michell)"
           aria-label="Tu apodo"
         />
+        <div className="field">
+          <span>Elige tu avatar · {CHARACTERS[char]?.full ?? CHARACTERS[0].full}</span>
+          <div className="mp-avatars mp-avatars--mini" role="radiogroup" aria-label="Elige tu avatar">
+            {CHARACTERS.map((c, idx) => (
+              <button
+                key={c.name}
+                type="button"
+                role="radio"
+                aria-checked={char === idx}
+                className={`mp-avatar-btn ${char === idx ? "is-active" : ""}`}
+                style={{ ["--c" as string]: c.color }}
+                onClick={() => setChar(idx)}
+                title={c.full}
+              >
+                <Character char={idx} mood={char === idx ? "happy" : "neutral"} />
+              </button>
+            ))}
+          </div>
+        </div>
         <Button type="submit" variant="primary" size="lg" block disabled={!nick.trim() || busy}>
           {busy ? "Entrando…" : "Entrar como invitado"}
         </Button>

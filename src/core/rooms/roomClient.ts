@@ -35,7 +35,7 @@ export class RoomClient {
 
   constructor(
     readonly code: string,
-    readonly me: MemberInfo,
+    public me: MemberInfo,
     private transport: RoomTransport
   ) {
     const self = this;
@@ -47,6 +47,9 @@ export class RoomClient {
       },
       get members() {
         return self.snapshot.members;
+      },
+      get options() {
+        return self.meta?.options;
       },
       publishState: (s) => this.publishState(s),
       sendAction: (a) => this.sendAction(a),
@@ -124,6 +127,16 @@ export class RoomClient {
     this.updateMeta({ members: this.meta.members.filter((m) => m.id !== id) });
   }
 
+  /** Cualquier jugador en el lobby puede cambiar su avatar */
+  setChar(char: number) {
+    this.me = { ...this.me, char };
+    if (this.isHost && this.meta) {
+      this.updateMeta({ members: this.meta.members.map((m) => (m.id === this.me.id ? { ...m, char } : m)) });
+    } else {
+      this.transport.send({ t: "set-char", id: this.me.id, char });
+    }
+  }
+
   private publishState(state: unknown) {
     if (!this.isHost) return;
     this.state = state;
@@ -146,9 +159,17 @@ export class RoomClient {
         if (!known && this.meta.status === "lobby" && this.meta.members.length < this.meta.maxPlayers) {
           this.meta = { ...this.meta, members: [...this.meta.members, m.from] };
           this.persist();
+        } else if (known && m.from.char !== undefined) {
+          this.meta = { ...this.meta, members: this.meta.members.map((x) => (x.id === m.from.id ? { ...x, char: m.from.char } : x)) };
+          this.persist();
         }
         this.broadcastAll();
         this.emit();
+        return;
+      }
+      case "set-char": {
+        if (!this.isHost || !this.meta) return;
+        this.updateMeta({ members: this.meta.members.map((x) => (x.id === m.id ? { ...x, char: m.char } : x)) });
         return;
       }
       case "meta":
