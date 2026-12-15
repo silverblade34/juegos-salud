@@ -5,9 +5,13 @@ export type Mood = "neutral" | "happy" | "sad";
 
 export const CHARACTERS = [
   { name: "Pulsito", full: "Pulsito", color: "#f4606f" },
+  { name: "Eri", full: "Eri el Eritrocito", color: "#e63946" },
   { name: "Neutro", full: "Neutro el Neutrófilo", color: "#8f7ad0" },
   { name: "Plaqui", full: "Plaqui la Plaqueta", color: "#c065d8" },
-  { name: "Linfo", full: "Linfo el Linfocito", color: "#3d8bd6" }
+  { name: "Linfo", full: "Linfo el Linfocito", color: "#3d8bd6" },
+  { name: "Macro", full: "Macro el Macrófago", color: "#14b8a6" },
+  { name: "Capi", full: "Capi la Cápsula", color: "#f97316" },
+  { name: "Baci", full: "Baci el Bacilo", color: "#eab308" }
 ] as const;
 
 function Face({ cx, cy, mood }: { cx: number; cy: number; mood: Mood }) {
@@ -69,9 +73,10 @@ const Feet = ({ c }: { c: string }) => (
 const Arms = ({ c }: { c: string }) => <path d="M14 64q-9 4-8 14M86 64q9 4 8 14" stroke={c} strokeWidth="5" fill="none" strokeLinecap="round" />;
 const Shine = () => <ellipse cx="34" cy="30" rx="10" ry="5" fill="#fff" opacity=".4" transform="rotate(-28 34 30)" />;
 
-/** Personaje de pie: 0 es Pulsito (la mascota), el resto células sanguíneas con cara. Caja 100×110, pies abajo. */
+/** Personaje de pie: 0 es Pulsito (la mascota), el resto avatares médicos y células. Caja 100×110, pies abajo. */
 export function Character({ char, mood = "neutral", className = "" }: { char: number; mood?: Mood; className?: string }) {
-  const k = ((char % 4) + 4) % 4;
+  const n = CHARACTERS.length;
+  const k = ((char % n) + n) % n;
   if (k === 0) {
     return (
       <span className={`mp-char mp-char--pulsito ${className}`} aria-hidden>
@@ -82,11 +87,11 @@ export function Character({ char, mood = "neutral", className = "" }: { char: nu
   return <CellCharacter k={k} mood={mood} className={className} />;
 }
 
-/** Eri el Eritrocito (k=0 de reserva), Neutro, Plaqui y Linfo */
+/** Avatares celulares y médicos (1..7) */
 function CellCharacter({ k, mood, className }: { k: number; mood: Mood; className: string }) {
   const u = useId().replace(/:/g, "");
   let body;
-  if (k === 0) {
+  if (k === 1) {
     body = (
       <>
         <defs>
@@ -104,7 +109,7 @@ function CellCharacter({ k, mood, className }: { k: number; mood: Mood; classNam
         <Face cx={50} cy={54} mood={mood} />
       </>
     );
-  } else if (k === 1) {
+  } else if (k === 2) {
     body = (
       <>
         <defs>
@@ -131,7 +136,7 @@ function CellCharacter({ k, mood, className }: { k: number; mood: Mood; classNam
         <Face cx={50} cy={60} mood={mood} />
       </>
     );
-  } else if (k === 2) {
+  } else if (k === 3) {
     body = (
       <>
         <defs>
@@ -153,7 +158,7 @@ function CellCharacter({ k, mood, className }: { k: number; mood: Mood; classNam
         <Face cx={50} cy={60} mood={mood} />
       </>
     );
-  } else {
+  } else if (k === 4) {
     body = (
       <>
         <defs>
@@ -165,6 +170,54 @@ function CellCharacter({ k, mood, className }: { k: number; mood: Mood; classNam
         <circle cx="50" cy="56" r="40" fill={`url(#${u})`} />
         <circle cx="50" cy="58" r="31" fill={`url(#${u}n)`} />
         <path d="M94 82V66m0 0-7-10m7 10 7-10" stroke="#ffd34d" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+        <Shine />
+        <Face cx={50} cy={56} mood={mood} />
+      </>
+    );
+  } else if (k === 5) {
+    body = (
+      <>
+        <defs>
+          <Grad id={u} a="#a7f3d0" b="#2dd4bf" c="#0f766e" />
+        </defs>
+        <Feet c="#0f766e" />
+        <Arms c="#14b8a6" />
+        <path d="M50 15C65 10 79 20 84 32C94 38 94 56 85 66C90 80 76 95 60 92C48 99 30 94 24 82C11 76 9 56 17 44C14 28 31 18 50 15Z" fill={`url(#${u})`} />
+        <ellipse cx="42" cy="34" rx="12" ry="8" fill="#0f766e" opacity=".35" transform="rotate(-18 42 34)" />
+        <circle cx="72" cy="74" r="4.5" fill="#99f6e4" opacity=".6" />
+        <circle cx="28" cy="72" r="3.5" fill="#99f6e4" opacity=".5" />
+        <Shine />
+        <Face cx={50} cy={57} mood={mood} />
+      </>
+    );
+  } else if (k === 6) {
+    body = (
+      <>
+        <defs>
+          <Grad id={u} a="#fed7aa" b="#fb923c" c="#c2410c" />
+          <Grad id={`${u}b`} a="#ffffff" b="#e2e8f0" c="#94a3b8" />
+        </defs>
+        <Feet c="#9a3412" />
+        <Arms c="#ea580c" />
+        <rect x="23" y="16" width="54" height="80" rx="27" fill={`url(#${u}b)`} />
+        <path d="M23 54h54v15a27 27 0 0 1-54 0z" fill={`url(#${u})`} />
+        <path d="M46 27h8v14h-8zM43 31h14v6H43z" fill="#ef4444" opacity=".85" />
+        <Shine />
+        <Face cx={50} cy={58} mood={mood} />
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <defs>
+          <Grad id={u} a="#fef08a" b="#facc15" c="#a16207" />
+        </defs>
+        <path d="M24 22q-9-9-14-3M76 22q9-9 14-3M16 80q-10 8-5 15M84 80q10 8 5 15" stroke="#ca8a04" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+        <Feet c="#854d0e" />
+        <Arms c="#ca8a04" />
+        <rect x="20" y="20" width="60" height="72" rx="30" fill={`url(#${u})`} />
+        <circle cx="34" cy="34" r="4" fill="#ca8a04" opacity=".35" />
+        <circle cx="68" cy="76" r="5" fill="#ca8a04" opacity=".35" />
         <Shine />
         <Face cx={50} cy={56} mood={mood} />
       </>

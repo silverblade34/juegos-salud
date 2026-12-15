@@ -138,7 +138,7 @@ export const PLAYER_COLORS = ["#f4606f", "#8f7ad0", "#c065d8", "#3d8bd6"];
 
 const mcqIndexes = (pack: Pack) => pack.questions.flatMap((q, i) => (q.type === "mcq" ? [i] : []));
 
-export function createState(opts: { seed: number; pack: Pack; players: { id: string; name: string; bot?: boolean }[]; maxRounds?: number }): MState {
+export function createState(opts: { seed: number; pack: Pack; players: { id: string; name: string; bot?: boolean; char?: number }[]; maxRounds?: number }): MState {
   const rng = new Rng(opts.seed);
   const allTopics = [...new Set(mcqIndexes(opts.pack).map((i) => opts.pack.questions[i].topic))];
   const shuffled = rng.shuffle(allTopics);
@@ -147,7 +147,7 @@ export function createState(opts: { seed: number; pack: Pack; players: { id: str
     rng: rng.state,
     packId: opts.pack.id,
     topics,
-    players: opts.players.map((p, i) => ({ id: p.id, name: p.name, bot: p.bot, color: PLAYER_COLORS[i % PLAYER_COLORS.length], char: i % PLAYER_COLORS.length, pos: 0, skip: 0, correct: 0, answered: 0 })),
+    players: opts.players.map((p, i) => ({ id: p.id, name: p.name, bot: p.bot, color: PLAYER_COLORS[i % PLAYER_COLORS.length], char: p.char ?? i % PLAYER_COLORS.length, pos: 0, skip: 0, correct: 0, answered: 0 })),
     current: 0,
     round: 1,
     maxRounds: opts.maxRounds ?? RULES.defaultRounds,

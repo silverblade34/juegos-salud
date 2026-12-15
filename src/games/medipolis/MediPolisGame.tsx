@@ -111,7 +111,9 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
 
   const [state, setState] = useState<MState | null>(() => {
     if (room) return (room.lastState() as MState | undefined) ?? null;
-    return createState({ seed: randomSeed(), pack, players: localPlayers ?? [], maxRounds: rounds });
+    const chars = typeof options?.chars === "string" ? options.chars.split(",").map(Number) : [];
+    const players = (localPlayers ?? []).map((pl, i) => ({ ...pl, char: Number.isFinite(chars[i]) ? chars[i] : undefined }));
+    return createState({ seed: randomSeed(), pack, players, maxRounds: rounds });
   });
   const [muted, setMutedState] = useState(isMuted());
   // Pulsito explica el juego al entrar (si la partida recién empieza)
@@ -219,7 +221,7 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
   };
 
   const playAgain = () => {
-    const fresh = createState({ seed: randomSeed(), pack, players: state.players.map((pl) => ({ id: pl.id, name: pl.name, bot: pl.bot })), maxRounds: state.maxRounds });
+    const fresh = createState({ seed: randomSeed(), pack, players: state.players.map((pl) => ({ id: pl.id, name: pl.name, bot: pl.bot, char: pl.char })), maxRounds: state.maxRounds });
     if (room) room.isHost && room.publishState(fresh);
     else setState(fresh);
   };

@@ -17,15 +17,20 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
   const identity = useRoomIdentity();
   const [n, setN] = useState(mode === "solo" ? 2 : 2);
   const [names, setNames] = useState<string[]>(() => [identity.name || "Jugador 1", "Jugador 2", "Jugador 3", "Jugador 4"]);
+  const [chars, setChars] = useState<number[]>([0, 1, 2, 3]);
   const [rounds, setRounds] = useState<number>(RULES.defaultRounds);
   const [level, setLevel] = useState<1 | 2 | 3>(2);
   const solo = mode === "solo";
+
+  // en modo solo, los bots eligen avatares distintos al del jugador
+  const botChars = CHARACTERS.map((_, idx) => idx).filter((idx) => idx !== chars[0]);
 
   const start = () => {
     const players = solo
       ? [{ id: "local-0", name: names[0].trim() || "Tú" }, ...Array.from({ length: n }, (_, i) => ({ id: `bot-${i}`, name: BOT_NAMES[i], bot: true }))]
       : Array.from({ length: n }, (_, i) => ({ id: `local-${i}`, name: names[i].trim() || `Jugador ${i + 1}` }));
-    onStart(players, { rounds, botSkill: BOT_SKILL[level] });
+    const chosenChars = solo ? [chars[0], ...botChars.slice(0, n)] : chars.slice(0, n);
+    onStart(players, { rounds, botSkill: BOT_SKILL[level], chars: chosenChars.join(",") });
   };
 
   return (
@@ -33,9 +38,29 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
       {solo ? (
         <>
           <label className="mp-setup__slot" style={{ ["--c" as string]: PLAYER_COLORS[0] }}>
-            <Character char={0} />
+            <Character char={chars[0]} />
             <input className="input" value={names[0]} maxLength={16} aria-label="Tu nombre" onChange={(e) => setNames((p) => [e.target.value, ...p.slice(1)])} />
           </label>
+          <div className="field">
+            <span>Elige tu avatar · {CHARACTERS[chars[0]].full}</span>
+            <div className="mp-avatars" role="radiogroup" aria-label="Elige tu avatar">
+              {CHARACTERS.map((c, idx) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={chars[0] === idx}
+                  className={`mp-avatar-btn ${chars[0] === idx ? "is-active" : ""}`}
+                  style={{ ["--c" as string]: c.color }}
+                  onClick={() => setChars((p) => [idx, ...p.slice(1)])}
+                  title={c.full}
+                >
+                  <Character char={idx} mood={chars[0] === idx ? "happy" : "neutral"} />
+                  <span>{c.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="field">
             <span>Rivales controlados por la máquina</span>
             <Segmented value={n} onChange={setN} options={[1, 2, 3].map((v) => ({ value: v, label: `${v} ${v === 1 ? "bot" : "bots"}` }))} />
@@ -45,11 +70,14 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
             <Segmented<1 | 2 | 3> value={level} onChange={setLevel} options={[{ value: 1, label: "Interno" }, { value: 2, label: "Residente" }, { value: 3, label: "Especialista" }]} />
           </div>
           <div className="mp-setup__bots">
-            {Array.from({ length: n }, (_, i) => (
-              <span key={i} className="mp-chip" style={{ ["--c" as string]: PLAYER_COLORS[i + 1] }}>
-                <Character char={i + 1} /> {BOT_NAMES[i]} · {CHARACTERS[i + 1].name}
-              </span>
-            ))}
+            {Array.from({ length: n }, (_, i) => {
+              const bc = botChars[i];
+              return (
+                <span key={i} className="mp-chip" style={{ ["--c" as string]: PLAYER_COLORS[i + 1] }}>
+                  <Character char={bc} /> {BOT_NAMES[i]} · {CHARACTERS[bc].name}
+                </span>
+              );
+            })}
           </div>
         </>
       ) : (
@@ -60,10 +88,28 @@ export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {
           </div>
           <div className="mp-setup__grid">
             {Array.from({ length: n }, (_, i) => (
-              <label key={i} className="mp-setup__slot" style={{ ["--c" as string]: PLAYER_COLORS[i] }}>
-                <Character char={i} />
-                <input className="input" value={names[i]} maxLength={16} aria-label={`Nombre del jugador ${i + 1}`} onChange={(e) => setNames((p) => p.map((x, j) => (j === i ? e.target.value : x)))} />
-              </label>
+              <div key={i} className="mp-setup__card" style={{ ["--c" as string]: PLAYER_COLORS[i] }}>
+                <label className="mp-setup__slot" style={{ ["--c" as string]: PLAYER_COLORS[i] }}>
+                  <Character char={chars[i]} />
+                  <input className="input" value={names[i]} maxLength={16} aria-label={`Nombre del jugador ${i + 1}`} onChange={(e) => setNames((p) => p.map((x, j) => (j === i ? e.target.value : x)))} />
+                </label>
+                <div className="mp-avatars mp-avatars--mini" role="radiogroup" aria-label={`Avatar de ${names[i] || `Jugador ${i + 1}`}`}>
+                  {CHARACTERS.map((c, idx) => (
+                    <button
+                      key={c.name}
+                      type="button"
+                      role="radio"
+                      aria-checked={chars[i] === idx}
+                      className={`mp-avatar-btn ${chars[i] === idx ? "is-active" : ""}`}
+                      style={{ ["--c" as string]: c.color }}
+                      onClick={() => setChars((p) => p.map((x, j) => (j === i ? idx : x)))}
+                      title={c.full}
+                    >
+                      <Character char={idx} mood={chars[i] === idx ? "happy" : "neutral"} />
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </>
