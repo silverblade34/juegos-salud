@@ -2,6 +2,9 @@
 .shell > main { flex: 1; }
 .page-loading { min-height: 100dvh; }
 .topbar__login { min-height: 36px; }
+.topbar__refresh { min-height: 36px; }
+.topbar__refresh.is-busy svg { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .topbar { position: sticky; top: 0; z-index: 20; background: rgb(11 18 32 / 0.75); backdrop-filter: blur(12px) saturate(1.4); border-bottom: 1px solid var(--border); }
 .topbar__in { display: flex; align-items: center; gap: 20px; height: 64px; }
 .logo { display: inline-flex; align-items: center; gap: 6px; font: 700 20px var(--font-display); letter-spacing: -0.03em; }
@@ -24,6 +27,7 @@
 @media (max-width: 720px) {
   .topbar__in { gap: 10px; height: 58px; }
   .topbar__nav { display: none; }
+  .topbar__refresh span { display: none; }
   .credits-pill span { display: none; }
   .shell { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .tabbar {

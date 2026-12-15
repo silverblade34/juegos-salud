@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Coins, DoorOpen, Gamepad2, LogIn, LogOut, UserRound, Wallet } from "lucide-react";
+import { Coins, DoorOpen, Gamepad2, LogIn, LogOut, RefreshCw, UserRound, Wallet } from "lucide-react";
 import { useWallet } from "@/core/billing/wallet";
 import { signOut, useSession } from "@/core/auth/session";
 import { LoginModal } from "@/features/account/Login";
@@ -67,6 +67,40 @@ function AccountButton({ onLogin }: { onLogin: () => void }) {
   );
 }
 
+function RefreshAppButton() {
+  const [busy, setBusy] = useState(false);
+  const refresh = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg) {
+        await reg.update();
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      }
+    } catch {
+      // si falla la consulta al SW, igual recargamos la página
+    }
+    window.location.reload();
+  };
+  return (
+    <button
+      type="button"
+      className={`btn btn--sm btn--ghost topbar__refresh ${busy ? "is-busy" : ""}`}
+      onClick={refresh}
+      disabled={busy}
+      title="Buscar y aplicar actualizaciones"
+      aria-label="Actualizar aplicación"
+    >
+      <RefreshCw size={15} />
+      <span>Actualizar</span>
+    </button>
+  );
+}
+
 export function AppShell() {
   const balance = useWallet((s) => s.balance);
   const signedIn = useSession((s) => s.status === "signed-in");
@@ -88,6 +122,7 @@ export function AppShell() {
             </NavLink>
           </nav>
           <div className="spacer" />
+          <RefreshAppButton />
           {signedIn && (
             <Link to="/creditos" className="credits-pill" aria-label={`${balance} créditos`}>
               <Coins size={16} />

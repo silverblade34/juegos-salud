@@ -16,7 +16,7 @@ export interface Account {
   name: string;
   email: string | null;
   avatar: string | null;
-  provider: "google" | "demo";
+  provider: "google" | "guest" | "demo";
 }
 
 type Status = "loading" | "signed-out" | "signed-in";
@@ -39,12 +39,13 @@ export const isSignedIn = () => useSession.getState().status === "signed-in";
 
 const fromSupabase = (s: Session): Account => {
   const m = s.user.user_metadata ?? {};
+  const guest = !!s.user.is_anonymous;
   return {
     id: s.user.id,
-    name: (m.full_name || m.name || s.user.email?.split("@")[0] || "Estudiante") as string,
-    email: s.user.email ?? null,
-    avatar: (m.avatar_url || m.picture || null) as string | null,
-    provider: "google"
+    name: guest ? "Invitado" : (m.full_name || m.name || s.user.email?.split("@")[0] || "Estudiante") as string,
+    email: guest ? null : (s.user.email ?? null),
+    avatar: guest ? null : ((m.avatar_url || m.picture || null) as string | null),
+    provider: guest ? "guest" : "google"
   };
 };
 
@@ -67,8 +68,17 @@ export function initSession() {
     apply(useSession.getState().demo ?? signInDemo("Invitado"));
     return;
   }
-  supabase.auth.getSession().then(({ data }) => apply(data.session ? fromSupabase(data.session) : (useSession.getState().demo ?? signInDemo("Invitado"))));
-  supabase.auth.onAuthStateChange((_e, s) => apply(s ? fromSupabase(s) : (useSession.getState().demo ?? signInDemo("Invitado"))));
+  const sb = supabase;
+  sb.auth.getSession().then(async ({ data }) => {
+    if (data.session) {
+      apply(fromSupabase(data.session));
+      return;
+    }
+    const { data: anon, error } = await sb.auth.signInAnonymously();
+    if (!error && anon.session) apply(fromSupabase(anon.session));
+    else apply(useSession.getState().demo ?? signInDemo("Invitado"));
+  });
+  sb.auth.onAuthStateChange((_e, s) => apply(s ? fromSupabase(s) : (useSession.getState().demo ?? signInDemo("Invitado"))));
 }
 
 /** Inicia sesión con Google. Al volver de Google se regresa a `returnTo`. */

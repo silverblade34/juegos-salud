@@ -1,14 +1,23 @@
-import { useEffect } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
+import { RefreshCw } from "lucide-react";
+import { Button } from "@/ui/Button";
 
-/** Aplica automáticamente nuevas versiones de la app al detectarse */
+/** Avisa cuando hay una versión nueva de la app descargada */
 export function UpdatePrompt() {
   const {
-    needRefresh: [needRefresh],
+    needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker
   } = useRegisterSW();
-  useEffect(() => {
-    if (needRefresh) updateServiceWorker(true);
-  }, [needRefresh, updateServiceWorker]);
-  return null;
+  if (!needRefresh) return null;
+  return (
+    <div className="toast panel toast--top" role="status">
+      <span>Hay una nueva versión disponible.</span>
+      <Button size="sm" variant="primary" icon={<RefreshCw size={16} />} onClick={() => updateServiceWorker(true)}>
+        Actualizar
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>
+        Luego
+      </Button>
+    </div>
+  );
 }

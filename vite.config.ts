@@ -36,7 +36,7 @@ export default defineConfig({
     react(),
     coverCapture(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       includeAssets: ["icons/*.svg", "icons/*.png"],
       manifest: {
         name: "SaludPlay — Juegos para estudiar salud",
@@ -60,8 +60,6 @@ export default defineConfig({
         ]
       },
       workbox: {
-        skipWaiting: true,
-        clientsClaim: true,
         globPatterns: ["**/*.{js,css,html,svg,woff2,json,webp}"],
         // los pacientes 3D (~1.5 MB c/u) se cachean al usarse, no al instalar
         globIgnores: ["models/**", "basis/**"],
