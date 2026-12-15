@@ -29,6 +29,7 @@ export class RoomClient {
   private actionCbs = new Set<(a: unknown, from: string) => void>();
   private hostMissingSince: number | null = null;
   private watchdog?: number;
+  private syncTimer?: number;
   private snapshot: RoomSnapshot = { meta: null, members: [], isHost: false, connected: false };
   readonly session: RoomSession;
 
@@ -85,13 +86,21 @@ export class RoomClient {
       this.error = (e as Error).message;
     }
     if (this.isHost) this.broadcastAll();
-    else this.transport.send({ t: "sync-request", from: this.me });
+    else {
+      const ask = () => this.transport.send({ t: "sync-request", from: this.me });
+      ask();
+      this.syncTimer = window.setInterval(() => {
+        if (this.meta) clearInterval(this.syncTimer);
+        else if (this.connected) ask();
+      }, 1500);
+    }
     this.watchdog = window.setInterval(() => this.checkHost(), 2000);
     this.emit();
   }
 
   stop() {
     clearInterval(this.watchdog);
+    clearInterval(this.syncTimer);
     this.transport.close();
   }
 
@@ -144,6 +153,7 @@ export class RoomClient {
       }
       case "meta":
         this.meta = m.meta;
+        clearInterval(this.syncTimer);
         this.emit();
         return;
       case "state":

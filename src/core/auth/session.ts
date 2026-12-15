@@ -78,7 +78,10 @@ export function initSession() {
     if (!error && anon.session) apply(fromSupabase(anon.session));
     else apply(useSession.getState().demo ?? signInDemo("Invitado"));
   });
-  sb.auth.onAuthStateChange((_e, s) => apply(s ? fromSupabase(s) : (useSession.getState().demo ?? signInDemo("Invitado"))));
+  sb.auth.onAuthStateChange((event, s) => {
+    if (s) apply(fromSupabase(s));
+    else if (event === "SIGNED_OUT") apply(null);
+  });
 }
 
 /** Inicia sesión con Google. Al volver de Google se regresa a `returnTo`. */
