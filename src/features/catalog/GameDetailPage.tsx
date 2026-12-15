@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bot, Coins, Link2, Play, Smartphone } from "lucide-react";
+import { ArrowLeft, Bot, Coins, Link2, Play } from "lucide-react";
 import { getGame } from "@/core/games/registry";
 import { PACKS } from "@/core/content/packs";
 import { CAREERS, careerLabel } from "@/core/content/careers";
@@ -30,9 +30,15 @@ export default function GameDetailPage() {
   const setProfileCareer = useProfile((s) => s.setCareer);
   const balance = useWallet((s) => s.balance);
   const freeLeft = useWallet((s) => s.freeRoomsLeft());
-  const [career, setCareer] = useState<CareerId | null>(profileCareer && CAREERS_WITH_PACKS.some((c) => c.id === profileCareer) ? profileCareer : null);
+  const defaultCareer: CareerId | null =
+    profileCareer && CAREERS_WITH_PACKS.some((c) => c.id === profileCareer)
+      ? profileCareer
+      : gameId === "medipolis"
+        ? "laboratorio-clinico"
+        : null;
+  const [career, setCareer] = useState<CareerId | null>(defaultCareer);
   const packs = useMemo(() => (career ? PACKS.filter((p) => p.careers.includes(career)) : PACKS), [career]);
-  const [chosenPack, setPackId] = useState<string | undefined>(undefined);
+  const [chosenPack, setPackId] = useState<string | undefined>(() => (gameId === "medipolis" ? "hematologia-basica" : undefined));
   const packId = chosenPack && packs.some((p) => p.id === chosenPack) ? chosenPack : packs[0]?.id;
   const [askName, setAskName] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -162,20 +168,6 @@ export default function GameDetailPage() {
                     </Button>
                   )}
                   {error && <p className="error">{error}</p>}
-                </div>
-              )}
-              {isGroup && (
-                <div className="mode panel panel--pad">
-                  <div className="row">
-                    <Smartphone size={20} color="var(--accent-2)" />
-                    <strong>Mismo dispositivo</strong>
-                    <span className="spacer" />
-                    <CostTag cost={PRICES.localGroup} />
-                  </div>
-                  <p className="muted">{game.local?.blurb ?? "Pasen el celular o la laptop por turnos. Funciona sin conexión."}</p>
-                  <Button block onClick={() => play("local", PRICES.localGroup)}>
-                    {short(PRICES.localGroup) ? "Recargar créditos" : "Jugar aquí"}
-                  </Button>
                 </div>
               )}
             </div>

@@ -64,11 +64,11 @@ export function initSession() {
   if (started) return;
   started = true;
   if (!supabase) {
-    apply(useSession.getState().demo);
+    apply(useSession.getState().demo ?? signInDemo("Invitado"));
     return;
   }
-  supabase.auth.getSession().then(({ data }) => apply(data.session ? fromSupabase(data.session) : null));
-  supabase.auth.onAuthStateChange((_e, s) => apply(s ? fromSupabase(s) : null));
+  supabase.auth.getSession().then(({ data }) => apply(data.session ? fromSupabase(data.session) : (useSession.getState().demo ?? signInDemo("Invitado"))));
+  supabase.auth.onAuthStateChange((_e, s) => apply(s ? fromSupabase(s) : (useSession.getState().demo ?? signInDemo("Invitado"))));
 }
 
 /** Inicia sesión con Google. Al volver de Google se regresa a `returnTo`. */

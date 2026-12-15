@@ -118,7 +118,7 @@ export interface MState {
   round: number;
   maxRounds: number;
   pending: Pending;
-  die: { v: number; nonce: number } | null;
+  die: { v: number; d1: number; d2: number; nonce: number } | null;
   log: LogEntry[];
   reaction: Reaction | null;
   /** Preguntas recientes (para no repetir) */
@@ -159,6 +159,9 @@ export function createState(opts: { seed: number; pack: Pack; players: { id: str
     seq: 1
   };
 }
+
+/** Ruleta activa: sin "Pierdes turno" cuando se juega contra bots */
+export const activeWheel = (s: Pick<MState, "players">) => (s.players.some((p) => p.bot) ? WHEEL.filter((w) => w.fx !== "skip") : WHEEL);
 
 /** Quién puede actuar ahora */
 export const actorId = (s: MState) => s.players[s.current]?.id;
@@ -277,9 +280,11 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
   switch (action.type) {
     case "roll": {
       if (p.kind !== "roll") return state;
-      const v = 1 + rng.int(6);
-      s.die = { v, nonce: s.seq++ };
-      log("info", `${me.name} sacó ${v}.`);
+      const d1 = 1 + rng.int(6);
+      const d2 = 1 + rng.int(6);
+      const v = d1 + d2;
+      s.die = { v, d1, d2, nonce: s.seq++ };
+      log("info", `${me.name} sacó ${d1} + ${d2} = ${v}.`);
       if (moveBy(me, v)) finish("goal");
       else landOn();
       break;
@@ -297,8 +302,9 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
     }
     case "spin": {
       if (p.kind !== "wheel" || p.slot !== undefined) return state;
-      p.slot = rng.int(WHEEL.length);
-      if (WHEEL[p.slot].fx === "diceBack") p.back = 1 + rng.int(6);
+      const wheel = activeWheel(s);
+      p.slot = rng.int(wheel.length);
+      if (wheel[p.slot].fx === "diceBack") p.back = 1 + rng.int(6);
       break;
     }
     case "continue": {
@@ -331,7 +337,8 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
           endTurn();
         }
       } else if (p.kind === "wheel" && p.slot !== undefined) {
-        const w = WHEEL[p.slot];
+        const wheel = activeWheel(s);
+        const w = wheel[p.slot];
         switch (w.fx) {
           case "back":
             moveBy(me, -w.v!);

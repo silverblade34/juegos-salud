@@ -10,7 +10,7 @@ import { Character, CHARACTERS } from "./Character";
 import "./medipolis.css";
 
 const BOT_NAMES = ["Dra. Vega", "Dr. Ríos", "Lic. Paz"];
-export const BOT_SKILL = { 1: 0.45, 2: 0.65, 3: 0.85 } as const;
+export const BOT_SKILL = { 1: 0.35, 2: 0.52, 3: 0.72 } as const;
 
 /** Configuración de MediPolis en este dispositivo: solo contra bots o en grupo pasando el celular */
 export default function MediPolisSetup({ mode, onStart }: LocalSetupProps) {

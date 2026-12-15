@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PACKS } from "@/core/content/packs";
-import { actorId, botIntent, createState, LAST, reduce, refugeBehind, TILES, WHEEL, type MAction, type MState } from "./engine";
+import { activeWheel, actorId, botIntent, createState, LAST, reduce, refugeBehind, TILES, WHEEL, type MAction, type MState } from "./engine";
 
 const pack = PACKS.find((p) => p.id === "anatomia-general")!;
 const bots = [
@@ -102,5 +102,17 @@ describe("MediPolis (carrera)", () => {
     const out = reduce(skipB, { type: "continue", by: "a" }, pack);
     expect(actorId(out)).toBe("a");
     expect(out.players[1].skip).toBe(0);
+  });
+
+  it("tira 2 dados y quita perder turno de la ruleta con bots", () => {
+    const s = createState({ seed: 7, pack, players: [{ id: "a", name: "Ana" }, ...bots] });
+    const rolled = reduce(s, { type: "roll", by: "a" }, pack);
+    expect(rolled.die).not.toBeNull();
+    expect(rolled.die!.d1).toBeGreaterThanOrEqual(1);
+    expect(rolled.die!.d1).toBeLessThanOrEqual(6);
+    expect(rolled.die!.d2).toBeGreaterThanOrEqual(1);
+    expect(rolled.die!.d2).toBeLessThanOrEqual(6);
+    expect(rolled.die!.v).toBe(rolled.die!.d1 + rolled.die!.d2);
+    expect(activeWheel(s).some((w) => w.fx === "skip")).toBe(false);
   });
 });

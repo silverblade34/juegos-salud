@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Ambulance, ArrowLeft, Bot, CheckCircle2, ChevronRight, CircleHelp, Crown, Dices, HelpCircle, Disc3, Flag, HeartPulse, RotateCcw, ShieldCheck, Star, TriangleAlert, Trophy, Volume2, VolumeX, Wifi, XCircle } from "lucide-react";
+import { Ambulance, ArrowLeft, ArrowLeftRight, Bot, CheckCircle2, ChevronRight, CircleHelp, Crown, Dices, HelpCircle, Disc3, Flag, HeartPulse, PauseCircle, RefreshCw, RotateCcw, ShieldCheck, Sparkles, Star, TriangleAlert, Trophy, Undo2, Volume2, VolumeX, Wifi, XCircle } from "lucide-react";
 import type { GameProps } from "@/core/games/types";
 import { getPack, PACKS } from "@/core/content/packs";
 import type { Pack } from "@/core/content/schema";
@@ -11,7 +11,7 @@ import { Mascot, type MascotMood } from "@/ui/mascot/Mascot";
 import { OptionList } from "@/ui/OptionList";
 import { Die } from "./Die";
 import { Character, CHARACTERS, type Mood } from "./Character";
-import { actorId, botIntent, createState, GROUP_COLORS, LAST, reduce, RULES, standings, TILES, WHEEL, type MAction, type MIntent, type MPlayer, type MState, type Reaction, type TileKind } from "./engine";
+import { activeWheel, actorId, botIntent, createState, GROUP_COLORS, LAST, reduce, RULES, standings, TILES, type MAction, type MIntent, type MPlayer, type MState, type Reaction, type TileKind } from "./engine";
 import "./medipolis.css";
 
 /* ---------------------------------------------------------- geometría */
@@ -34,10 +34,10 @@ const TILE_ICON: Record<TileKind, typeof Flag> = {
   goal: HeartPulse
 };
 
-const DEFAULT_SKILL = 0.65;
+const DEFAULT_SKILL = 0.52;
 const STEP_MS = 230;
 const DIE_MS = 1300;
-const WHEEL_MS = 4000;
+const WHEEL_MS = 2200;
 
 /** Mueve las fichas casilla por casilla hasta la posición real */
 function useAnimatedPositions(state: MState | null, paused: boolean) {
@@ -315,11 +315,12 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
                 Turno de <strong>{current.name}</strong>
               </span>
             </div>
-            <button className={`mp-tray__die ${rolling ? "is-rolling" : ""}`} onClick={roll} disabled={!canRoll} aria-label="Tirar el dado">
-              <Die value={state.die?.v ?? 6} nonce={state.die?.nonce ?? 0} />
+            <button className={`mp-tray__die ${rolling ? "is-rolling" : ""}`} onClick={roll} disabled={!canRoll} aria-label="Tirar los dados">
+              <Die value={state.die?.d1 ?? 6} nonce={state.die?.nonce ?? 0} />
+              <Die value={state.die?.d2 ?? 6} nonce={state.die?.nonce ?? 0} />
             </button>
             <Button variant="primary" size="lg" icon={current.bot ? <Bot size={20} /> : <Dices size={20} />} disabled={!canRoll} onClick={roll}>
-              {current.bot ? `${current.name} está jugando` : canAct ? "Tirar el dado" : `Esperando a ${current.name}`}
+              {current.bot ? `${current.name} está jugando` : canAct ? "Tirar los dados" : `Esperando a ${current.name}`}
             </Button>
             <div className={`mp-tray__event log--${lastEvent.tone}`}>
               <Mascot mood={narratorMood(lastEvent.tone, rolling)} size={34} title="" />
@@ -391,7 +392,7 @@ const narratorMood = (tone: string, rolling: boolean): MascotMood => (rolling ? 
 
 const HOWTO: { mood: MascotMood; title: string; text: string; icon: typeof Flag }[] = [
   { mood: "wave", title: "¡Hola! Soy Pulsito", text: "Vamos a correr por el hospital. Gana quien llegue primero al Alta médica.", icon: HeartPulse },
-  { mood: "run", title: "Tira el dado", text: "Avanza y responde la pregunta de la casilla donde caes.", icon: Dices },
+  { mood: "run", title: "Tira los dados", text: "Avanza según los dos dados y responde la pregunta de la casilla donde caes.", icon: Dices },
   { mood: "happy", title: "¿Acertaste? Te quedas", text: "Si fallas, giras la ruleta: puedes retroceder, perder un turno… o salvarte.", icon: Disc3 },
   { mood: "think", title: "Casillas especiales", text: "Estrella: avanzas 2 si aciertas. Ambulancia: avanzas 3. Alerta: giras la ruleta. Escudo: zona segura.", icon: Star }
 ];
@@ -574,38 +575,52 @@ function TurnModal({
 
 /* ------------------------------------------------------------- ruleta */
 
-const SLICE = 360 / WHEEL.length;
-const WHEEL_BG = `conic-gradient(${WHEEL.map((w, i) => `${w.color} ${i * SLICE}deg ${(i + 1) * SLICE}deg`).join(",")})`;
+const WHEEL_ICON: Record<import("./engine").WheelFx, typeof Sparkles> = {
+  back: Undo2,
+  skip: PauseCircle,
+  refuge: ShieldCheck,
+  diceBack: Dices,
+  swapLast: ArrowLeftRight,
+  second: RefreshCw,
+  safe: Sparkles
+};
 
 function WheelModal({ state, canAct, dispatch, waitNote }: { state: MState; canAct: boolean; dispatch: (a: MIntent) => void; waitNote: React.ReactNode }) {
+  const wheel = activeWheel(state);
+  const slice = 360 / wheel.length;
+  const wheelBg = `conic-gradient(${wheel.map((w, i) => `${w.color} ${i * slice}deg ${(i + 1) * slice}deg`).join(",")})`;
   const p = state.pending as Extract<MState["pending"], { kind: "wheel" }>;
   const me = state.players[state.current];
   const [rot, setRot] = useState(0);
   const [done, setDone] = useState(false);
+  const wheelRef = useRef(wheel);
+  wheelRef.current = wheel;
 
   useEffect(() => {
     if (p.slot === undefined) {
       setDone(false);
       return;
     }
+    const items = wheelRef.current;
+    const deg = 360 / items.length;
     // el puntero está arriba: llevar el centro del gajo `slot` a 0°
-    const target = 360 - (p.slot * SLICE + SLICE / 2);
-    setRot((r) => Math.ceil(r / 360) * 360 + 360 * 6 + target);
+    const target = 360 - (p.slot * deg + deg / 2);
+    setRot((r) => Math.ceil(r / 360) * 360 + 360 * 4 + target);
     let alive = true;
-    let d = 30;
+    let d = 35;
     let t = 0;
     const tick = () => {
-      if (!alive || t > WHEEL_MS - 400) return;
+      if (!alive || t > WHEEL_MS - 300) return;
       sfx.tick();
       t += d;
-      d *= 1.08;
+      d *= 1.12;
       setTimeout(tick, d);
     };
     tick();
     const end = setTimeout(() => {
       setDone(true);
-      const w = WHEEL[p.slot!];
-      (w.fx === "safe" || w.fx === "second" ? sfx.ok : sfx.bad)();
+      const hit = items[p.slot!];
+      if (hit) (hit.fx === "safe" || hit.fx === "second" ? sfx.ok : sfx.bad)();
     }, WHEEL_MS);
     return () => {
       alive = false;
@@ -613,7 +628,8 @@ function WheelModal({ state, canAct, dispatch, waitNote }: { state: MState; canA
     };
   }, [p.slot, p.spin]);
 
-  const w = p.slot !== undefined ? WHEEL[p.slot] : null;
+  const w = p.slot !== undefined ? wheel[p.slot] : null;
+  const ResultIcon = w ? WHEEL_ICON[w.fx] : null;
   const fromComplication = TILES[me.pos].kind === "complication";
   return (
     <Modal accent="#e07a1f">
@@ -621,12 +637,19 @@ function WheelModal({ state, canAct, dispatch, waitNote }: { state: MState; canA
         <Head player={me} tag={fromComplication ? "Complicación" : "Ruleta de complicaciones"} mood={done && w ? (w.fx === "safe" ? "happy" : "sad") : "neutral"} />
         <div className="mp-wheel">
           <span className="mp-wheel__ptr" />
-          <div className="mp-wheel__disc" style={{ background: WHEEL_BG, transform: `rotate(${rot}deg)`, transitionDuration: p.slot !== undefined ? `${WHEEL_MS}ms` : "0ms" }}>
-            {WHEEL.map((x, i) => (
-              <b key={i} className={done && i === p.slot ? "is-hit" : ""} style={{ transform: `rotate(${i * SLICE + SLICE / 2 - 90}deg)` }} data-flip={i * SLICE + SLICE / 2 > 180 || undefined}>
-                <span>{x.short}</span>
-              </b>
-            ))}
+          <div className="mp-wheel__disc" style={{ ["--slice" as string]: `${slice}deg`, background: wheelBg, transform: `rotate(${rot}deg)`, transitionDuration: p.slot !== undefined ? `${WHEEL_MS}ms` : "0ms" }}>
+            {wheel.map((x, i) => {
+              const Icon = WHEEL_ICON[x.fx];
+              const angle = i * slice + slice / 2;
+              return (
+                <b key={i} className={done && i === p.slot ? "is-hit" : ""} style={{ transform: `rotate(${angle - 90}deg)` }} data-flip={angle > 180 || undefined}>
+                  <span>
+                    <Icon size={14} strokeWidth={2.5} />
+                    {x.short}
+                  </span>
+                </b>
+              );
+            })}
           </div>
           <span className="mp-wheel__hub" />
         </div>
@@ -638,11 +661,19 @@ function WheelModal({ state, canAct, dispatch, waitNote }: { state: MState; canA
           ) : (
             waitNote
           )
-        ) : done && w ? (
+        ) : done && w && ResultIcon ? (
           <>
             <div className={`mp-wheel__result ${w.fx === "safe" || w.fx === "second" ? "is-good" : ""}`} style={{ ["--w" as string]: w.color }}>
-              <strong>{w.label}</strong>
-              {w.fx === "diceBack" && <span>Salió {p.back}: retrocedes {p.back} casillas.</span>}
+              <div className="mp-wheel__actor">
+                <Character char={me.char} mood={w.fx === "safe" || w.fx === "second" ? "happy" : "sad"} className="mp-mini" />
+                <span className="mp-wheel__badge" style={{ background: w.color }}>
+                  <ResultIcon size={14} />
+                </span>
+              </div>
+              <div className="mp-wheel__copy">
+                <strong>{w.label}</strong>
+                <span>{w.fx === "diceBack" ? `Salió ${p.back}: retrocedes ${p.back} casillas.` : w.fx === "second" ? "Responde bien para quedarte en tu casilla." : w.fx === "safe" ? "Mantienes tu posición actual." : "Se aplica al continuar."}</span>
+              </div>
             </div>
             {canAct ? (
               <Button variant="primary" icon={<ChevronRight size={18} />} onClick={() => dispatch({ type: "continue" })}>
