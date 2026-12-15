@@ -26,11 +26,52 @@ const Base = z.object({
   review: z.enum(["draft", "ai", "verified"]).default("verified")
 });
 
+export const QuestionVisual = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("tubes") }),
+  z.object({
+    kind: z.literal("smear"),
+    specimen: z.enum(["neutrophil", "eosinophil", "sickle", "platelet-clump", "rouleaux", "basophil"])
+  }),
+  z.object({
+    kind: z.literal("lab-panel"),
+    items: z
+      .array(
+        z.object({
+          label: z.string(),
+          value: z.string(),
+          unit: z.string().default(""),
+          ref: z.string(),
+          flag: z.enum(["low", "normal", "high"])
+        })
+      )
+      .min(2)
+      .max(6)
+  }),
+  z.object({
+    kind: z.literal("sample-check"),
+    issue: z.enum(["hemolyzed", "lipemic", "underfilled", "clotted", "unlabeled", "icteric"])
+  }),
+  z.object({
+    kind: z.literal("hotspot"),
+    diagram: z.enum(["arm-vein", "finger-capillary", "heel-neonatal"])
+  }),
+  z.object({
+    kind: z.literal("order"),
+    steps: z.array(z.string()).min(3).max(5)
+  }),
+  z.object({
+    kind: z.literal("multi"),
+    answers: z.array(z.number().int().min(0)).min(2).max(4)
+  })
+]);
+export type QuestionVisual = z.infer<typeof QuestionVisual>;
+
 export const McqQuestion = Base.extend({
   type: z.literal("mcq"),
   prompt: z.string(),
   options: z.array(z.string()).min(2).max(6),
-  answer: z.number().int().min(0)
+  answer: z.number().int().min(0),
+  visual: QuestionVisual.optional()
 });
 
 export const TrueFalseQuestion = Base.extend({

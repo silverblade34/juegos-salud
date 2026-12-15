@@ -11,6 +11,7 @@ import { Mascot, type MascotMood } from "@/ui/mascot/Mascot";
 import { OptionList } from "@/ui/OptionList";
 import { Die } from "./Die";
 import { Character, CHARACTERS, type Mood } from "./Character";
+import { QuestionVisualView } from "./QuestionVisuals";
 import { activeWheel, actorId, botIntent, createState, gridFor, GROUP_COLORS, reduce, RULES, standings, tilesFor, type BoardSize, type MAction, type MIntent, type MPlayer, type MState, type QuestionDifficulty, type Reaction, type Tile, type TileKind } from "./engine";
 import "./medipolis.css";
 
@@ -566,7 +567,22 @@ function TurnModal({
           <Head player={me} tag={`${tag} · ${q.topic}`} mood={p.chosen === undefined ? "neutral" : p.correct ? "happy" : "sad"} />
           <h3 className="mp__q">{q.prompt}</h3>
           {p.chosen === undefined && <p className="subtle">{stakes}</p>}
-          <OptionList options={options} chosen={p.chosen ?? null} correct={p.chosen !== undefined ? correctShown : null} onChoose={(i) => dispatch({ type: "answer", index: i })} disabled={!canAct} />
+          {q.visual ? (
+            <QuestionVisualView
+              key={`${p.qIndex}-${state.current}-${p.purpose}`}
+              visual={q.visual}
+              seed={q.id}
+              options={options}
+              order={p.order}
+              chosen={p.chosen ?? null}
+              correct={p.chosen !== undefined ? correctShown : null}
+              correctIndex={correctShown}
+              onChoose={(i) => dispatch({ type: "answer", index: i })}
+              disabled={!canAct}
+            />
+          ) : (
+            <OptionList options={options} chosen={p.chosen ?? null} correct={p.chosen !== undefined ? correctShown : null} onChoose={(i) => dispatch({ type: "answer", index: i })} disabled={!canAct} />
+          )}
           {p.chosen !== undefined && <Feedback ok={!!p.correct} text={q.explanation} extra={outcome} />}
           {p.chosen !== undefined ? cont(p.purpose === "tile" && !p.correct ? "Girar la ruleta" : "Continuar") : waitNote}
         </div>

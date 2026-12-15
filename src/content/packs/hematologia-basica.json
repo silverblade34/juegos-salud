@@ -494,6 +494,615 @@
       "answer": 0,
       "explanation": "En hombres suele ser 13–17 g/dL.",
       "review": "verified"
+    },
+    {
+      "id": "hema-031",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 2,
+      "visual": {
+        "kind": "tubes"
+      },
+      "prompt": "Llega una orden de Hemograma completo y recuento de reticulocitos. ¿Qué tubo debes usar?",
+      "options": [
+        "Tubo lila",
+        "Tubo celeste",
+        "Tubo rojo",
+        "Tubo gris"
+      ],
+      "answer": 0,
+      "explanation": "El tubo tapa lila contiene EDTA, que preserva la morfología celular y evita la coagulación sin alterar el recuento.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-032",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 2,
+      "visual": {
+        "kind": "tubes"
+      },
+      "prompt": "Te solicitan Tiempo de Protrombina (TP), TTPa e INR para control de anticoagulación. ¿Qué tubo corresponde?",
+      "options": [
+        "Tubo celeste",
+        "Tubo lila",
+        "Tubo verde",
+        "Tubo amarillo"
+      ],
+      "answer": 0,
+      "explanation": "El tubo tapa celeste contiene citrato de sodio al 3.2%, ideal para estudios de coagulación al quelar el calcio de forma reversible.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-033",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 3,
+      "visual": {
+        "kind": "tubes"
+      },
+      "prompt": "Llega una muestra de emergencia para Glucosa en ayunas que demorará en procesarse. ¿Qué tubo evita la glucólisis?",
+      "options": [
+        "Tubo gris",
+        "Tubo celeste",
+        "Tubo lila",
+        "Tubo rojo"
+      ],
+      "answer": 0,
+      "explanation": "El tubo tapa gris contiene fluoruro de sodio (inhibe la enolasa y frena la glucólisis) con oxalato de potasio.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-034",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 2,
+      "visual": {
+        "kind": "tubes"
+      },
+      "prompt": "Te piden perfil lipídico, creatinina y transaminasas (bioquímica sérica). ¿Qué tubo seleccionas?",
+      "options": [
+        "Tubo amarillo",
+        "Tubo lila",
+        "Tubo celeste",
+        "Tubo gris"
+      ],
+      "answer": 0,
+      "explanation": "El tubo tapa amarilla con gel separador y activador de coagulación permite obtener suero limpio tras centrifugar.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-035",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 3,
+      "visual": {
+        "kind": "tubes"
+      },
+      "prompt": "Solicitan electrolitos en plasma o pruebas citogenéticas (cariotipo). ¿Qué tubo debes elegir?",
+      "options": [
+        "Tubo verde",
+        "Tubo lila",
+        "Tubo celeste",
+        "Tubo rojo"
+      ],
+      "answer": 0,
+      "explanation": "El tubo tapa verde contiene heparina (litio o sodio), recomendada para bioquímica en plasma y citogenética.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-036",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 3,
+      "visual": {
+        "kind": "tubes"
+      },
+      "prompt": "Te piden Hemoglobina glicosilada (HbA1c) y grupo sanguíneo Rh. ¿Qué tubo utilizas?",
+      "options": [
+        "Tubo lila",
+        "Tubo amarillo",
+        "Tubo gris",
+        "Tubo celeste"
+      ],
+      "answer": 0,
+      "explanation": "Tanto HbA1c como tipificación sanguínea e inmunohematología se procesan en sangre total con EDTA (tapa lila).",
+      "review": "verified"
+    },
+    {
+      "id": "hema-037",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 3,
+      "prompt": "En una venopunción múltiple (hemocultivo, celeste, rojo y lila), ¿cuál es el orden correcto de llenado?",
+      "options": [
+        "Hemocultivo → Celeste → Rojo → Lila",
+        "Lila → Celeste → Rojo → Hemocultivo",
+        "Rojo → Lila → Celeste → Hemocultivo",
+        "Celeste → Lila → Hemocultivo → Rojo"
+      ],
+      "answer": 0,
+      "explanation": "El orden CLSI evita contaminación cruzada de aditivos (por ejemplo, que el EDTA del lila contamine el tubo de coagulación o suero).",
+      "review": "verified",
+      "visual": {
+        "kind": "order",
+        "steps": [
+          "Hemocultivo",
+          "Tubo celeste (citrato)",
+          "Tubo rojo / amarillo (suero)",
+          "Tubo lila (EDTA)"
+        ]
+      }
+    },
+    {
+      "id": "hema-038",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 3,
+      "prompt": "Al extraer sangre en un tubo celeste (citrato), ¿por qué es crítico llenar hasta la marca?",
+      "options": [
+        "Mantiene la proporción exacta 9:1 sangre/citrato para no alargar falsamente TP/TTPa",
+        "Para que no se hemolice la muestra al centrifugar",
+        "Porque el citrato evapora si falta sangre",
+        "Para evitar que suba la glucosa"
+      ],
+      "answer": 0,
+      "explanation": "Un llenado insuficiente deja exceso de citrato libre y prolonga falsamente los tiempos de coagulación.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-039",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 2,
+      "prompt": "Llega un tubo lila con microcoágulos visibles para hemograma. ¿Qué conducta corresponde?",
+      "options": [
+        "Rechazar la muestra y solicitar nueva toma",
+        "Retirar el coágulo con un palillo y procesar",
+        "Agitar vigorosamente hasta disolverlo",
+        "Pasar la muestra a un tubo celeste"
+      ],
+      "answer": 0,
+      "explanation": "Los microcoágulos consumen plaquetas y alteran los recuentos celulares; la muestra debe rechazarse.",
+      "review": "verified",
+      "visual": {
+        "kind": "sample-check",
+        "issue": "clotted"
+      }
+    },
+    {
+      "id": "hema-040",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 3,
+      "prompt": "Si dejas el torniquete puesto más de 2 minutos al tomar la muestra, ¿qué puede alterarse?",
+      "options": [
+        "Hemoconcentración (elevación falsa de hematocrito, proteínas y potasio)",
+        "Disminución falsa de glucosa solamente",
+        "Conversión de eritrocitos en plaquetas",
+        "No produce ningún cambio"
+      ],
+      "answer": 0,
+      "explanation": "La estasis venosa prolongada concentra elementos celulares y analitos ligados a proteínas, además de favorecer hemólisis.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-041",
+      "type": "mcq",
+      "topic": "Interpretación de resultados",
+      "difficulty": 2,
+      "visual": {
+        "kind": "lab-panel",
+        "items": [
+          {
+            "label": "Hemoglobina",
+            "value": "8.1",
+            "unit": "g/dL",
+            "ref": "12–16",
+            "flag": "low"
+          },
+          {
+            "label": "VCM",
+            "value": "68",
+            "unit": "fL",
+            "ref": "80–100",
+            "flag": "low"
+          },
+          {
+            "label": "HCM",
+            "value": "21",
+            "unit": "pg",
+            "ref": "27–33",
+            "flag": "low"
+          },
+          {
+            "label": "ADE",
+            "value": "18.5",
+            "unit": "%",
+            "ref": "11.5–14.5",
+            "flag": "high"
+          }
+        ]
+      },
+      "prompt": "Mujer de 32 años con menstruaciones abundantes. ¿Qué cuadro sugiere esta boleta?",
+      "options": [
+        "Anemia ferropénica",
+        "Anemia megaloblástica",
+        "Talasemia menor con ADE normal",
+        "Anemia de enfermedad crónica normocítica"
+      ],
+      "answer": 0,
+      "explanation": "Anemia microcítica hipocrómica con ADE elevado (anisocitosis) es el patrón típico de la ferropenia; en la talasemia menor el ADE suele ser normal.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-042",
+      "type": "mcq",
+      "topic": "Interpretación de resultados",
+      "difficulty": 3,
+      "visual": {
+        "kind": "lab-panel",
+        "items": [
+          {
+            "label": "Hemoglobina",
+            "value": "9.4",
+            "unit": "g/dL",
+            "ref": "13–17",
+            "flag": "low"
+          },
+          {
+            "label": "VCM",
+            "value": "118",
+            "unit": "fL",
+            "ref": "80–100",
+            "flag": "high"
+          },
+          {
+            "label": "Vitamina B12",
+            "value": "110",
+            "unit": "pg/mL",
+            "ref": "200–900",
+            "flag": "low"
+          },
+          {
+            "label": "Reticulocitos",
+            "value": "0.4",
+            "unit": "%",
+            "ref": "0.5–2.0",
+            "flag": "low"
+          }
+        ]
+      },
+      "prompt": "Varón de 60 años con parestesias en pies. ¿Qué hallazgo esperarías en el frotis?",
+      "options": [
+        "Neutrófilos hipersegmentados",
+        "Esferocitos abundantes",
+        "Drepanocitos",
+        "Dacriocitos con eritroblastos"
+      ],
+      "answer": 0,
+      "explanation": "La anemia macrocítica por déficit de B12 (megaloblástica) muestra macroovalocitos y neutrófilos con 6 o más lóbulos.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-043",
+      "type": "mcq",
+      "topic": "Coagulación",
+      "difficulty": 3,
+      "visual": {
+        "kind": "lab-panel",
+        "items": [
+          {
+            "label": "TP",
+            "value": "19.8",
+            "unit": "s",
+            "ref": "11–13.5",
+            "flag": "high"
+          },
+          {
+            "label": "INR",
+            "value": "1.9",
+            "unit": "",
+            "ref": "0.8–1.2",
+            "flag": "high"
+          },
+          {
+            "label": "TTPa",
+            "value": "31",
+            "unit": "s",
+            "ref": "25–35",
+            "flag": "normal"
+          },
+          {
+            "label": "Plaquetas",
+            "value": "245",
+            "unit": "×10³/µL",
+            "ref": "150–450",
+            "flag": "normal"
+          }
+        ]
+      },
+      "prompt": "Paciente sin antecedentes con este coagulograma. ¿Qué vía/factor está más probablemente afectado?",
+      "options": [
+        "Vía extrínseca (factor VII), p. ej. warfarina o déficit de vitamina K inicial",
+        "Vía intrínseca (factor VIII), como hemofilia A",
+        "Trombocitopenia inmune",
+        "Déficit de factor XIII"
+      ],
+      "answer": 0,
+      "explanation": "TP prolongado con TTPa normal señala la vía extrínseca: el factor VII tiene la vida media más corta y es el primero en caer con warfarina o déficit de vitamina K.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-044",
+      "type": "mcq",
+      "topic": "Morfología sanguínea",
+      "difficulty": 2,
+      "visual": {
+        "kind": "smear",
+        "specimen": "eosinophil"
+      },
+      "prompt": "Observas esta célula en un frotis teñido con Wright. ¿Cuál es?",
+      "options": [
+        "Eosinófilo",
+        "Neutrófilo",
+        "Basófilo",
+        "Monocito"
+      ],
+      "answer": 0,
+      "explanation": "Núcleo bilobulado (en 'anteojos') y gránulos grandes anaranjados: eosinófilo. Aumenta en parasitosis y alergias.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-045",
+      "type": "mcq",
+      "topic": "Morfología sanguínea",
+      "difficulty": 3,
+      "visual": {
+        "kind": "smear",
+        "specimen": "platelet-clump"
+      },
+      "prompt": "El analizador reporta plaquetas de 42 000/µL en tubo lila, pero el paciente no sangra. En el frotis ves esto. ¿Qué haces?",
+      "options": [
+        "Sospechar pseudotrombocitopenia por EDTA y repetir en tubo celeste (citrato)",
+        "Reportar trombocitopenia severa de inmediato",
+        "Recomendar transfusión de plaquetas",
+        "Repetir en otro tubo lila"
+      ],
+      "answer": 0,
+      "explanation": "Los agregados plaquetarios inducidos por EDTA dan recuentos falsamente bajos; se confirma recolectando en citrato y corrigiendo por la dilución.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-046",
+      "type": "mcq",
+      "topic": "Morfología sanguínea",
+      "difficulty": 2,
+      "visual": {
+        "kind": "smear",
+        "specimen": "sickle"
+      },
+      "prompt": "Paciente afrodescendiente con crisis de dolor óseo. ¿Qué observas en el campo?",
+      "options": [
+        "Drepanocitos (células falciformes)",
+        "Esferocitos",
+        "Esquistocitos",
+        "Eliptocitos"
+      ],
+      "answer": 0,
+      "explanation": "Los eritrocitos en forma de hoz son característicos de la anemia falciforme (HbS), que polimeriza en condiciones de hipoxia.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-047",
+      "type": "mcq",
+      "topic": "Morfología sanguínea",
+      "difficulty": 3,
+      "visual": {
+        "kind": "smear",
+        "specimen": "rouleaux"
+      },
+      "prompt": "Hallas este patrón en un adulto mayor con dolor óseo y VSG de 110 mm/h. ¿Qué es y qué sugiere?",
+      "options": [
+        "Fenómeno de rouleaux; sugiere mieloma múltiple",
+        "Aglutinación por crioaglutininas; infección viral",
+        "Agregado plaquetario; artefacto por EDTA",
+        "Esferocitosis hereditaria"
+      ],
+      "answer": 0,
+      "explanation": "Los eritrocitos apilados 'en pila de monedas' se deben al exceso de proteínas (paraproteína) que reduce la carga negativa de su membrana.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-048",
+      "type": "mcq",
+      "topic": "Fase preanalítica",
+      "difficulty": 2,
+      "visual": {
+        "kind": "sample-check",
+        "issue": "hemolyzed"
+      },
+      "prompt": "Llega este tubo centrifugado para electrolitos. ¿Cuál es la conducta correcta?",
+      "options": [
+        "Rechazar: la hemólisis eleva falsamente el potasio y LDH; pedir nueva muestra",
+        "Procesar y reportar normalmente",
+        "Procesar y restar 1 mEq/L al potasio",
+        "Diluir el suero con suero fisiológico"
+      ],
+      "answer": 0,
+      "explanation": "El suero rojizo indica hemólisis: los eritrocitos liberan K⁺, LDH y AST, invalidando el resultado de electrolitos.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-049",
+      "type": "mcq",
+      "topic": "Fase preanalítica",
+      "difficulty": 2,
+      "visual": {
+        "kind": "sample-check",
+        "issue": "lipemic"
+      },
+      "prompt": "Suero de un paciente que acaba de almorzar, para perfil lipídico. ¿Qué observas y qué haces?",
+      "options": [
+        "Suero lipémico: solicitar nueva toma con ayuno de 12 horas",
+        "Suero ictérico: procesar normalmente",
+        "Suero hemolizado: centrifugar de nuevo",
+        "Muestra ideal: procesar"
+      ],
+      "answer": 0,
+      "explanation": "El suero lechoso (lipemia) interfiere en métodos fotométricos y eleva triglicéridos; el perfil lipídico requiere ayuno de 9–12 h.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-050",
+      "type": "mcq",
+      "topic": "Fase preanalítica",
+      "difficulty": 3,
+      "visual": {
+        "kind": "sample-check",
+        "issue": "underfilled"
+      },
+      "prompt": "Recibes este tubo celeste para TP y TTPa. ¿Qué haces?",
+      "options": [
+        "Rechazar: el llenado insuficiente rompe la proporción 9:1 y alarga falsamente los tiempos",
+        "Procesar y corregir el resultado",
+        "Completar con sangre de otro tubo",
+        "Aceptar si el paciente es urgente"
+      ],
+      "answer": 0,
+      "explanation": "El exceso relativo de citrato diluye el plasma y quela más calcio del que se repone en la prueba: TP y TTPa salen falsamente prolongados.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-051",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 1,
+      "visual": {
+        "kind": "hotspot",
+        "diagram": "arm-vein"
+      },
+      "prompt": "Haz clic en la vena de primera elección para una venopunción en la fosa antecubital.",
+      "options": [
+        "Vena mediana cubital",
+        "Vena cefálica",
+        "Vena basílica",
+        "Cara anterior distal del antebrazo"
+      ],
+      "answer": 0,
+      "explanation": "La mediana cubital es superficial, grande, poco móvil y alejada de nervios y de la arteria braquial; la basílica es la última opción por su cercanía a ellas.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-052",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 2,
+      "visual": {
+        "kind": "hotspot",
+        "diagram": "finger-capillary"
+      },
+      "prompt": "¿Dónde realizas la punción capilar en el dedo de un adulto?",
+      "options": [
+        "Cara lateral de la yema (pulpejo)",
+        "Centro de la yema",
+        "Punta del dedo",
+        "Falange media"
+      ],
+      "answer": 0,
+      "explanation": "Se punciona la cara lateral del pulpejo, perpendicular a las huellas, del dedo medio o anular: es menos dolorosa y la gota no se dispersa.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-053",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 3,
+      "visual": {
+        "kind": "hotspot",
+        "diagram": "heel-neonatal"
+      },
+      "prompt": "Tamizaje neonatal: ¿en qué zona del talón haces la punción?",
+      "options": [
+        "Borde plantar lateral del talón",
+        "Curvatura posterior del talón",
+        "Arco plantar",
+        "Base de los dedos"
+      ],
+      "answer": 0,
+      "explanation": "Se usan los bordes medial o lateral de la superficie plantar del talón; la curvatura posterior y el arco aumentan el riesgo de lesión del calcáneo y osteomielitis.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-054",
+      "type": "mcq",
+      "topic": "Fase preanalítica",
+      "difficulty": 2,
+      "visual": {
+        "kind": "multi",
+        "answers": [
+          0,
+          2
+        ]
+      },
+      "prompt": "Marca los 2 analitos que se elevan falsamente en una muestra hemolizada.",
+      "options": [
+        "Potasio",
+        "Glucosa",
+        "LDH",
+        "Sodio"
+      ],
+      "answer": 0,
+      "explanation": "Los eritrocitos contienen mucho más K⁺ y LDH que el plasma; al romperse los liberan y elevan falsamente su concentración.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-055",
+      "type": "mcq",
+      "topic": "Toma de muestra",
+      "difficulty": 2,
+      "visual": {
+        "kind": "multi",
+        "answers": [
+          0,
+          1
+        ]
+      },
+      "prompt": "Marca los 2 tubos cuyo resultado se procesa en sangre total (sin centrifugar).",
+      "options": [
+        "Lila (EDTA) para hemograma",
+        "Lila (EDTA) para HbA1c",
+        "Amarillo (gel) para perfil hepático",
+        "Celeste (citrato) para TP"
+      ],
+      "answer": 0,
+      "explanation": "Hemograma y HbA1c usan sangre total con EDTA; la bioquímica sérica y la coagulación requieren centrifugar para obtener suero o plasma.",
+      "review": "verified"
+    },
+    {
+      "id": "hema-056",
+      "type": "mcq",
+      "topic": "Morfología sanguínea",
+      "difficulty": 2,
+      "visual": {
+        "kind": "order",
+        "steps": [
+          "Fijar el frotis con metanol",
+          "Cubrir con colorante de Wright",
+          "Agregar buffer y mezclar soplando",
+          "Lavar con agua y secar al aire"
+        ]
+      },
+      "prompt": "Ordena los pasos de la tinción de Wright para un frotis de sangre periférica.",
+      "options": [
+        "Fijar → Wright → Buffer → Lavar y secar",
+        "Wright → Fijar → Lavar → Buffer",
+        "Buffer → Wright → Fijar → Lavar",
+        "Lavar → Fijar → Buffer → Wright"
+      ],
+      "answer": 0,
+      "explanation": "El metanol fija las células, el Wright tiñe, el buffer (pH 6.8) activa la tinción diferencial y el lavado retira el exceso de colorante.",
+      "review": "verified"
     }
   ]
 }
