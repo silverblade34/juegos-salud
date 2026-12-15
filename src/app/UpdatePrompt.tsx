@@ -9,10 +9,21 @@ export function UpdatePrompt() {
     updateServiceWorker
   } = useRegisterSW();
   if (!needRefresh) return null;
+  const applyUpdate = async () => {
+    setNeedRefresh(false);
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg?.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+      await updateServiceWorker(true);
+    } catch {
+      // fallback abajo
+    }
+    window.setTimeout(() => window.location.reload(), 350);
+  };
   return (
     <div className="toast panel toast--top" role="status">
       <span>Hay una nueva versión disponible.</span>
-      <Button size="sm" variant="primary" icon={<RefreshCw size={16} />} onClick={() => updateServiceWorker(true)}>
+      <Button size="sm" variant="primary" icon={<RefreshCw size={16} />} onClick={applyUpdate}>
         Actualizar
       </Button>
       <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>

@@ -2,10 +2,11 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Coins, Gift, Sparkles } from "lucide-react";
 import { supabase } from "@/core/backend";
-import { signInDemo, signInWithGoogle, useSession } from "@/core/auth/session";
+import { signInAsGuest, signInWithGoogle, useSession } from "@/core/auth/session";
 import { PRICES } from "@/core/billing/pricing";
 import { Mascot } from "@/ui/mascot/Mascot";
 import { FunLoader } from "@/ui/mascot/FunLoader";
+import { Button } from "@/ui/Button";
 import { Modal } from "@/ui/Modal";
 import "./account.css";
 
@@ -21,10 +22,23 @@ function GoogleG() {
   );
 }
 
-/** Tarjeta de acceso: mascota, beneficios y botón de Google (o modo demo sin backend) */
+/** Tarjeta de acceso: apodo como invitado (con 30 créditos) o Google */
 export function LoginPanel({ title = "Entra para jugar", reason }: { title?: string; reason?: string }) {
+  const [nick, setNick] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nick.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await signInAsGuest(nick);
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
   const google = async () => {
     setBusy(true);
     setError(null);
@@ -43,12 +57,12 @@ export function LoginPanel({ title = "Entra para jugar", reason }: { title?: str
         <Mascot mood="wave" size={120} />
       </div>
       <h2>{title}</h2>
-      <p className="muted">{reason ?? "Crea tu cuenta en un toque y guarda tu progreso y tus créditos en cualquier dispositivo."}</p>
+      <p className="muted">{reason ?? "Pon tu apodo para entrar como invitado al instante o entra con Google."}</p>
       <ul className="login__perks">
         <li>
           <Gift size={16} />
           <span>
-            <strong>{PRICES.welcomeCredits} créditos de regalo</strong> al crear tu cuenta
+            <strong>{PRICES.welcomeCredits} créditos de regalo</strong> al entrar por primera vez
           </span>
         </li>
         <li>
@@ -62,24 +76,28 @@ export function LoginPanel({ title = "Entra para jugar", reason }: { title?: str
           <span>Recarga cuando quieras con Yape o tarjeta</span>
         </li>
       </ul>
-      {supabase ? (
+      <form className="stack" style={{ width: "100%", ["--gap" as string]: "10px" }} onSubmit={guest}>
+        <input
+          className="input"
+          autoFocus
+          maxLength={18}
+          value={nick}
+          onChange={(e) => setNick(e.target.value)}
+          placeholder="Escribe tu apodo (ej. Michell)"
+          aria-label="Tu apodo"
+        />
+        <Button type="submit" variant="primary" size="lg" block disabled={!nick.trim() || busy}>
+          {busy ? "Entrando…" : "Entrar como invitado"}
+        </Button>
+      </form>
+      {supabase && (
         <button className="google-btn" onClick={google} disabled={busy}>
           <GoogleG />
-          <span>{busy ? "Abriendo Google…" : "Continuar con Google"}</span>
+          <span>Continuar con Google</span>
         </button>
-      ) : (
-        <>
-          <button className="google-btn" onClick={() => signInDemo()}>
-            <Mascot mood="idle" size={22} title="" />
-            <span>Entrar en modo demo</span>
-          </button>
-          <p className="subtle login__note">
-            Modo demo: falta configurar Supabase, así que la cuenta y los créditos se guardan solo en este navegador.
-          </p>
-        </>
       )}
       {error && <p className="error">{error}</p>}
-      <p className="subtle login__legal">Solo usamos tu nombre, correo y foto de Google para tu perfil.</p>
+      <p className="subtle login__legal">Si entras como invitado se añadirá un código aleatorio a tu apodo (ej. {nick.trim() || "Michell"}#4821).</p>
     </div>
   );
 }

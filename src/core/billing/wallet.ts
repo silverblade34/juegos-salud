@@ -137,6 +137,7 @@ export const useWallet = create<WalletState>()(
 /** Trae saldo y movimientos de la cuenta (Supabase). No hace nada en modo local. */
 export async function refreshWallet() {
   if (!supabase) return;
+  await supabase.rpc("claim_welcome_credits");
   const [{ data: w }, { data: txs }] = await Promise.all([
     supabase.from("wallets").select("balance").maybeSingle(),
     supabase.from("wallet_transactions").select("id, amount, reason, created_at").order("created_at", { ascending: false }).limit(50)

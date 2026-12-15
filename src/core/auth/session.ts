@@ -40,9 +40,10 @@ export const isSignedIn = () => useSession.getState().status === "signed-in";
 const fromSupabase = (s: Session): Account => {
   const m = s.user.user_metadata ?? {};
   const guest = !!s.user.is_anonymous;
+  const fallback = guest ? "Invitado" : "Estudiante";
   return {
     id: s.user.id,
-    name: guest ? "Invitado" : (m.full_name || m.name || s.user.email?.split("@")[0] || "Estudiante") as string,
+    name: (m.full_name || m.name || s.user.email?.split("@")[0] || fallback) as string,
     email: guest ? null : (s.user.email ?? null),
     avatar: guest ? null : ((m.avatar_url || m.picture || null) as string | null),
     provider: guest ? "guest" : "google"
@@ -60,28 +61,45 @@ function apply(account: Account | null) {
 }
 
 let started = false;
+const RESET_KEY = "saludplay.session_v2";
 /** Arranca la escucha de la sesión (una vez, al iniciar la app) */
 export function initSession() {
   if (started) return;
   started = true;
+  const needsReset = !localStorage.getItem(RESET_KEY);
+  if (needsReset) {
+    localStorage.setItem(RESET_KEY, "1");
+    useSession.setState({ demo: null });
+  }
   if (!supabase) {
-    apply(useSession.getState().demo ?? signInDemo("Invitado"));
+    apply(needsReset ? null : useSession.getState().demo);
     return;
   }
   const sb = supabase;
-  sb.auth.getSession().then(async ({ data }) => {
-    if (data.session) {
-      apply(fromSupabase(data.session));
-      return;
-    }
-    const { data: anon, error } = await sb.auth.signInAnonymously();
-    if (!error && anon.session) apply(fromSupabase(anon.session));
-    else apply(useSession.getState().demo ?? signInDemo("Invitado"));
+  (async () => {
+    if (needsReset) await sb.auth.signOut();
+    const { data } = await sb.auth.getSession();
+    apply(data.session ? fromSupabase(data.session) : null);
+  })();
+  sb.auth.onAuthStateChange((_e, s) => apply(s ? fromSupabase(s) : null));
+}
+
+/** Entra como invitado con apodo + sufijo aleatorio (recién al empezar a jugar o crear sala) */
+export async function signInAsGuest(nickname: string): Promise<Account> {
+  const clean = nickname.trim().slice(0, 18) || "Invitado";
+  const tag = String(1000 + Math.floor(Math.random() * 9000));
+  const guestName = `${clean}#${tag}`;
+  useProfile.getState().setName(guestName);
+  if (!supabase) return signInDemo(guestName);
+  const { data, error } = await supabase.auth.signInAnonymously({
+    options: { data: { full_name: guestName, name: guestName } }
   });
-  sb.auth.onAuthStateChange((event, s) => {
-    if (s) apply(fromSupabase(s));
-    else if (event === "SIGNED_OUT") apply(null);
-  });
+  if (!error && data.session) {
+    const acc = fromSupabase(data.session);
+    apply(acc);
+    return acc;
+  }
+  return signInDemo(guestName);
 }
 
 /** Inicia sesión con Google. Al volver de Google se regresa a `returnTo`. */

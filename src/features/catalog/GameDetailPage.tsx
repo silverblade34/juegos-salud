@@ -187,7 +187,7 @@ export default function GameDetailPage() {
           onCancel={() => setAskName(false)}
         />
       )}
-      {login && <LoginModal onClose={() => setLogin(false)} reason="Entra con tu cuenta para crear una sala y jugar con tu grupo." />}
+      {login && !signedIn && <LoginModal onClose={() => setLogin(false)} reason="Pon tu apodo o entra con tu cuenta para crear una sala y jugar con tu grupo." />}
     </div>
   );
 }
