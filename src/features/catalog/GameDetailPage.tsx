@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bot, Coins, Link2, Play } from "lucide-react";
+import { ArrowLeft, Bot, Coins, Link2, LogIn, Play, Sparkles } from "lucide-react";
 import { getGame } from "@/core/games/registry";
 import { PACKS } from "@/core/content/packs";
 import { CAREERS, careerLabel } from "@/core/content/careers";
@@ -145,6 +145,14 @@ export default function GameDetailPage() {
 
           {isGroup || hasSoloVsBots ? (
             <div className="detail__modes">
+              {!signedIn && (
+                <div className="detail__beta">
+                  <Sparkles size={18} />
+                  <p>
+                    <strong>Estamos en beta: juega gratis.</strong> Entra como invitado solo con un apodo y recibe {PRICES.welcomeCredits} créditos de regalo para probar todos los modos.
+                  </p>
+                </div>
+              )}
               {hasSoloVsBots && (
                 <div className="mode panel panel--pad">
                   <div className="row">
@@ -196,7 +204,11 @@ export default function GameDetailPage() {
                       </div>
                     </div>
                   )}
-                  {balance >= roomCost ? (
+                  {!signedIn ? (
+                    <Button variant="primary" block icon={<LogIn size={18} />} onClick={() => setLogin(true)}>
+                      Entrar gratis y crear sala
+                    </Button>
+                  ) : balance >= roomCost ? (
                     <Button variant="primary" block disabled={busy} onClick={() => (!signedIn ? setLogin(true) : profile.name ? doCreateRoom() : setAskName(true))}>
                       {busy ? "Creando sala" : "Crear sala y compartir link"}
                     </Button>
@@ -225,7 +237,7 @@ export default function GameDetailPage() {
           onCancel={() => setAskName(false)}
         />
       )}
-      {login && !signedIn && <LoginModal onClose={() => setLogin(false)} reason="Pon tu apodo o entra con tu cuenta para crear una sala y jugar con tu grupo." />}
+      {login && !signedIn && <LoginModal onClose={() => setLogin(false)} reason={`Estamos en beta: pon tu apodo y recibe ${PRICES.welcomeCredits} créditos gratis para crear una sala y jugar con tu grupo.`} />}
     </div>
   );
 }

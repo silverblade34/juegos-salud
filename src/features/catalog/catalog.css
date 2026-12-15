@@ -53,6 +53,12 @@ a.gcard:hover .gcard__go { color: var(--accent); transform: translate(2px, -2px)
 .detail__cover .cover-art__img { padding: 8% 10% 4%; }
 .detail h1 { font-size: clamp(30px, 4vw, 44px); }
 .detail__modes { display: grid; gap: 12px; }
+.detail__beta {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px;
+  background: rgb(45 212 191 / 0.1); border: 1px solid rgb(45 212 191 / 0.35); color: var(--accent);
+}
+.detail__beta p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.detail__beta strong { color: var(--text); }
 .mode { display: flex; flex-direction: column; gap: 12px; }
 .mode .muted { font-size: 14px; }
 .error { color: var(--danger); font-size: 14px; }
