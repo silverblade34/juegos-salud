@@ -16,3 +16,11 @@
   .share { grid-template-columns: 1fr; justify-items: center; }
   .share > .stack { width: 100%; }
 }
+
+.room-hint {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-2); font-size: 14px;
+}
+.room-hint > svg { flex: none; margin-top: 2px; color: var(--accent); }
+.room-hint > span { flex: 1; }
+@media (max-width: 520px) { .room-hint { flex-wrap: wrap; } .room-hint > span { flex-basis: calc(100% - 70px); } }

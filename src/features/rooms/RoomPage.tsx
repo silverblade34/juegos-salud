@@ -2,7 +2,7 @@ import { FunLoader } from "@/ui/mascot/FunLoader";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import QRCode from "qrcode";
-import { ArrowLeft, Check, Copy, Crown, MessageCircle, Play, Share2, UserMinus, Users } from "lucide-react";
+import { ArrowLeft, Check, Copy, Crown, ExternalLink, MessageCircle, Play, Share2, Smartphone, UserMinus, Users, X } from "lucide-react";
 import { useRoomIdentity } from "@/core/identity/roomIdentity";
 import { getGame } from "@/core/games/registry";
 import { getPack } from "@/core/content/packs";
@@ -60,7 +60,7 @@ export default function RoomPage() {
   const meta = snap.meta;
   if (!meta || !client) {
     return (
-      <RoomFrame>
+      <RoomFrame code={code}>
         <div className="room-empty panel panel--pad stack">
           <h2>Conectando a la sala {code}</h2>
           <p className="muted">
@@ -114,7 +114,7 @@ export default function RoomPage() {
   const pack = meta.packId ? getPack(meta.packId) : undefined;
 
   return (
-    <RoomFrame>
+    <RoomFrame code={snap.isHost ? undefined : code}>
       <div className="room-grid">
         <section className="panel panel--pad stack room-share">
           <span className="eyebrow">{game?.title} · sala</span>
@@ -187,15 +187,75 @@ export default function RoomPage() {
   );
 }
 
-function RoomFrame({ children }: { children: React.ReactNode }) {
+const STANDALONE =
+  typeof navigator !== "undefined" &&
+  (!!(navigator as Navigator & { standalone?: boolean }).standalone || matchMedia("(display-mode: standalone)").matches);
+/** iPhone abre los links siempre en Safari: la app instalada (PWA) no los puede capturar ni abrir. */
+const IOS_BROWSER = typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent) && !STANDALONE;
+const ANDROID_BROWSER = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent) && !STANDALONE;
+
+/** Android/Chrome puede decirnos si la PWA está instalada (ver related_applications en el manifest) */
+function useAppInstalled() {
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => {
+    const nav = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> };
+    if (!ANDROID_BROWSER || !nav.getInstalledRelatedApps) return;
+    nav
+      .getInstalledRelatedApps()
+      .then((apps) => setInstalled(apps.length > 0))
+      .catch(() => {});
+  }, []);
+  return installed;
+}
+
+/** Abre la sala con un intent de Android: si la app instalada atiende el link se abre ahí;
+ *  si no, Chrome vuelve a esta misma página. */
+function openInApp(code: string) {
+  const url = new URL(`/sala/${code}`, location.origin);
+  location.href = `intent://${url.host}${url.pathname}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(url.href)};end`;
+}
+
+const HINT_KEY = "saludplay.app-hint";
+
+function RoomFrame({ children, code }: { children: React.ReactNode; code?: string }) {
   const nav = useNavigate();
+  const installed = useAppInstalled();
+  const [closed, setClosed] = useState(() => !!sessionStorage.getItem(HINT_KEY));
+  const close = () => {
+    sessionStorage.setItem(HINT_KEY, "1");
+    setClosed(true);
+  };
+  const android = ANDROID_BROWSER && installed;
+  const show = !!code && !closed && (IOS_BROWSER || android);
   return (
     <div className="room-page">
       <header className="container room-bar">
         <Button variant="ghost" size="sm" iconOnly icon={<ArrowLeft size={18} />} onClick={() => nav("/")} aria-label="Salir" />
         <Logo />
       </header>
-      <div className="container">{children}</div>
+      <div className="container">
+        {show && (
+          <div className="room-hint">
+            <Smartphone size={18} />
+            {android ? (
+              <span>
+                Tienes SaludPlay instalada. Juega desde la app; si no se abre, ábrela tú y en <strong>Unirse a sala</strong> escribe el código <strong>{code}</strong>.
+              </span>
+            ) : (
+              <span>
+                ¿Tienes SaludPlay en tu pantalla de inicio? iPhone abre los links en Safari. Puedes seguir aquí, o abrir la app y en <strong>Unirse a sala</strong> escribir el código <strong>{code}</strong>.
+              </span>
+            )}
+            {android && (
+              <Button size="sm" variant="primary" icon={<ExternalLink size={16} />} onClick={() => openInApp(code!)}>
+                Abrir en la app
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" iconOnly icon={<X size={16} />} aria-label="Cerrar aviso" onClick={close} />
+          </div>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

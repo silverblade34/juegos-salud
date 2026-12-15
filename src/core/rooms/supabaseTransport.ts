@@ -8,6 +8,7 @@ export class SupabaseTransport implements RoomTransport {
   private msgCbs = new Set<(m: RoomMessage) => void>();
   private presCbs = new Set<(o: MemberInfo[]) => void>();
   private online: MemberInfo[] = [];
+  private reCbs = new Set<() => void>();
 
   constructor(private client: SupabaseClient) {}
 
@@ -21,14 +22,17 @@ export class SupabaseTransport implements RoomTransport {
       });
       ch.on("presence", { event: "sync" }, () => {
         const state = ch.presenceState<MemberInfo>();
-        this.online = Object.values(state).map((metas) => ({ id: metas[0].id, name: metas[0].name }));
+        this.online = Object.values(state).map((metas) => ({ id: metas[0].id, name: metas[0].name, char: metas[0].char }));
         this.presCbs.forEach((cb) => cb(this.online));
       });
+      let joined = false;
       ch.subscribe(async (status) => {
         if (status === "SUBSCRIBED") {
-          await ch.track({ id: me.id, name: me.name });
+          await ch.track({ id: me.id, name: me.name, char: me.char });
+          if (joined) this.reCbs.forEach((cb) => cb());
+          joined = true;
           resolve();
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        } else if (!joined && (status === "CHANNEL_ERROR" || status === "TIMED_OUT")) {
           reject(new Error(`No se pudo conectar a la sala (${status})`));
         }
       });
@@ -47,6 +51,10 @@ export class SupabaseTransport implements RoomTransport {
     this.presCbs.add(cb);
     cb(this.online);
     return () => this.presCbs.delete(cb);
+  }
+  onReconnect(cb: () => void) {
+    this.reCbs.add(cb);
+    return () => this.reCbs.delete(cb);
   }
   close() {
     void this.channel?.unsubscribe();

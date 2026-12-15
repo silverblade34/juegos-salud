@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Ambulance, ArrowLeft, ArrowLeftRight, BookOpen, Bot, CheckCircle2, ChevronRight, CircleHelp, Crosshair, Crown, Dices, HelpCircle, Disc3, Flag, HeartPulse, Pause, PauseCircle, Play, RefreshCw, RotateCcw, ShieldCheck, Sparkles, Star, TriangleAlert, Trophy, Undo2, Volume2, VolumeX, Maximize2, Wifi, XCircle, ZoomIn, ZoomOut } from "lucide-react";
+import { Ambulance, ArrowLeft, ArrowLeftRight, BookOpen, Bot, CheckCircle2, ChevronRight, CircleHelp, Crosshair, Crown, Dices, HelpCircle, Disc3, Flag, HeartPulse, Pause, PauseCircle, Play, RefreshCw, RotateCcw, ShieldCheck, Sparkles, Star, TriangleAlert, Trophy, Undo2, Volume2, VolumeX, Maximize2, Wifi, X, XCircle, Eye, ZoomIn, ZoomOut } from "lucide-react";
 import type { GameProps } from "@/core/games/types";
 import { getPack, PACKS } from "@/core/content/packs";
 import type { Pack } from "@/core/content/schema";
@@ -402,6 +402,9 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
     if (p.kind === "question" && p.chosen !== undefined) (p.correct ? sfx.ok : sfx.bad)();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingKey]);
+  // en sala, quien mira la jugada de otro puede ocultar el popup hasta que cambie la jugada
+  const pendSig = state ? `${state.current}:${JSON.stringify(state.pending)}` : "";
+  const [hiddenSig, setHiddenSig] = useState("");
   const over = state?.pending.kind === "over";
   useEffect(() => {
     if (over && !animating) sfx.win();
@@ -422,7 +425,9 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
   const current = state.players[state.current];
   const canAct = room ? current.id === room.me.id : !current.bot;
   const p = state.pending;
-  const showModal = modalReady;
+  const hidden = !!room && !canAct && hiddenSig === pendSig;
+  const showModal = modalReady && !hidden;
+  const onHide = room && !canAct && p.kind !== "over" ? () => setHiddenSig(pendSig) : undefined;
   const canRoll = canAct && p.kind === "roll" && !animating;
   const lastEvent = state.log[0];
 
@@ -637,7 +642,12 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
       </main>
 
       {help && <HowTo onClose={() => setHelp(false)} />}
-      {showModal && !help && <TurnModal state={state} tiles={tiles} pack={pack} canAct={canAct} dispatch={dispatch} onPlayAgain={playAgain} onExit={onExit} isHost={!room || room.isHost}
+      {modalReady && hidden && !help && (
+        <button type="button" className="mp-peek" onClick={() => setHiddenSig("")}>
+          <Eye size={16} /> Ver la jugada de {current.name}
+        </button>
+      )}
+      {showModal && !help && <TurnModal state={state} tiles={tiles} pack={pack} canAct={canAct} dispatch={dispatch} onPlayAgain={playAgain} onExit={onExit} isHost={!room || room.isHost} onHide={onHide}
           botReview={botAnswered ? { key: reviewKey, paused: studyPaused, onPause: () => setStudyPaused(true), onResume: () => { setStudyPaused(false); dispatch({ type: "continue" }, true); } } : null}
         />
       }
@@ -740,6 +750,7 @@ function TurnModal({
   onPlayAgain,
   onExit,
   isHost,
+  onHide,
   botReview
 }: {
   state: MState;
@@ -750,12 +761,23 @@ function TurnModal({
   onPlayAgain: () => void;
   onExit: () => void;
   isHost: boolean;
+  onHide?: () => void;
   botReview: { key: string; paused: boolean; onPause: () => void; onResume: () => void } | null;
 }) {
   const p = state.pending;
   const lastIdx = tiles.length - 1;
   const me = state.players[state.current];
-  const waitNote = !canAct && <p className="subtle mp__waitnote">{me.bot ? `${me.name} está pensando…` : `Le toca a ${me.name}. Tú ves lo mismo en tu pantalla.`}</p>;
+  const decided = (p.kind === "question" && p.chosen !== undefined) || (p.kind === "wheel" && p.slot !== undefined);
+  const waitNote = !canAct && (
+    <div className="mp__wait">
+      <p className="subtle mp__waitnote">{me.bot ? `${me.name} está pensando…` : decided ? `Esperando a que ${me.name} continúe…` : `Le toca a ${me.name}. Tú ves lo mismo en tu pantalla.`}</p>
+      {onHide && (
+        <Button size="sm" variant="ghost" icon={<X size={16} />} onClick={onHide}>
+          Ver el tablero
+        </Button>
+      )}
+    </div>
+  );
   const cont = (label = "Continuar") =>
     canAct && (
       <Button variant="primary" icon={<ChevronRight size={18} />} onClick={() => dispatch({ type: "continue" })}>
@@ -786,7 +808,7 @@ function TurnModal({
             ? p.correct ? `Avanzas ${RULES.bonusAdvance}.` : "Sigues donde estás."
             : p.correct ? "Te quedas en tu casilla." : `Retrocedes ${RULES.secondChanceBack}.`;
     return (
-      <Modal accent={accent}>
+      <Modal accent={accent} onClose={onHide}>
         <div className="stack">
           <Head player={me} tag={`${tag} · ${q.topic}`} mood={p.chosen === undefined ? "neutral" : p.correct ? "happy" : "sad"} />
           <h3 className="mp__q">{q.prompt}</h3>
@@ -830,7 +852,7 @@ function TurnModal({
                 </>
               )}
             </div>
-          ) : p.chosen !== undefined ? (
+          ) : p.chosen !== undefined && canAct ? (
             cont(p.purpose === "tile" && !p.correct ? "Girar la ruleta" : "Continuar")
           ) : (
             waitNote
@@ -840,7 +862,7 @@ function TurnModal({
     );
   }
 
-  if (p.kind === "wheel") return <WheelModal state={state} tiles={tiles} canAct={canAct} dispatch={dispatch} waitNote={waitNote} />;
+  if (p.kind === "wheel") return <WheelModal state={state} tiles={tiles} canAct={canAct} dispatch={dispatch} waitNote={waitNote} onHide={onHide} />;
 
   if (p.kind === "over") {
     const ranking = standings(state);
@@ -891,7 +913,7 @@ const WHEEL_ICON: Record<import("./engine").WheelFx, typeof Sparkles> = {
   safe: Sparkles
 };
 
-function WheelModal({ state, tiles, canAct, dispatch, waitNote }: { state: MState; tiles: Tile[]; canAct: boolean; dispatch: (a: MIntent) => void; waitNote: React.ReactNode }) {
+function WheelModal({ state, tiles, canAct, dispatch, waitNote, onHide }: { state: MState; tiles: Tile[]; canAct: boolean; dispatch: (a: MIntent) => void; waitNote: React.ReactNode; onHide?: () => void }) {
   const wheel = activeWheel(state);
   const slice = 360 / wheel.length;
   const wheelBg = `conic-gradient(${wheel.map((w, i) => `${w.color} ${i * slice}deg ${(i + 1) * slice}deg`).join(",")})`;
@@ -938,7 +960,7 @@ function WheelModal({ state, tiles, canAct, dispatch, waitNote }: { state: MStat
   const ResultIcon = w ? WHEEL_ICON[w.fx] : null;
   const fromComplication = tiles[me.pos].kind === "complication";
   return (
-    <Modal accent="#e07a1f">
+    <Modal accent="#e07a1f" onClose={onHide}>
       <div className="stack mp__centered">
         <Head player={me} tag={fromComplication ? "Complicación" : "Ruleta de complicaciones"} mood={done && w ? (w.fx === "safe" ? "happy" : "sad") : "neutral"} />
         <div className="mp-wheel">

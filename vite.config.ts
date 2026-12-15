@@ -51,6 +51,11 @@ export default defineConfig({
         scope: "/",
         id: "/",
         orientation: "any",
+        // Android/Chrome: los links de salas abren la app instalada en vez del navegador
+        handle_links: "preferred",
+        launch_handler: { client_mode: ["navigate-existing", "auto"] },
+        // permite que la web pregunte si la app ya está instalada (getInstalledRelatedApps)
+        related_applications: [{ platform: "webapp", url: "https://khipu.lat/manifest.webmanifest" }],
         categories: ["education", "games", "medical"],
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },

@@ -25,6 +25,11 @@ export interface RoomMeta {
   maxPlayers: number;
   createdAt: number;
   expiresAt: number;
+  /** Sube cada vez que otro miembro toma el rol de anfitrión: la meta con mayor
+   *  (epoch, rev) gana y así un anfitrión viejo (recarga, celular suspendido) no pisa al nuevo. */
+  epoch?: number;
+  /** Sube con cada cambio de la meta dentro de un mismo epoch */
+  rev?: number;
 }
 
 /** Mensajes del protocolo. El anfitrión es la autoridad: los demás envían
@@ -33,8 +38,12 @@ export type RoomMessage =
   | { t: "sync-request"; from: MemberInfo }
   | { t: "set-char"; id: string; char: number }
   | { t: "meta"; meta: RoomMeta }
-  | { t: "state"; v: number; state: unknown }
-  | { t: "action"; from: string; action: unknown };
+  | { t: "state"; e?: number; v: number; state: unknown }
+  | { t: "action"; from: string; seq?: number; action: unknown }
+  /** El anfitrión confirma que procesó la acción `seq` de `to` (si no llega, se reenvía) */
+  | { t: "ack"; to: string; seq: number }
+  /** Latido del anfitrión: quien vea que le falta algo pide sincronizarse */
+  | { t: "tick"; hostId: string; e: number; rev: number; se: number; v: number };
 
 /** Transporte intercambiable: BroadcastChannel (local, pestañas) o Supabase Realtime. */
 export interface RoomTransport {
@@ -42,6 +51,8 @@ export interface RoomTransport {
   send(msg: RoomMessage): void;
   onMessage(cb: (msg: RoomMessage) => void): () => void;
   onPresence(cb: (online: MemberInfo[]) => void): () => void;
+  /** Se volvió a conectar tras un corte (p. ej. el celular suspendió la app) */
+  onReconnect?(cb: () => void): () => void;
   close(): void;
 }
 
