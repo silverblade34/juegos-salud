@@ -28,7 +28,9 @@ const BODY_LEN = 1.66;
 /** Coronilla del paciente en la escena (cabeza hacia -X) */
 const CROWN_X = -0.985;
 /** Inclinación hacia delante (de pie) de brazo, antebrazo y mano: los apoya sobre el colchón sin hundirlos */
-const ARM_Z: [number, number, number] = (globalThis as { __armZ?: [number, number, number] }).__armZ ?? [0.2, 0.21, 0.08];
+/** Flexión de los dedos (rad); poca para que las puntas no se hundan en el colchón */
+const FINGER_CURL = -0.06;
+const ARM_Z: [number, number, number] = (globalThis as { __armZ?: [number, number, number] }).__armZ ?? [0.2, 0.21, 0.3];
 
 /* ------------------------------------------------------------ tintes */
 
@@ -318,7 +320,7 @@ function usePatientModel(id: AvatarId, pregnant: boolean): PatientRig {
       aim(bone(`${s}_Thigh`), bone(`${s}_Calf`), D(0.05 * sx, -1, 0));
       aim(bone(`${s}_Calf`), bone(`${s}_Foot`), D(0.02 * sx, -1, 0));
       // dedos ligeramente flexionados, mano relajada
-      for (const f of ["1", "2", "3", "4"]) for (const j of ["", "1", "2"]) rotateWorld(bone(`${s}_Finger${f}${j}`), q1.setFromAxisAngle(D(sx, 0, 0), -0.18));
+      for (const f of ["1", "2", "3", "4"]) for (const j of ["", "1", "2"]) rotateWorld(bone(`${s}_Finger${f}${j}`), q1.setFromAxisAngle(D(sx, 0, 0), FINGER_CURL));
     }
     // cabeza apoyada en la almohada: leve flexión del cuello
     rotateWorld(bone("Neck"), q1.setFromAxisAngle(D(1, 0, 0), 0.2));

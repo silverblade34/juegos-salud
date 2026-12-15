@@ -600,7 +600,15 @@ function Actions({ c, p, tab, setTab, canAct, pending, run, onFocus, onShow }: {
               );
             const found = signs.filter((x) => x.region === r.id);
             return (
-              <div key={r.id} className="gd-region is-done">
+              <div
+                key={r.id}
+                className="gd-region is-done"
+                role="button"
+                tabIndex={0}
+                title={`Ver ${r.label.toLowerCase()} en el paciente`}
+                onClick={() => onFocus(found[0]?.id ?? `region:${r.id}`)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onFocus(found[0]?.id ?? `region:${r.id}`))}
+              >
                 <span className="gd-region__head">
                   <strong>{r.label}</strong>
                   <small>Examinado</small>
@@ -609,7 +617,14 @@ function Actions({ c, p, tab, setTab, canAct, pending, run, onFocus, onShow }: {
                 {found.length > 0 && (
                   <span className="gd-region__signs">
                     {found.map((x) => (
-                      <button key={x.id} className="gd-chip" onClick={() => onFocus(x.id)}>
+                      <button
+                        key={x.id}
+                        className="gd-chip"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onFocus(x.id);
+                        }}
+                      >
                         <Search size={12} /> {x.label}
                       </button>
                     ))}

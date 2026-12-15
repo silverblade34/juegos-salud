@@ -218,7 +218,7 @@ function Fx({ rig, m, c, looks, focus, breath, hr }: { rig: PatientRig; m: Mats;
       .filter((p): p is THREE.Vector3 => !!p);
     const elbowR = rig.at("R_Forearm");
     const handR = rig.at("R_Hand");
-    const tip = rig.at("R_Finger21");
+    const tip = rig.at("R_Finger22");
     const neck = rig.at("Neck");
     // yugular externa: cara lateral derecha del cuello (+Z), de la mandíbula a la clavícula
     const side = (x: number, y: number) => {
@@ -250,7 +250,7 @@ function Fx({ rig, m, c, looks, focus, breath, hr }: { rig: PatientRig; m: Mats;
       elbow: at(elbowR.x + 0.01, elbowR.z),
       iv: at(THREE.MathUtils.lerp(elbowR.x, handR.x, 0.45), THREE.MathUtils.lerp(elbowR.z, handR.z, 0.45)),
       wrist: wristP,
-      nail: at(tip.x + 0.012, tip.z),
+      nail: at(tip.x + 0.008, tip.z),
       knee: rig.at("R_Calf"),
       neck,
       veinPts,

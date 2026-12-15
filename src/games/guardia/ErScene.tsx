@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { ArrowLeft, Search } from "lucide-react";
 import type { GuardiaCase, Region, Vitals } from "./cases";
 import { REGIONS } from "./cases";
-import { HOW, signsOf, type Look, type Sign } from "./signs";
+import { HOW, signsOf, type Look, type Sign, type SpotId } from "./signs";
 import { HOME, REGION_BOX, spotOf, viewOf, type V3 } from "./sceneSpots";
 import { Bed, Equipment, Lights, Monitor, Pulse, Room, ShadowSetter, type ScenePulse } from "./ErRoom";
 import { ErPatient, SignFx } from "./ErPatient";
@@ -37,6 +37,10 @@ export interface ErSceneProps {
 
 const LOWER_BODY = new Set(["perineum", "knees", "legs", "knee", "urineBag"]);
 
+/** Vista de cada región cuando se mira sin un hallazgo concreto (focus = "region:<id>") */
+const REGION_VIEW: Record<Region, SpotId> = { cabeza: "face", torax: "lungs", abdomen: "abdomen", extremidades: "legs" };
+type View = { id: string; spot: SpotId };
+
 interface PinItem {
   key: string;
   pos: V3;
@@ -60,11 +64,13 @@ export default function ErScene(props: ErSceneProps) {
   const signs = useMemo(() => signsOf(c.id), [c.id]);
   const shown = useMemo(() => signs.filter((s) => explored.includes(s.region)), [signs, explored]);
   const focusSign = shown.find((s) => s.id === focus) ?? null;
+  const focusRegion = !focusSign && focus?.startsWith("region:") ? (focus.slice(7) as Region) : null;
+  const view: View | null = focusSign ?? (focusRegion ? { id: focus!, spot: REGION_VIEW[focusRegion] } : null);
   const looks = useMemo(() => new Set<Look>(shown.map((s) => s.look)), [shown]);
-  const uncovered = explored.includes("extremidades") || (!!focusSign && LOWER_BODY.has(focusSign.spot));
+  const uncovered = explored.includes("extremidades") || (!!view && LOWER_BODY.has(view.spot));
 
-  const regionPins = !arriving && canExplore && !focusSign ? REGIONS.filter((r) => !explored.includes(r.id)) : [];
-  const signPins = arriving || focusSign ? [] : shown;
+  const regionPins = !arriving && canExplore && !view ? REGIONS.filter((r) => !explored.includes(r.id)) : [];
+  const signPins = arriving || view ? [] : shown;
   const items: PinItem[] = [
     ...regionPins.map((r) => {
       const b = REGION_BOX[r.id];
@@ -80,11 +86,11 @@ export default function ErScene(props: ErSceneProps) {
     };
   }, [hover]);
   useEffect(() => {
-    if (!focusSign) return;
+    if (!view) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onFocus?.(null);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focusSign, onFocus]);
+  }, [view, onFocus]);
 
   const critical = props.stability < 25;
   // calidad adaptable: empieza según el equipo y baja/sube con los fps reales
@@ -93,7 +99,7 @@ export default function ErScene(props: ErSceneProps) {
   const q = QUALITY[tier];
   const [fps] = useState(showFps);
   return (
-    <div ref={stage} className={`gd-stage ${focusSign ? "is-focused" : ""} ${wide ? "is-wide" : ""}`} data-calidad={TIER_NAME[tier]}>
+    <div ref={stage} className={`gd-stage ${view ? "is-focused" : ""} ${wide ? "is-wide" : ""}`} data-calidad={TIER_NAME[tier]}>
       <Canvas shadows="soft" camera={{ position: HOME.pos, fov: 38, near: 0.02, far: 40 }} dpr={q.dpr} gl={{ antialias: cap > 0, toneMappingExposure: 1.05, powerPreference: "high-performance" }}>
         <PerformanceMonitor
           flipflops={3}
@@ -122,7 +128,7 @@ export default function ErScene(props: ErSceneProps) {
         <Pulse pulse={props.pulse} />
         <ContactShadows key={q.contact} position={[0, 0.002, 0]} opacity={0.55} scale={7} blur={2.6} far={2.2} resolution={q.contact} />
         <ShadowSetter />
-        <CameraRig focus={focusSign} wide={wide} />
+        <CameraRig focus={view} wide={wide} />
         <PinProjector items={items} pins={pins} />
       </Canvas>
 
@@ -162,6 +168,7 @@ export default function ErScene(props: ErSceneProps) {
       </div>
 
       {focusSign && <FocusCard c={c} sign={focusSign} onBack={() => onFocus?.(null)} />}
+      {focusRegion && <RegionCard c={c} region={focusRegion} onBack={() => onFocus?.(null)} />}
     </div>
   );
 }
@@ -183,9 +190,26 @@ function FocusCard({ c, sign, onBack }: { c: GuardiaCase; sign: Sign; onBack: ()
   );
 }
 
+function RegionCard({ c, region, onBack }: { c: GuardiaCase; region: Region; onBack: () => void }) {
+  const r = REGIONS.find((x) => x.id === region)!;
+  return (
+    <div className="gd-focus" role="dialog" aria-label={r.label}>
+      <button className="gd-focus__back" onClick={onBack}>
+        <ArrowLeft size={14} /> Volver a la sala
+      </button>
+      <span className="gd-focus__region">Examen físico</span>
+      <strong className="gd-focus__title">{r.label}</strong>
+      <p className="gd-focus__finding">{c.physical[region] ?? r.normal}</p>
+      <p className="gd-focus__how">
+        <b>Se exploró:</b> {r.what}
+      </p>
+    </div>
+  );
+}
+
 /* --------------------------------------------------------------- cámara */
 
-function CameraRig({ focus, wide }: { focus: Sign | null; wide: boolean }) {
+function CameraRig({ focus, wide }: { focus: View | null; wide: boolean }) {
   const ref = useRef<CameraControls>(null);
   const first = useRef(true);
   useEffect(() => {
