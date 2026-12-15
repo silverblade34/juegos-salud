@@ -11,6 +11,7 @@ import type { RoomClient, RoomSnapshot } from "@/core/rooms/roomClient";
 import { isOnlineBackend } from "@/core/backend";
 import { Character, CHARACTERS } from "@/games/medipolis/Character";
 import { Button } from "@/ui/Button";
+import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Logo } from "@/app/AppShell";
 import { NameDialog } from "./NameDialog";
 import "@/games/medipolis/medipolis.css";
@@ -99,9 +100,11 @@ export default function RoomPage() {
   if (meta.status === "playing" && game?.Component) {
     const Game = game.Component;
     return (
-      <Suspense fallback={<FunLoader full />}>
-        <Game room={client.session} packId={meta.packId} onExit={() => (snap.isHost ? client.updateMeta({ status: "lobby" }) : nav("/"))} />
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<FunLoader full />}>
+          <Game room={client.session} packId={meta.packId} onExit={() => (snap.isHost ? client.updateMeta({ status: "lobby" }) : nav("/"))} />
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 

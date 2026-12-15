@@ -61,7 +61,10 @@ export class RoomClient {
         this.actionCbs.add(cb);
         return () => this.actionCbs.delete(cb);
       },
-      lastState: () => this.state
+      lastState: () => this.state,
+      requestSync: () => {
+        if (!this.isHost) this.transport.send({ t: "sync-request", from: this.me });
+      }
     };
   }
 

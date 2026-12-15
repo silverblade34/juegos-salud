@@ -139,7 +139,7 @@ export interface MState {
   round: number;
   maxRounds: number;
   pending: Pending;
-  die: { v: number; d1: number; d2: number; nonce: number } | null;
+  die: { v: number; nonce: number } | null;
   log: LogEntry[];
   reaction: Reaction | null;
   /** Preguntas recientes (para no repetir) */
@@ -325,11 +325,9 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
   switch (action.type) {
     case "roll": {
       if (p.kind !== "roll") return state;
-      const d1 = 1 + rng.int(6);
-      const d2 = 1 + rng.int(6);
-      const v = d1 + d2;
-      s.die = { v, d1, d2, nonce: s.seq++ };
-      log("info", `${me.name} sacó ${d1} + ${d2} = ${v}.`);
+      const v = 1 + rng.int(6);
+      s.die = { v, nonce: s.seq++ };
+      log("info", `${me.name} sacó ${v}.`);
       if (moveBy(me, v)) finish("goal");
       else landOn();
       break;

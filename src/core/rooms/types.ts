@@ -57,4 +57,6 @@ export interface RoomSession {
   onState(cb: (state: unknown) => void): () => void;
   onAction(cb: (action: unknown, from: string) => void): () => void;
   lastState(): unknown;
+  /** Pide al anfitrión que reenvíe meta + estado (si un invitado se perdió un mensaje) */
+  requestSync(): void;
 }

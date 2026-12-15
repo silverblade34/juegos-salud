@@ -17,6 +17,7 @@ const CoverStudio = import.meta.env.DEV ? lazy(() => import("@/features/catalog/
 const LandmarkPicker = import.meta.env.DEV ? lazy(() => import("@/games/osteo/dev/LandmarkPicker")) : null;
 const MascotGallery = import.meta.env.DEV ? lazy(() => import("@/ui/mascot/dev/MascotGallery")) : null;
 const PatientLab = import.meta.env.DEV ? lazy(() => import("@/games/guardia/dev/PatientLab")) : null;
+const MediPolisLab = import.meta.env.DEV ? lazy(() => import("@/games/medipolis/dev/MediPolisLab")) : null;
 const SpecimenGallery = import.meta.env.DEV ? lazy(() => import("@/features/histology/dev/SpecimenGallery")) : null;
 
 export function App() {
@@ -41,6 +42,7 @@ export function App() {
           {SpecimenGallery && <Route path="dev/muestras" element={<SpecimenGallery />} />}
           {LandmarkPicker && <Route path="dev/huesos" element={<LandmarkPicker />} />}
           {PatientLab && <Route path="dev/paciente" element={<PatientLab />} />}
+          {MediPolisLab && <Route path="dev/medipolis" element={<MediPolisLab />} />}
           {MascotGallery && <Route path="dev/mascota" element={<MascotGallery />} />}
         </Routes>
       </Suspense>

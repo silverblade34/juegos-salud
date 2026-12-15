@@ -105,15 +105,12 @@ describe("MediPolis (carrera)", () => {
     expect(out.players[1].skip).toBe(0);
   });
 
-  it("tira 2 dados y quita perder turno de la ruleta con bots", () => {
+  it("tira 1 dado y quita perder turno de la ruleta con bots", () => {
     const s = createState({ seed: 7, pack, players: [{ id: "a", name: "Ana" }, ...bots] });
     const rolled = reduce(s, { type: "roll", by: "a" }, pack);
     expect(rolled.die).not.toBeNull();
-    expect(rolled.die!.d1).toBeGreaterThanOrEqual(1);
-    expect(rolled.die!.d1).toBeLessThanOrEqual(6);
-    expect(rolled.die!.d2).toBeGreaterThanOrEqual(1);
-    expect(rolled.die!.d2).toBeLessThanOrEqual(6);
-    expect(rolled.die!.v).toBe(rolled.die!.d1 + rolled.die!.d2);
+    expect(rolled.die!.v).toBeGreaterThanOrEqual(1);
+    expect(rolled.die!.v).toBeLessThanOrEqual(6);
     expect(activeWheel(s).some((w) => w.fx === "skip")).toBe(false);
   });
 });

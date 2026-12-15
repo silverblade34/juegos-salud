@@ -20,7 +20,7 @@ export const GAMES: GameDefinition[] = [
     careers: "all",
     usesPacks: true,
     status: "available",
-    coverImage: "/covers/hemaplay.webp",
+    coverImage: "/covers/medipolis.webp",
     accent: "#2dd4bf",
     Cover: BoardCover,
     Component: lazy(() => import("@/games/medipolis/MediPolisGame")),

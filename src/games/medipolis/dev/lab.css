@@ -1,0 +1,20 @@
+/* Escena de portada (solo desarrollo): 1280×800 */
+.mpc {
+  position: fixed; inset: 0; width: 1280px; height: 800px; overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 50% 58%, rgb(45 212 191 / 0.22), transparent 70%),
+    radial-gradient(50% 50% at 85% 10%, rgb(167 139 250 / 0.22), transparent 70%),
+    radial-gradient(45% 45% at 10% 95%, rgb(244 96 111 / 0.2), transparent 70%),
+    linear-gradient(160deg, #13233f, #0a1426 60%, #070d1a);
+}
+.mpc__stage { position: absolute; left: 50%; top: 45%; width: 600px; transform: translate(-50%, -50%); perspective: 1700px; perspective-origin: 50% 0%; }
+.mpc__board { transform-origin: 50% 50%; }
+.mpc__board .mp-tile__name { font-size: 9px; }
+.mpc__board .mp-tile__icon { width: 26px; }
+.mpc__board .mp-pawn__shadow { bottom: -6%; }
+.mpc__stand { transform-origin: 50% 100%; }
+.mpc__stand .mp-char { filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.55)); }
+.mpc__die { position: absolute; right: 110px; bottom: 70px; transform: rotate(-12deg); }
+.mpc__die .die { --die: 112px; }
+.mpc__die .die__cube { transform: rotateX(-24deg) rotateY(36deg) !important; transition: none; }
+.mpc__die .die__shadow { bottom: -26px; height: 22px; }
