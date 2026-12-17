@@ -9,10 +9,12 @@ export class SupabaseTransport implements RoomTransport {
   private presCbs = new Set<(o: MemberInfo[]) => void>();
   private online: MemberInfo[] = [];
   private reCbs = new Set<() => void>();
+  private args?: { code: string; me: MemberInfo };
 
   constructor(private client: SupabaseClient) {}
 
   connect(code: string, me: MemberInfo) {
+    this.args = { code, me };
     return new Promise<void>((resolve, reject) => {
       const ch = this.client.channel(`room:${code}`, {
         config: { broadcast: { self: false, ack: false }, presence: { key: me.id } }
@@ -56,7 +58,21 @@ export class SupabaseTransport implements RoomTransport {
     this.reCbs.add(cb);
     return () => this.reCbs.delete(cb);
   }
+  /** Tira el canal y lo vuelve a crear: también reconecta el socket si quedó colgado
+   *  (celulares que suspenden la red sin cerrar el WebSocket). */
+  async reconnect() {
+    if (!this.args) return;
+    const old = this.channel;
+    this.channel = undefined;
+    if (old) await this.client.removeChannel(old).catch(() => {});
+    if (!this.client.realtime.isConnected()) this.client.realtime.connect();
+    await this.connect(this.args.code, this.args.me);
+    this.reCbs.forEach((cb) => cb());
+  }
   close() {
-    void this.channel?.unsubscribe();
+    this.args = undefined;
+    const ch = this.channel;
+    this.channel = undefined;
+    if (ch) void this.client.removeChannel(ch);
   }
 }

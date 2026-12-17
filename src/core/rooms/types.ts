@@ -53,6 +53,8 @@ export interface RoomTransport {
   onPresence(cb: (online: MemberInfo[]) => void): () => void;
   /** Se volvió a conectar tras un corte (p. ej. el celular suspendió la app) */
   onReconnect?(cb: () => void): () => void;
+  /** Rehace la conexión desde cero (el socket parece vivo pero ya no entrega mensajes) */
+  reconnect?(): Promise<void>;
   close(): void;
 }
 

@@ -6,6 +6,10 @@ const TICK_MS = 3000;
 const RESEND_MS = 1200;
 const MAX_TRIES = 15;
 const SYNC_THROTTLE_MS = 600;
+/** Invitado sin noticias del anfitrión (que emite un tick cada TICK_MS): primero pide el estado... */
+const SILENCE_ASK_MS = 7000;
+/** ...y si sigue sin oír nada, rehace la conexión (el socket puede estar muerto sin avisar). */
+const SILENCE_RECONNECT_MS = 14000;
 
 export interface RoomSnapshot {
   meta: RoomMeta | null;
@@ -55,6 +59,9 @@ export class RoomClient {
   private hostMissingSince: number | null = null;
   private timers: number[] = [];
   private lastAsk = 0;
+  /** última vez que oímos al anfitrión (cualquier mensaje suyo) */
+  private lastHeard = Date.now();
+  private reconnecting = false;
   private seq = Date.now();
   private outbox = new Map<number, { action: unknown; tries: number }>();
   private processed = new Set<string>();
@@ -134,6 +141,7 @@ export class RoomClient {
     this.every(TICK_MS, () => this.tick());
     this.every(RESEND_MS, () => this.resend());
     this.every(2000, () => this.checkHost());
+    this.every(2000, () => this.watchSilence());
     document.addEventListener("visibilitychange", this.onVisible);
     window.addEventListener("online", this.onVisible);
     this.emit();
@@ -184,7 +192,10 @@ export class RoomClient {
   }
 
   private onVisible = () => {
-    if (document.visibilityState === "visible") this.resync(true);
+    if (document.visibilityState !== "visible") return;
+    // al volver, si el anfitrión no contesta pronto, el vigilante rehace la conexión
+    this.lastHeard = Math.min(this.lastHeard, Date.now() - SILENCE_ASK_MS);
+    this.resync(true);
   };
 
   /** Anfitrión: reenvía todo. Invitado: pide todo. */
@@ -266,6 +277,7 @@ export class RoomClient {
   }
 
   private handle(m: RoomMessage) {
+    if (m.t === "meta" || m.t === "state" || m.t === "tick" || (m.t === "ack" && m.to === this.me.id)) this.lastHeard = Date.now();
     switch (m.t) {
       case "sync-request": {
         if (!this.isHost || !this.meta) return;
@@ -344,6 +356,28 @@ export class RoomClient {
     if (!this.meta) return;
     this.transport.send({ t: "meta", meta: this.meta });
     if (this.state !== undefined) this.transport.send({ t: "state", e: this.stateE, v: this.stateV, state: this.state });
+  }
+
+  /** Invitado: el anfitrión manda un tick cada pocos segundos. Si dejamos de oírlo pero sigue
+   *  en la presencia, lo más probable es que nuestro socket haya dejado de recibir: lo rehacemos. */
+  private watchSilence() {
+    if (this.isHost || !this.connected || this.reconnecting) return;
+    if (document.visibilityState === "hidden") return;
+    const quiet = Date.now() - this.lastHeard;
+    if (quiet < SILENCE_ASK_MS) return;
+    if (quiet < SILENCE_RECONNECT_MS || !this.transport.reconnect) {
+      this.ask();
+      return;
+    }
+    this.reconnecting = true;
+    this.lastHeard = Date.now();
+    this.transport
+      .reconnect()
+      .catch(() => {})
+      .finally(() => {
+        this.reconnecting = false;
+        this.resync(true);
+      });
   }
 
   private checkHost() {

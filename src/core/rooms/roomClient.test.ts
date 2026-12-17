@@ -15,6 +15,9 @@ class Net {
 class FakeTransport implements RoomTransport {
   me?: MemberInfo;
   up = false;
+  /** socket "zombi": sigue en la presencia pero no recibe nada */
+  deaf = false;
+  reconnects = 0;
   msgCbs = new Set<(m: RoomMessage) => void>();
   presCbs = new Set<(o: MemberInfo[]) => void>();
   constructor(private net: Net) {}
@@ -28,7 +31,7 @@ class FakeTransport implements RoomTransport {
     if (!this.up || this.net.drop(msg, this.me!.id)) return;
     const copy = JSON.parse(JSON.stringify(msg)) as RoomMessage;
     for (const p of this.net.peers.values()) {
-      if (p !== this && p.up) setTimeout(() => p.up && p.msgCbs.forEach((cb) => cb(copy)), 5);
+      if (p !== this && p.up && !p.deaf) setTimeout(() => p.up && !p.deaf && p.msgCbs.forEach((cb) => cb(copy)), 5);
     }
   }
   onMessage(cb: (m: RoomMessage) => void) {
@@ -38,6 +41,10 @@ class FakeTransport implements RoomTransport {
   onPresence(cb: (o: MemberInfo[]) => void) {
     this.presCbs.add(cb);
     return () => this.presCbs.delete(cb);
+  }
+  async reconnect() {
+    this.reconnects++;
+    this.deaf = false;
   }
   close() {
     this.up = false;
@@ -201,5 +208,54 @@ describe("RoomClient", () => {
     expect(h.session.lastState()).toEqual({ turn: 5 });
     expect(g.getSnapshot().isHost).toBe(true);
     expect(g.session.lastState()).toEqual({ turn: 5 });
+  });
+
+  it("si el socket del invitado deja de recibir sin cortarse, se reconecta y entra a la partida", async () => {
+    seed();
+    const net = new Net();
+    const h = client(net, host);
+    await h.start();
+    const g = client(net, guest);
+    await g.start();
+    await run(100);
+    const gt = (g as unknown as { transport: FakeTransport }).transport;
+    gt.deaf = true; // sigue "conectado" en la presencia
+    useDevice("h");
+    h.updateMeta({ status: "playing" });
+    h.session.publishState({ turn: 1 });
+    await run(5000);
+    expect(g.getSnapshot().meta!.status).toBe("lobby");
+    await run(13000);
+    expect(gt.reconnects).toBe(1);
+    expect(g.getSnapshot().meta!.status).toBe("playing");
+    expect(g.session.lastState()).toEqual({ turn: 1 });
+  });
+
+  it("si el invitado se perdió el inicio, sale y vuelve a entrar al link, cae dentro de la partida", async () => {
+    seed();
+    const net = new Net();
+    const h = client(net, host);
+    await h.start();
+    let g = client(net, guest);
+    await g.start();
+    await run(100);
+    expect(h.getSnapshot().meta!.members).toHaveLength(2);
+    net.drop = (m) => m.t === "meta" || m.t === "state" || m.t === "tick"; // no le llega nada
+    useDevice("h");
+    h.updateMeta({ status: "playing" });
+    h.session.publishState({ turn: 1 });
+    await run(200);
+    expect(g.getSnapshot().meta!.status).toBe("lobby");
+    g.stop(); // sale
+    net.drop = () => false;
+    useDevice("h");
+    h.session.publishState({ turn: 3 });
+    await run(4000);
+    g = client(net, guest); // vuelve a abrir el link en el mismo celular
+    await g.start();
+    await run(300);
+    expect(g.getSnapshot().meta!.status).toBe("playing");
+    expect(g.getSnapshot().meta!.members.map((m) => m.id)).toEqual(["h", "g"]);
+    expect(g.session.lastState()).toEqual({ turn: 3 });
   });
 });
