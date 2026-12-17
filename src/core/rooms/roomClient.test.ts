@@ -258,4 +258,21 @@ describe("RoomClient", () => {
     expect(g.getSnapshot().meta!.members.map((m) => m.id)).toEqual(["h", "g"]);
     expect(g.session.lastState()).toEqual({ turn: 3 });
   });
+
+  it("el chat llega a los demás una sola vez y con el nombre de quien lo envía", async () => {
+    seed();
+    const net = new Net();
+    const h = client(net, host);
+    await h.start();
+    const g = client(net, guest);
+    await g.start();
+    await run(100);
+    const got: string[] = [];
+    h.onChat((m) => got.push(`${m.name}: ${m.text}`));
+    g.sendChat("  hola  ");
+    g.sendChat("   ");
+    await run(50);
+    expect(got).toEqual(["Beto: hola"]);
+    expect(g.chatLog().map((m) => m.text)).toEqual(["hola"]);
+  });
 });

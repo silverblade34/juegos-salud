@@ -42,8 +42,18 @@ export type RoomMessage =
   | { t: "action"; from: string; seq?: number; action: unknown }
   /** El anfitrión confirma que procesó la acción `seq` de `to` (si no llega, se reenvía) */
   | { t: "ack"; to: string; seq: number }
+  | { t: "chat"; msg: ChatMessage }
   /** Latido del anfitrión: quien vea que le falta algo pide sincronizarse */
   | { t: "tick"; hostId: string; e: number; rev: number; se: number; v: number };
+
+export interface ChatMessage {
+  id: string;
+  from: string;
+  name: string;
+  char?: number;
+  text: string;
+  at: number;
+}
 
 /** Transporte intercambiable: BroadcastChannel (local, pestañas) o Supabase Realtime. */
 export interface RoomTransport {

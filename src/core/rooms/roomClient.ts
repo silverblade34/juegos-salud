@@ -1,4 +1,4 @@
-import type { MemberInfo, RoomMember, RoomMessage, RoomMeta, RoomSession, RoomTransport } from "./types";
+import type { ChatMessage, MemberInfo, RoomMember, RoomMessage, RoomMeta, RoomSession, RoomTransport } from "./types";
 
 const STORE = (code: string) => `saludplay.room.${code}`;
 const HOST_GRACE_MS = 10000;
@@ -6,6 +6,8 @@ const TICK_MS = 3000;
 const RESEND_MS = 1200;
 const MAX_TRIES = 15;
 const SYNC_THROTTLE_MS = 600;
+const CHAT_KEEP = 50;
+export const CHAT_MAX_LEN = 140;
 /** Invitado sin noticias del anfitrión (que emite un tick cada TICK_MS): primero pide el estado... */
 const SILENCE_ASK_MS = 7000;
 /** ...y si sigue sin oír nada, rehace la conexión (el socket puede estar muerto sin avisar). */
@@ -67,6 +69,8 @@ export class RoomClient {
   private processed = new Set<string>();
   /** quitados por el anfitrión: no se vuelven a agregar solos */
   private kicked = new Set<string>();
+  private chat: ChatMessage[] = [];
+  private chatCbs = new Set<(m: ChatMessage) => void>();
   private snapshot: RoomSnapshot = { meta: null, members: [], isHost: false, connected: false };
   readonly session: RoomSession;
 
@@ -185,7 +189,29 @@ export class RoomClient {
     }
   }
 
+  /** Chat de la sala: va directo a todos (no pasa por el anfitrión) */
+  sendChat(raw: string) {
+    const text = raw.trim().slice(0, CHAT_MAX_LEN);
+    if (!text) return;
+    const msg: ChatMessage = { id: `${this.me.id}:${++this.seq}`, from: this.me.id, name: this.me.name, char: this.me.char, text, at: Date.now() };
+    this.addChat(msg);
+    this.transport.send({ t: "chat", msg });
+  }
+  onChat(cb: (m: ChatMessage) => void) {
+    this.chatCbs.add(cb);
+    return () => {
+      this.chatCbs.delete(cb);
+    };
+  }
+  chatLog = () => this.chat;
+
   // ---------------------------------------------------------------- interno
+
+  private addChat(m: ChatMessage) {
+    if (this.chat.some((x) => x.id === m.id)) return;
+    this.chat = [...this.chat, m].slice(-CHAT_KEEP);
+    this.chatCbs.forEach((cb) => cb(m));
+  }
 
   private every(ms: number, fn: () => void) {
     this.timers.push(window.setInterval(fn, ms));
@@ -332,6 +358,12 @@ export class RoomClient {
         } else {
           this.actionCbs.forEach((cb) => cb(m.action, m.from));
         }
+        return;
+      }
+      case "chat": {
+        const c = m.msg;
+        if (!c || typeof c.text !== "string" || c.from === this.me.id) return;
+        this.addChat({ ...c, text: c.text.slice(0, CHAT_MAX_LEN), name: String(c.name).slice(0, 24) });
         return;
       }
       case "ack":

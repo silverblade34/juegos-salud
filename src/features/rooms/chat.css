@@ -1,0 +1,57 @@
+.rchat {
+  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 70;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
+}
+.rchat > * { pointer-events: auto; }
+
+.rchat__fab {
+  position: relative; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--bg-2); color: var(--text); cursor: pointer;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+.rchat__fab:hover { border-color: var(--accent); }
+.rchat__badge {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+  background: #f43f5e; color: #fff; font: 700 11px/18px inherit; font-style: normal; text-align: center;
+}
+
+.rchat__toasts { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(260px, 70vw); }
+.rchat__toast {
+  display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border-radius: 14px;
+  border: 1px solid var(--border); background: rgb(15 23 42 / 0.92); color: var(--text); font: inherit; font-size: 13px;
+  text-align: left; cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / 0.35); backdrop-filter: blur(6px);
+  animation: rchat-in 0.22s ease-out;
+}
+.rchat__toast span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.rchat__toast b { color: var(--accent); font-weight: 600; }
+.rchat__ava { flex: none; width: 24px; height: 24px; }
+@keyframes rchat-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+.rchat__panel {
+  display: flex; flex-direction: column; width: min(280px, calc(100vw - 28px)); max-height: min(360px, 60dvh);
+  border: 1px solid var(--border); border-radius: 16px; background: var(--bg-2); box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  overflow: hidden; animation: rchat-in 0.18s ease-out;
+}
+.rchat__head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px 12px; font-size: 14px; }
+.rchat__x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; }
+.rchat__list { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 8px; }
+.rchat__empty { margin: auto; font-size: 13px; color: var(--text-3); }
+.rchat__msg { align-self: flex-start; max-width: 85%; display: flex; flex-direction: column; font-size: 13px; }
+.rchat__msg small { font-size: 11px; color: var(--accent); margin: 0 0 2px 8px; }
+.rchat__msg span { padding: 6px 10px; border-radius: 12px 12px 12px 4px; background: var(--bg); overflow-wrap: anywhere; }
+.rchat__msg.is-me { align-self: flex-end; }
+.rchat__msg.is-me span { border-radius: 12px 12px 4px 12px; background: rgb(45 212 191 / 0.18); }
+.rchat__quick { display: flex; gap: 4px; padding: 0 8px 6px; overflow-x: auto; scrollbar-width: none; }
+.rchat__quick button {
+  flex: none; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.rchat__form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
+.rchat__form input {
+  flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font: inherit; font-size: 16px; /* 16px: iPhone no hace zoom al escribir */
+}
+.rchat__form button {
+  display: grid; place-items: center; width: 36px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink, #0b1220); cursor: pointer;
+}
+.rchat__form button:disabled { opacity: 0.4; cursor: default; }

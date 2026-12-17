@@ -14,6 +14,7 @@ import { Button } from "@/ui/Button";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Logo } from "@/app/AppShell";
 import { NameDialog } from "./NameDialog";
+import { RoomChat } from "./RoomChat";
 import "@/games/medipolis/medipolis.css";
 import "./rooms.css";
 
@@ -100,11 +101,14 @@ export default function RoomPage() {
   if (meta.status === "playing" && game?.Component) {
     const Game = game.Component;
     return (
-      <ErrorBoundary>
-        <Suspense fallback={<FunLoader full />}>
-          <Game room={client.session} packId={meta.packId} onExit={() => (snap.isHost ? client.updateMeta({ status: "lobby" }) : nav("/"))} />
-        </Suspense>
-      </ErrorBoundary>
+      <>
+        <ErrorBoundary>
+          <Suspense fallback={<FunLoader full />}>
+            <Game room={client.session} packId={meta.packId} onExit={() => (snap.isHost ? client.updateMeta({ status: "lobby" }) : nav("/"))} />
+          </Suspense>
+        </ErrorBoundary>
+        {amMember && <RoomChat key={client.code} client={client} />}
+      </>
     );
   }
 
@@ -183,6 +187,7 @@ export default function RoomPage() {
           )}
         </section>
       </div>
+      {amMember && meta.members.length > 1 && <RoomChat key={client.code} client={client} />}
     </RoomFrame>
   );
 }
