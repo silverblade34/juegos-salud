@@ -1103,6 +1103,193 @@
       "answer": 0,
       "explanation": "El metanol fija las células, el Wright tiñe, el buffer (pH 6.8) activa la tinción diferencial y el lavado retira el exceso de colorante.",
       "review": "verified"
+    },
+    {
+      "id": "hema-057",
+      "type": "mcq",
+      "topic": "General",
+      "difficulty": 2,
+      "prompt": "¿Qué porcentaje aproximado del volumen sanguíneo corresponde al plasma?",
+      "options": [
+        "≈ 55 %",
+        "≈ 10 %",
+        "≈ 90 %",
+        "≈ 25 %"
+      ],
+      "answer": 0,
+      "explanation": "El plasma ocupa ~55 % del volumen; el resto son elementos formes, sobre todo eritrocitos.",
+      "review": "ai"
+    },
+    {
+      "id": "hema-058",
+      "type": "mcq",
+      "topic": "General",
+      "difficulty": 2,
+      "prompt": "El hematocrito expresa…",
+      "options": [
+        "El porcentaje del volumen sanguíneo ocupado por los eritrocitos",
+        "La concentración de hemoglobina por decilitro",
+        "El número de leucocitos por µL",
+        "El tamaño promedio del eritrocito"
+      ],
+      "answer": 0,
+      "explanation": "Hto = volumen de glóbulos rojos / volumen total de sangre × 100 (≈ 36–46 % en mujeres, 41–53 % en hombres).",
+      "review": "ai"
+    },
+    {
+      "id": "hema-059",
+      "type": "mcq",
+      "topic": "Interpretación de resultados",
+      "difficulty": 2,
+      "visual": {
+        "kind": "lab-panel",
+        "items": [
+          {
+            "label": "Leucocitos",
+            "value": "18.5",
+            "unit": "×10³/µL",
+            "ref": "4.5–11",
+            "flag": "high"
+          },
+          {
+            "label": "Neutrófilos",
+            "value": "85",
+            "unit": "%",
+            "ref": "40–70",
+            "flag": "high"
+          },
+          {
+            "label": "Abastonados",
+            "value": "12",
+            "unit": "%",
+            "ref": "0–5",
+            "flag": "high"
+          },
+          {
+            "label": "Linfocitos",
+            "value": "10",
+            "unit": "%",
+            "ref": "20–40",
+            "flag": "low"
+          }
+        ]
+      },
+      "prompt": "Paciente con fiebre y tos productiva. ¿Qué sugiere este hemograma?",
+      "options": [
+        "Infección bacteriana aguda (neutrofilia con desviación a la izquierda)",
+        "Infección viral con linfocitosis",
+        "Reacción alérgica con eosinofilia",
+        "Aplasia medular"
+      ],
+      "answer": 0,
+      "explanation": "Leucocitosis con neutrofilia y abastonados aumentados (desviación a la izquierda) es el patrón típico de una infección bacteriana aguda.",
+      "review": "ai"
+    },
+    {
+      "id": "hema-060",
+      "type": "mcq",
+      "topic": "Interpretación de resultados",
+      "difficulty": 3,
+      "visual": {
+        "kind": "lab-panel",
+        "items": [
+          {
+            "label": "Plaquetas",
+            "value": "22",
+            "unit": "×10³/µL",
+            "ref": "150–450",
+            "flag": "low"
+          },
+          {
+            "label": "Hemoglobina",
+            "value": "13.1",
+            "unit": "g/dL",
+            "ref": "11.5–15.5",
+            "flag": "normal"
+          },
+          {
+            "label": "Leucocitos",
+            "value": "7.2",
+            "unit": "×10³/µL",
+            "ref": "5–14.5",
+            "flag": "normal"
+          }
+        ]
+      },
+      "prompt": "Niño de 6 años con petequias dos semanas después de un cuadro viral; el resto del examen es normal. ¿Diagnóstico más probable?",
+      "options": [
+        "Púrpura trombocitopénica inmune (PTI)",
+        "Leucemia aguda",
+        "Hemofilia A",
+        "Anemia ferropénica"
+      ],
+      "answer": 0,
+      "explanation": "Trombocitopenia aislada (Hb y leucocitos normales) tras una infección viral en un niño sano orienta a PTI; la leucemia suele afectar más de una serie.",
+      "review": "ai"
+    },
+    {
+      "id": "hema-061",
+      "type": "mcq",
+      "topic": "Coagulación",
+      "difficulty": 2,
+      "prompt": "¿Qué prueba se usa para controlar el tratamiento con warfarina?",
+      "options": [
+        "TP / INR",
+        "TTPa",
+        "Tiempo de sangría",
+        "Recuento de plaquetas"
+      ],
+      "answer": 0,
+      "explanation": "La warfarina reduce los factores dependientes de vitamina K y se ajusta según el INR (meta habitual 2–3).",
+      "review": "ai"
+    },
+    {
+      "id": "hema-062",
+      "type": "mcq",
+      "topic": "Coagulación",
+      "difficulty": 2,
+      "prompt": "La heparina no fraccionada se monitorea principalmente con…",
+      "options": [
+        "TTPa",
+        "INR",
+        "Fibrinógeno",
+        "Dímero D"
+      ],
+      "answer": 0,
+      "explanation": "La heparina no fraccionada potencia la antitrombina y prolonga el TTPa, que se usa para ajustar la dosis.",
+      "review": "ai"
+    },
+    {
+      "id": "hema-063",
+      "type": "mcq",
+      "topic": "Coagulación",
+      "difficulty": 2,
+      "prompt": "¿Qué factor de la coagulación falta en la hemofilia A?",
+      "options": [
+        "Factor VIII",
+        "Factor IX",
+        "Factor VII",
+        "Factor de von Willebrand"
+      ],
+      "answer": 0,
+      "explanation": "Hemofilia A = déficit de factor VIII; hemofilia B = déficit de factor IX. Ambas prolongan el TTPa.",
+      "review": "ai"
+    },
+    {
+      "id": "hema-064",
+      "type": "mcq",
+      "topic": "Plaquetas",
+      "difficulty": 2,
+      "prompt": "¿Cuánto vive aproximadamente una plaqueta en la circulación?",
+      "options": [
+        "7 – 10 días",
+        "120 días",
+        "24 horas",
+        "6 meses"
+      ],
+      "answer": 0,
+      "explanation": "Las plaquetas circulan 7–10 días y se eliminan en el bazo; los eritrocitos viven ~120 días.",
+      "review": "ai"
     }
   ]
 }

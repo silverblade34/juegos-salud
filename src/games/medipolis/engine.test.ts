@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PACKS } from "@/core/content/packs";
-import { activeWheel, actorId, botIntent, createState, LAST, reduce, refugeBehind, TILES, tilesFor, WHEEL, type MAction, type MState } from "./engine";
+import { activeWheel, actorId, boardOf, botIntent, createState, MIN_TOPIC_QUESTIONS, LAST, reduce, refugeBehind, TILES, tilesFor, WHEEL, type MAction, type MState } from "./engine";
 
 const pack = PACKS.find((p) => p.id === "anatomia-general")!;
 const bots = [
@@ -87,7 +87,7 @@ describe("MediPolis (carrera)", () => {
       if (w.fx === "back") expect(me.pos).toBe(12 - w.v!);
       if (w.fx === "diceBack") expect(me.pos).toBe(9);
       if (w.fx === "skip") expect(me.skip).toBe(1);
-      if (w.fx === "refuge") expect(me.pos).toBe(refugeBehind(12));
+      if (w.fx === "refuge") expect(me.pos).toBe(refugeBehind(12, boardOf(wrong)));
       if (w.fx === "swapLast") expect([me.pos, out.players[1].pos]).toEqual([0, 12]);
       if (w.fx === "safe") expect(me.pos).toBe(12);
       if (w.fx === "second") {
@@ -112,5 +112,57 @@ describe("MediPolis (carrera)", () => {
     expect(rolled.die!.v).toBeGreaterThanOrEqual(1);
     expect(rolled.die!.v).toBeLessThanOrEqual(6);
     expect(activeWheel(s).some((w) => w.fx === "skip")).toBe(false);
+  });
+});
+
+describe("variedad entre partidas", () => {
+  const hema = PACKS.find((p) => p.id === "hematologia-basica")!;
+  const players = [{ id: "a", name: "Ana" }, { id: "b", name: "Beto" }];
+
+  it("cada partida baraja el tablero respetando las reglas", () => {
+    const layouts = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const boardSize of ["small", "medium", "large"] as const) {
+        const s = createState({ seed, pack: hema, players, boardSize });
+        const b = boardOf(s);
+        const fixed = tilesFor(boardSize);
+        const last = b.length - 1;
+        expect(b.length).toBe(fixed.length);
+        expect(b[0].kind).toBe("start");
+        expect(b[last].kind).toBe("goal");
+        const kinds = (t: typeof b) => t.map((x) => x.kind).sort().join();
+        expect(kinds(b)).toBe(kinds(fixed));
+        const specials = b.flatMap((t, i) => (t.kind !== "question" && i > 0 && i < last ? [i] : []));
+        specials.forEach((i, k) => k && i - specials[k - 1] === 1 && expect(b[i].kind).not.toBe(b[i - 1].kind));
+        expect(specials[0]).toBeGreaterThanOrEqual(3);
+        if (boardSize === "large") layouts.add(b.map((t) => `${t.kind[0]}${t.group ?? ""}`).join(""));
+      }
+    }
+    expect(layouts.size).toBeGreaterThan(50);
+  });
+
+  it("los temas de las casillas tienen al menos 4 preguntas", () => {
+    const s = createState({ seed: 7, pack: hema, players });
+    for (const topic of s.topics) {
+      const n = hema.questions.filter((q) => q.type === "mcq" && q.topic === topic && q.difficulty >= 2).length;
+      expect(n).toBeGreaterThanOrEqual(MIN_TOPIC_QUESTIONS);
+    }
+  });
+
+  it("evita las preguntas que ya salieron en partidas anteriores", () => {
+    const seen = hema.questions.slice(0, 30).map((q) => q.id);
+    let s = createState({ seed: 3, pack: hema, players, avoid: seen });
+    const asked: string[] = [];
+    for (let i = 0; i < 400 && asked.length < 12 && s.pending.kind !== "over"; i++) {
+      const by = actorId(s);
+      const p = s.pending;
+      if (p.kind === "question") {
+        if (p.chosen === undefined) asked.push(hema.questions[p.qIndex].id);
+        s = reduce(s, p.chosen === undefined ? { type: "answer", by, index: 0 } : { type: "continue", by }, hema);
+      } else if (p.kind === "roll") s = reduce(s, { type: "roll", by }, hema);
+      else if (p.kind === "wheel") s = reduce(s, p.slot === undefined ? { type: "spin", by } : { type: "continue", by }, hema);
+    }
+    expect(asked.length).toBeGreaterThan(5);
+    expect(asked.filter((id) => seen.includes(id))).toEqual([]);
   });
 });

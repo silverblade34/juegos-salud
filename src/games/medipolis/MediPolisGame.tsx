@@ -12,7 +12,7 @@ import { OptionList } from "@/ui/OptionList";
 import { Die } from "./Die";
 import { Character, CHARACTERS, type Mood } from "./Character";
 import { QuestionVisualView } from "./QuestionVisuals";
-import { activeWheel, actorId, botIntent, createState, gridFor, GROUP_COLORS, reduce, RULES, standings, tilesFor, type BoardSize, type MAction, type MIntent, type MPlayer, type MState, type QuestionDifficulty, type Reaction, type Tile, type TileKind } from "./engine";
+import { activeWheel, actorId, botIntent, boardOf, createState, gridFor, GROUP_COLORS, reduce, RULES, standings, type BoardSize, type MAction, type MIntent, type MPlayer, type MState, type QuestionDifficulty, type Reaction, type Tile, type TileKind } from "./engine";
 import "./medipolis.css";
 
 /* ---------------------------------------------------------- geometría */
@@ -133,6 +133,26 @@ function useReaction(r: Reaction | null, wait: boolean) {
 
 /* ================================================================ juego */
 
+/** Preguntas vistas en este dispositivo (por pack): la próxima partida empieza por otras */
+const SEEN_KEY = (packId: string) => `saludplay.medipolis.seen.${packId}`;
+const SEEN_MAX = 200;
+function seenQuestions(packId: string): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(SEEN_KEY(packId)) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function markSeen(packId: string, qId: string) {
+  try {
+    const list = [qId, ...seenQuestions(packId).filter((x) => x !== qId)].slice(0, SEEN_MAX);
+    localStorage.setItem(SEEN_KEY(packId), JSON.stringify(list));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
 /** El tutorial se muestra una sola vez por dispositivo */
 const TUTORIAL_KEY = "saludplay.medipolis.tutorial";
 function tutorialSeen() {
@@ -196,7 +216,7 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
     if (room) return (room.lastState() as MState | undefined) ?? null;
     const chars = typeof options?.chars === "string" ? options.chars.split(",").map(Number) : [];
     const players = (localPlayers ?? []).map((pl, i) => ({ ...pl, char: Number.isFinite(chars[i]) ? chars[i] : undefined }));
-    return createState({ seed: randomSeed(), pack: basePack, players, maxRounds: rounds, boardSize, difficulty });
+    return createState({ seed: randomSeed(), pack: basePack, players, maxRounds: rounds, boardSize, difficulty, avoid: seenQuestions(basePack.id) });
   });
   // las preguntas salen del pack con el que se creó la partida (el del anfitrión)
   const pack: Pack = (state && getPack(state.packId)) || basePack;
@@ -237,7 +257,8 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
           players: room.members.slice(0, 4).map((m) => ({ id: m.id, name: m.name, char: m.char })),
           maxRounds: rounds,
           boardSize,
-          difficulty
+          difficulty,
+          avoid: seenQuestions(basePack.id)
         })
       );
     }
@@ -246,6 +267,15 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
       offAction();
     };
   }, [room, basePack, rounds, boardSize, difficulty]);
+
+  // recordar las preguntas que salen (en todos los dispositivos) para no repetirlas la próxima vez
+  const seenQ = state?.pending.kind === "question" ? state.pending.qIndex : null;
+  const seenPack = state?.packId;
+  useEffect(() => {
+    if (seenQ === null || !seenPack) return;
+    const q = getPack(seenPack)?.questions[seenQ];
+    if (q) markSeen(seenPack, q.id);
+  }, [seenQ, seenPack]);
 
   // invitado sin estado (se perdió un mensaje): pedirlo de nuevo hasta recibirlo
   const hasState = state !== null;
@@ -309,7 +339,7 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
 
   const grid = state ? gridFor(state.boardSize) : 10;
   const path = buildPath(grid);
-  const tiles = state ? tilesFor(state.boardSize) : tilesFor("large");
+  const tiles = boardOf(state ?? { boardSize: "large" });
   const lastIdx = tiles.length - 1;
 
   // cámara: centra la casilla de la ficha del turno (paso a paso mientras avanza)
@@ -449,7 +479,8 @@ export default function MediPolisGame({ room, localPlayers, options, packId, onE
       players: state.players.map((pl) => ({ id: pl.id, name: pl.name, bot: pl.bot, char: pl.char })),
       maxRounds: state.maxRounds,
       boardSize: state.boardSize,
-      difficulty: state.difficulty
+      difficulty: state.difficulty,
+      avoid: seenQuestions(pack.id)
     });
     if (room) room.isHost && room.publishState(fresh);
     else setState(fresh);

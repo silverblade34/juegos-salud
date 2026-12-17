@@ -60,6 +60,59 @@ const TILE_CACHE: Record<BoardSize, Tile[]> = {
 };
 
 export const tilesFor = (size: BoardSize = "large") => TILE_CACHE[size] ?? TILE_CACHE.large;
+
+/** Casillas de la partida: cada partida baraja su tablero (las guardadas antes usan el fijo) */
+export const boardOf = (s: Pick<MState, "boardSize" | "board">) => s.board ?? tilesFor(s.boardSize ?? "medium");
+
+const REFUGE_MIN_GAP = 5;
+
+/**
+ * Baraja las casillas especiales del tablero (pregunta de oro, refugio, ambulancia,
+ * complicación) y los colores de las preguntas, manteniendo la cantidad de cada una y
+ * reglas para que sea justo: Ingreso y Alta en su lugar, arranque con preguntas,
+ * especiales separadas, refugios repartidos y la ambulancia lejos de la meta.
+ */
+export function shuffledBoard(size: BoardSize, rng: Rng): Tile[] {
+  const base = (BOARD_CONFIGS[size] ?? BOARD_CONFIGS.large).layout;
+  const last = base.length - 1;
+  const specials = [...base.slice(1, last)].filter((c) => c !== "Q");
+  const ok = (layout: string[]) => {
+    let prevRefuge = 0;
+    for (let i = 1; i < last; i++) {
+      const c = layout[i];
+      if (c === "Q") continue;
+      if (i < 3 || i > last - 2) return false;
+      // dos especiales iguales seguidas (p. ej. dos complicaciones) no
+      if (layout[i - 1] === c) return false;
+      if (c === "A" && i > last - 6) return false;
+      if (c === "R") {
+        if (i - prevRefuge < REFUGE_MIN_GAP) return false;
+        prevRefuge = i;
+      }
+    }
+    return true;
+  };
+  let layout = [...base];
+  for (let tries = 0; tries < 500; tries++) {
+    const inner = rng.shuffle([...specials, ...Array(last - 1 - specials.length).fill("Q")]);
+    const cand = ["S", ...inner, "F"];
+    if (ok(cand)) {
+      layout = cand;
+      break;
+    }
+  }
+  // colores repartidos parejo pero en orden distinto cada vez
+  const qCount = layout.filter((c) => c === "Q").length;
+  const groups = rng.shuffle(Array.from({ length: qCount }, (_, i) => i % GROUP_COLORS.length));
+  let g = 0;
+  return layout.map((ch) => {
+    const [kind, name] = NAMES[ch];
+    return kind === "question" ? { kind, name, group: groups[g++] } : { kind, name };
+  });
+}
+
+/** Cada tema de casilla necesita al menos estas preguntas para no repetirse en la partida */
+export const MIN_TOPIC_QUESTIONS = 4;
 export const gridFor = (size: BoardSize = "large") => (BOARD_CONFIGS[size] ?? BOARD_CONFIGS.large).grid;
 
 export const TILES: Tile[] = TILE_CACHE.medium;
@@ -134,6 +187,8 @@ export interface MState {
   difficulty: QuestionDifficulty;
   /** Tema del pack asignado a cada color de casilla */
   topics: string[];
+  /** Tablero barajado de esta partida (si falta, el fijo de `boardSize`) */
+  board?: Tile[];
   players: MPlayer[];
   current: number;
   round: number;
@@ -166,17 +221,35 @@ export function createState(opts: {
   maxRounds?: number;
   boardSize?: BoardSize;
   difficulty?: QuestionDifficulty;
+  /** Ids de preguntas vistas en partidas anteriores: se evitan mientras haya otras */
+  avoid?: string[];
 }): MState {
   const rng = new Rng(opts.seed);
-  const allTopics = [...new Set(mcqIndexes(opts.pack).map((i) => opts.pack.questions[i].topic))];
-  const shuffled = rng.shuffle(allTopics);
-  const topics = GROUP_COLORS.map((_, g) => shuffled[g % shuffled.length] ?? opts.pack.subject);
+  const difficulty = opts.difficulty ?? "hard";
+  const boardSize = opts.boardSize ?? "large";
+  const all = mcqIndexes(opts.pack);
+  // temas con suficientes preguntas (en la dificultad elegida) van primero; los flojos solo rellenan
+  const count = new Map<string, number>();
+  const inDiff = (i: number) => {
+    const d = opts.pack.questions[i].difficulty;
+    return difficulty === "hard" ? d >= 2 : difficulty === "easy" ? d <= 1 : true;
+  };
+  for (const i of all) if (inDiff(i)) count.set(opts.pack.questions[i].topic, (count.get(opts.pack.questions[i].topic) ?? 0) + 1);
+  const allTopics = [...new Set(all.map((i) => opts.pack.questions[i].topic))];
+  const strong = rng.shuffle(allTopics.filter((t) => (count.get(t) ?? 0) >= MIN_TOPIC_QUESTIONS));
+  const weak = rng.shuffle(allTopics.filter((t) => (count.get(t) ?? 0) < MIN_TOPIC_QUESTIONS)).sort((a, b) => (count.get(b) ?? 0) - (count.get(a) ?? 0));
+  const ordered = strong.length >= GROUP_COLORS.length ? strong : [...strong, ...weak];
+  const topics = GROUP_COLORS.map((_, g) => ordered[g % ordered.length] ?? opts.pack.subject);
+  const idIndex = new Map(opts.pack.questions.map((q, i) => [q.id, i]));
+  const keep = Math.max(1, Math.floor(all.length * 0.7));
+  const recent = (opts.avoid ?? []).map((id) => idIndex.get(id)).filter((i): i is number => i !== undefined).slice(0, keep);
   return {
     rng: rng.state,
     packId: opts.pack.id,
-    boardSize: opts.boardSize ?? "large",
-    difficulty: opts.difficulty ?? "hard",
+    boardSize,
+    difficulty,
     topics,
+    board: shuffledBoard(boardSize, rng),
     players: opts.players.map((p, i) => ({ id: p.id, name: p.name, bot: p.bot, color: PLAYER_COLORS[i % PLAYER_COLORS.length], char: p.char ?? i % PLAYER_COLORS.length, pos: 0, skip: 0, correct: 0, answered: 0 })),
     current: 0,
     round: 1,
@@ -185,7 +258,7 @@ export function createState(opts: {
     die: null,
     log: [{ id: 0, tone: "info", text: "Comienza la carrera. Responde bien para quedarte; si fallas, gira la ruleta de complicaciones." }],
     reaction: null,
-    recent: [],
+    recent,
     seq: 1
   };
 }
@@ -212,7 +285,7 @@ export function reduce(state: MState, action: MAction, pack: Pack): MState {
   if (action.by !== actorId(state)) return state;
 
   const s: MState = structuredClone(state);
-  const tiles = tilesFor(s.boardSize ?? "medium");
+  const tiles = boardOf(s);
   const lastIdx = tiles.length - 1;
   const rng = new Rng(s.rng);
   const me = s.players[s.current];
